@@ -1,0 +1,44 @@
+package com.WellDive;
+
+import com.WellDive.assets.GameAssets;
+import com.WellDive.screens.MenuScreen;
+import com.badlogic.gdx.Game;
+import com.badlogic.gdx.graphics.g2d.BitmapFont;
+import com.badlogic.gdx.graphics.g2d.SpriteBatch;
+
+/** Shared application entry point for all platforms. */
+public class Main extends Game {
+    private SpriteBatch batch;
+    private BitmapFont font;
+    private GameAssets assets;
+
+    @Override
+    public void create() {
+        batch = new SpriteBatch();
+        font = new BitmapFont();
+        assets = new GameAssets();
+        assets.queueCommonAssets();
+        assets.finishLoading();
+        setScreen(new MenuScreen(this));
+    }
+
+    public SpriteBatch getBatch() {
+        return batch;
+    }
+
+    public BitmapFont getFont() {
+        return font;
+    }
+
+    public GameAssets getAssets() {
+        return assets;
+    }
+
+    @Override
+    public void dispose() {
+        super.dispose();
+        assets.dispose();
+        font.dispose();
+        batch.dispose();
+    }
+}
