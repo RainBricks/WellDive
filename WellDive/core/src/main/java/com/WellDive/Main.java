@@ -5,6 +5,7 @@ import com.WellDive.screens.MenuScreen;
 import com.badlogic.gdx.Game;
 import com.badlogic.gdx.graphics.g2d.BitmapFont;
 import com.badlogic.gdx.graphics.g2d.SpriteBatch;
+import com.badlogic.gdx.physics.box2d.Box2D;
 
 /** Shared application entry point for all platforms. */
 public class Main extends Game {
@@ -14,6 +15,7 @@ public class Main extends Game {
 
     @Override
     public void create() {
+        Box2D.init();
         batch = new SpriteBatch();
         font = new BitmapFont();
         assets = new GameAssets();
