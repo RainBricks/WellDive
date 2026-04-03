@@ -1,7 +1,8 @@
 package com.WellDive.screens;
 
 import com.WellDive.Main;
-import com.WellDive.game.GameConfig;
+import com.WellDive.net.NetworkManager;
+import com.WellDive.util.Constants;
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.assets.AssetManager;
 import com.badlogic.gdx.graphics.Color;
@@ -10,6 +11,8 @@ import com.badlogic.gdx.scenes.scene2d.Stage;
 import com.badlogic.gdx.scenes.scene2d.ui.*;
 import com.badlogic.gdx.scenes.scene2d.utils.ClickListener;
 import com.badlogic.gdx.utils.Align;
+import com.badlogic.gdx.utils.JsonReader;
+import com.badlogic.gdx.utils.JsonValue;
 
 public class LoginScreen extends BaseScreen {
     private final Stage stage;
@@ -26,7 +29,7 @@ public class LoginScreen extends BaseScreen {
         this.stage = new Stage(viewport, game.getBatch());
 
         AssetManager assetManager = game.getAssets().getAssetManager();
-        this.skin = assetManager.get(GameConfig.SKIN_PATH, Skin.class);
+        this.skin = assetManager.get(Constants.LOGIN_UI_SKIN_PATH, Skin.class);
 
         initUI();
     }
@@ -41,10 +44,10 @@ public class LoginScreen extends BaseScreen {
         titleLabel.setFontScale(6f);
 
         // Normal labels
-        Label userLabel = new Label("USER:", skin);
-        userLabel.setFontScale(4f);
+        Label useremailLabel = new Label("EMAIL:", skin);
+        useremailLabel.setFontScale(4f);
 
-        Label passLabel = new Label("PASS:", skin);
+        Label passLabel = new Label(" PASS:", skin);
         passLabel.setFontScale(4f);
 
         // Status label
@@ -76,6 +79,16 @@ public class LoginScreen extends BaseScreen {
             }
         });
 
+        // Register button setup
+        TextButton registerButton = new TextButton("REGISTER", skin);
+        registerButton.getLabel().setFontScale(4f);
+        registerButton.addListener(new ClickListener() {
+            @Override
+            public void clicked(InputEvent event, float x, float y) {
+                handleRegister();
+            }
+        });
+
         // Define dynamic padding proportions
         Value padLarge = Value.percentHeight(0.08f, table);  // Large padding
         Value padMedium = Value.percentHeight(0.03f, table); // Medium padding
@@ -94,8 +107,8 @@ public class LoginScreen extends BaseScreen {
         // Title
         table.add(titleLabel).padBottom(padLarge).colspan(2).row();
 
-        // Username row
-        table.add(userLabel).padRight(10).align(Align.right);
+        // Useremail row
+        table.add(useremailLabel).padRight(10).align(Align.right);
         table.add(useremailField)
             .width(fieldWidth)
             .height(fieldHeight)
@@ -118,16 +131,25 @@ public class LoginScreen extends BaseScreen {
             .width(btnWidth)
             .height(btnHeight)
             .padTop(padSmall)
-            .colspan(2);
+            .colspan(2)
+            .row();
+
+        // Register button
+        table.add(registerButton)
+            .width(btnWidth)
+            .height(btnHeight)
+            .padTop(padSmall)
+            .colspan(2)
+            .row();
 
         stage.addActor(table);
     }
 
     private void handleLogin() {
-        String user = useremailField.getText();
+        String email = useremailField.getText();
         String pass = passwordField.getText();
 
-        if (user.isEmpty() || pass.isEmpty()) {
+        if (email.isEmpty() || pass.isEmpty()) {
             statusLabel.setText("FIELDS CANNOT BE EMPTY");
             statusLabel.setColor(Color.RED);
             return;
@@ -136,8 +158,53 @@ public class LoginScreen extends BaseScreen {
         statusLabel.setText("CONNECTING...");
         statusLabel.setColor(Color.WHITE);
 
-        // TODO: Delegate to your separate Network class here.
-        // Example: NetworkManager.authenticateUser(user, pass, new AuthenticationCallback() { ... });
+        NetworkManager.login(email, pass, new NetworkManager.NetworkCallback() {
+            @Override
+            public void onSuccess(String response) {
+                try {
+                    JsonReader reader = new JsonReader();
+                    JsonValue json = reader.parse(response);
+
+                    String status = json.getString("status");
+                    String message = json.getString("message");
+
+                    if ("success".equals(status)) {
+                        // LOGIN SUCCESS
+                        Gdx.app.log("Login", "Authentication successful for user: " + json.getString("username"));
+
+                        // TODO: Save token and username.
+                        // game.setSessionToken(json.getString("token"));
+                        // game.setUserName(json.getString("username"));
+
+                        // Transition to the GameScreen
+                        game.setScreen(new GameScreen(game));
+
+                        dispose();
+
+                    } else {
+                        // LOGIN FAILED (e.g., Wrong password or User not found)
+                        statusLabel.setText(message.toUpperCase());
+                        statusLabel.setColor(Color.RED);
+                    }
+
+                } catch (Exception e) {
+                    // 4. Handle cases where the server sends invalid JSON (e.g., 404 or 500 errors)
+                    Gdx.app.error("Login", "Error parsing server response: " + response, e);
+                    statusLabel.setText("SERVER ERROR: INVALID DATA");
+                    statusLabel.setColor(Color.RED);
+                }
+            }
+
+            @Override
+            public void onFailure(String errorMessage) {
+                statusLabel.setText("NETWORK ERROR");
+                statusLabel.setColor(Color.RED);
+            }
+        });
+    }
+
+    private void handleRegister() {
+        game.setScreen(new RegisterScreen(game));
     }
 
     @Override

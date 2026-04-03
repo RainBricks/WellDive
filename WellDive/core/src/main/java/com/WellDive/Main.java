@@ -2,7 +2,6 @@ package com.WellDive;
 
 import com.WellDive.assets.GameAssets;
 import com.WellDive.screens.LoginScreen;
-import com.WellDive.screens.MenuScreen;
 import com.badlogic.gdx.Game;
 import com.badlogic.gdx.graphics.g2d.BitmapFont;
 import com.badlogic.gdx.graphics.g2d.SpriteBatch;
