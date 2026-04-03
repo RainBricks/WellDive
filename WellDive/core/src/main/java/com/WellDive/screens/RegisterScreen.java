@@ -1,7 +1,6 @@
 package com.WellDive.screens;
 
 import com.WellDive.Main;
-import com.WellDive.game.GameConfig;
 import com.WellDive.net.NetworkManager;
 import com.WellDive.util.Constants;
 import com.badlogic.gdx.Gdx;

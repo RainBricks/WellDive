@@ -40,9 +40,9 @@ public class NetworkManager {
     }
 
     // Sends an HTTP POST request with an image file using multipart/form-data.
-    private static void sendImagePostRequest(String url, FileHandle imageFile, final NetworkCallback callback) {
+    private static void sendImagePostRequest(FileHandle imageFile, final NetworkCallback callback) {
         Net.HttpRequest request = new Net.HttpRequest(Net.HttpMethods.POST);
-        request.setUrl(url);
+        request.setUrl(Constants.POST_AVATAR_URL);
 
         // Generate a random boundary string to separate parts of the data
         String boundary = "----LibGDXFormBoundary" + System.currentTimeMillis();
