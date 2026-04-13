@@ -1,18 +1,20 @@
 package com.WellDive.screens;
 
 import com.WellDive.Main;
+import com.WellDive.game.GameConfig;
 import com.WellDive.util.Constants;
 import com.badlogic.gdx.ScreenAdapter;
 import com.badlogic.gdx.utils.ScreenUtils;
-import com.badlogic.gdx.utils.viewport.ScreenViewport;
+import com.badlogic.gdx.utils.viewport.FitViewport;
+import com.badlogic.gdx.utils.viewport.Viewport;
 
 public abstract class BaseScreen extends ScreenAdapter {
     protected final Main game;
-    protected final ScreenViewport viewport;
+    protected final Viewport viewport;
 
     protected BaseScreen(Main game) {
         this.game = game;
-        this.viewport = new ScreenViewport();
+        this.viewport = new FitViewport(GameConfig.WORLD_WIDTH, GameConfig.WORLD_HEIGHT);
     }
 
     protected void beginFrame() {

@@ -8,7 +8,7 @@ import com.badlogic.gdx.graphics.g2d.BitmapFont;
 import com.badlogic.gdx.graphics.g2d.SpriteBatch;
 import com.badlogic.gdx.math.Rectangle;
 import com.badlogic.gdx.math.Vector2;
-import com.badlogic.gdx.utils.viewport.ScreenViewport;
+import com.badlogic.gdx.utils.viewport.Viewport;
 
 public class Hud {
     private final Rectangle leftButtonBounds = new Rectangle();
@@ -17,7 +17,7 @@ public class Hud {
     private boolean leftPressed;
     private boolean rightPressed;
 
-    public void update(InputHandler inputHandler, ScreenViewport viewport) {
+    public void update(InputHandler inputHandler, Viewport viewport) {
         layoutButtons(viewport);
 
         leftPressed = inputHandler.isMoveLeftPressed();
@@ -41,7 +41,6 @@ public class Hud {
     public void render(SpriteBatch batch, BitmapFont font) {
         font.draw(batch, leftPressed ? "[LEFT *]" : "[LEFT]", leftButtonBounds.x + 18f, leftButtonBounds.y + 38f);
         font.draw(batch, rightPressed ? "[RIGHT *]" : "[RIGHT]", rightButtonBounds.x + 10f, rightButtonBounds.y + 38f);
-        font.draw(batch, "Keyboard: A/D or Left/Right. Touch: bottom buttons.", 20f, GameConfig.WORLD_HEIGHT - 20f);
     }
 
     public boolean isLeftPressed() {
@@ -52,7 +51,7 @@ public class Hud {
         return rightPressed;
     }
 
-    private void layoutButtons(ScreenViewport viewport) {
+    private void layoutButtons(Viewport viewport) {
         float worldWidth = Math.max(viewport.getWorldWidth(), GameConfig.WORLD_WIDTH);
         leftButtonBounds.set(
             Constants.BUTTON_MARGIN,

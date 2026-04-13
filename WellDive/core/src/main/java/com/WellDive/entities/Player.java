@@ -47,6 +47,14 @@ public class Player {
         return body.getPosition();
     }
 
+    public Vector2 getVelocity() {
+        return body.getLinearVelocity();
+    }
+
+    public float getBottomY() {
+        return body.getPosition().y - Constants.PLAYER_HEIGHT * 0.5f;
+    }
+
     public void moveLeft() {
         body.setLinearVelocity(-Constants.PLAYER_MOVE_SPEED, body.getLinearVelocity().y);
     }

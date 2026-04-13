@@ -13,10 +13,14 @@ import com.badlogic.gdx.physics.box2d.World;
 public class Obstacle {
     private final Body body;
     private final ObstacleType type;
+    private final float width;
+    private final float height;
     private boolean queuedForRemoval;
 
     public Obstacle(World world, ObstacleData data) {
         this.type = data.getType();
+        this.width = data.getWidth();
+        this.height = data.getHeight();
 
         BodyDef bodyDef = new BodyDef();
         bodyDef.type = BodyDef.BodyType.StaticBody;
@@ -42,6 +46,18 @@ public class Obstacle {
 
     public ObstacleType getType() {
         return type;
+    }
+
+    public float getTopY() {
+        return body.getPosition().y + height * 0.5f;
+    }
+
+    public float getWidth() {
+        return width;
+    }
+
+    public float getHeight() {
+        return height;
     }
 
     public BodyTag getBodyTag() {

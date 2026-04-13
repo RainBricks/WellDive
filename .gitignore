@@ -1,0 +1,8 @@
+# Ignore everything at the repository root by default.
+/*
+
+# Keep this file tracked.
+!/.gitignore
+
+# Keep the actual game project tracked.
+!/WellDive/
