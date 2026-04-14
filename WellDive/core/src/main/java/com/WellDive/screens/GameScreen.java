@@ -166,20 +166,19 @@ public class GameScreen extends BaseScreen {
         hudFont.getData().setScale(HUD_FONT_SCALE);
         hudFont.setUseIntegerPositions(false);
 
-        MapProperties mapProperties = map.getProperties();
-        tileWidth = getFloat(mapProperties, "tilewidth", 48f);
-        tileHeight = getFloat(mapProperties, "tileheight", 48f);
-        mapPixelWidth = getFloat(mapProperties, "width", 0f) * tileWidth;
-        mapPixelHeight = getFloat(mapProperties, "height", 0f) * tileHeight;
-
-        jumpMaxHeight = tileHeight * JUMP_HEIGHT_TILES;
-        gravityAcceleration = tileHeight * GRAVITY_ACCELERATION_TILES;
-        jumpLaunchSpeed = tileHeight * JUMP_LAUNCH_SPEED_TILES;
-        jumpThrustAcceleration = tileHeight * JUMP_THRUST_ACCELERATION_TILES;
-        maxFallSpeed = tileHeight * MAX_FALL_SPEED_TILES;
-        bulletSpeed = tileHeight * BULLET_SPEED_TILES;
-        bulletMaxDistance = tileHeight * BULLET_MAX_DISTANCE_TILES;
-        antMoveSpeed = tileWidth * ANT_MOVE_SPEED_TILES;
+        MapMetrics mapMetrics = readMapMetrics();
+        tileWidth = mapMetrics.tileWidth;
+        tileHeight = mapMetrics.tileHeight;
+        mapPixelWidth = mapMetrics.mapPixelWidth;
+        mapPixelHeight = mapMetrics.mapPixelHeight;
+        jumpMaxHeight = mapMetrics.jumpMaxHeight;
+        gravityAcceleration = mapMetrics.gravityAcceleration;
+        jumpLaunchSpeed = mapMetrics.jumpLaunchSpeed;
+        jumpThrustAcceleration = mapMetrics.jumpThrustAcceleration;
+        maxFallSpeed = mapMetrics.maxFallSpeed;
+        bulletSpeed = mapMetrics.bulletSpeed;
+        bulletMaxDistance = mapMetrics.bulletMaxDistance;
+        antMoveSpeed = mapMetrics.antMoveSpeed;
 
         breakableLayer = requireTileLayer(BREAKABLE_LAYER_NAME);
         unbreakableLayer = requireTileLayer(UNBREAKABLE_LAYER_NAME);
@@ -188,32 +187,80 @@ public class GameScreen extends BaseScreen {
         MapLayer enemiesLayer = requireLayer(ENEMIES_LAYER_NAME);
         MapLayer playerLayer = findPlayerLayer();
 
-        standRightTemplate = findTileObject(playerLayer, PLAYER_STAND_RIGHT_OBJECT_NAME);
-        standLeftTemplate = findOptionalTileObject(playerLayer, PLAYER_STAND_LEFT_OBJECT_NAME, standRightTemplate);
-        walkLeftTemplate = findOptionalTileObject(playerLayer, PLAYER_WALK_LEFT_OBJECT_NAME, standLeftTemplate);
-        walkRightTemplate = findOptionalTileObject(playerLayer, PLAYER_WALK_RIGHT_OBJECT_NAME, standRightTemplate);
-        airTemplate = findOptionalTileObject(playerLayer, PLAYER_IN_AIR_OBJECT_NAME, standRightTemplate);
+        PlayerTemplates playerTemplates = loadPlayerTemplates(playerLayer);
+        standRightTemplate = playerTemplates.standRightTemplate;
+        standLeftTemplate = playerTemplates.standLeftTemplate;
+        walkLeftTemplate = playerTemplates.walkLeftTemplate;
+        walkRightTemplate = playerTemplates.walkRightTemplate;
+        airTemplate = playerTemplates.airTemplate;
 
         playerWidth = getObjectWidth(standRightTemplate);
         playerHeight = getObjectHeight(standRightTemplate);
         playerCollisionLocalBounds = getCombinedLocalBounds(standRightTemplate.getTile(), playerWidth, playerHeight);
 
+        maxPlayerMp = initializePlayerState();
+
+        BulletTemplate bulletTemplate = loadBulletTemplate(playerLayer);
+        bulletTile = bulletTemplate.tile;
+        bulletWidth = bulletTemplate.width;
+        bulletHeight = bulletTemplate.height;
+        bulletLocalBounds = bulletTemplate.localBounds;
+
+        loadGems(objectsLayer);
+        loadAnts(enemiesLayer);
+        hideObjectLayers(objectsLayer, enemiesLayer, playerLayer);
+    }
+
+    private MapMetrics readMapMetrics() {
+        MapProperties mapProperties = map.getProperties();
+        float resolvedTileWidth = getFloat(mapProperties, "tilewidth", 48f);
+        float resolvedTileHeight = getFloat(mapProperties, "tileheight", 48f);
+        float resolvedMapPixelWidth = getFloat(mapProperties, "width", 0f) * resolvedTileWidth;
+        float resolvedMapPixelHeight = getFloat(mapProperties, "height", 0f) * resolvedTileHeight;
+        return new MapMetrics(
+            resolvedTileWidth,
+            resolvedTileHeight,
+            resolvedMapPixelWidth,
+            resolvedMapPixelHeight,
+            resolvedTileHeight * JUMP_HEIGHT_TILES,
+            resolvedTileHeight * GRAVITY_ACCELERATION_TILES,
+            resolvedTileHeight * JUMP_LAUNCH_SPEED_TILES,
+            resolvedTileHeight * JUMP_THRUST_ACCELERATION_TILES,
+            resolvedTileHeight * MAX_FALL_SPEED_TILES,
+            resolvedTileHeight * BULLET_SPEED_TILES,
+            resolvedTileHeight * BULLET_MAX_DISTANCE_TILES,
+            resolvedTileWidth * ANT_MOVE_SPEED_TILES
+        );
+    }
+
+    private PlayerTemplates loadPlayerTemplates(MapLayer playerLayer) {
+        TiledMapTileMapObject standRight = findTileObject(playerLayer, PLAYER_STAND_RIGHT_OBJECT_NAME);
+        TiledMapTileMapObject standLeft = findOptionalTileObject(playerLayer, PLAYER_STAND_LEFT_OBJECT_NAME, standRight);
+        TiledMapTileMapObject walkLeft = findOptionalTileObject(playerLayer, PLAYER_WALK_LEFT_OBJECT_NAME, standLeft);
+        TiledMapTileMapObject walkRight = findOptionalTileObject(playerLayer, PLAYER_WALK_RIGHT_OBJECT_NAME, standRight);
+        TiledMapTileMapObject inAir = findOptionalTileObject(playerLayer, PLAYER_IN_AIR_OBJECT_NAME, standRight);
+        return new PlayerTemplates(standRight, standLeft, walkLeft, walkRight, inAir);
+    }
+
+    private int initializePlayerState() {
         playerX = standRightTemplate.getX();
         playerY = standRightTemplate.getY();
         playerHp = getIntProperty(standRightTemplate, "HP", 0);
         playerMp = getIntProperty(standRightTemplate, "MP", 0);
-        maxPlayerMp = playerMp;
         playerCoins = getIntProperty(standRightTemplate, "coins", 0);
+        return playerMp;
+    }
 
-        TiledMapTileMapObject bulletTemplate = findTileObject(playerLayer, BULLET_TEMPLATE_NAME);
-        bulletTile = bulletTemplate.getTile();
-        bulletWidth = getObjectWidth(bulletTemplate);
-        bulletHeight = getObjectHeight(bulletTemplate);
-        bulletLocalBounds = getCombinedLocalBounds(bulletTile, bulletWidth, bulletHeight);
+    private BulletTemplate loadBulletTemplate(MapLayer playerLayer) {
+        TiledMapTileMapObject bulletTemplateObject = findTileObject(playerLayer, BULLET_TEMPLATE_NAME);
+        TiledMapTile tile = bulletTemplateObject.getTile();
+        float width = getObjectWidth(bulletTemplateObject);
+        float height = getObjectHeight(bulletTemplateObject);
+        Rectangle localBounds = getCombinedLocalBounds(tile, width, height);
+        return new BulletTemplate(tile, width, height, localBounds);
+    }
 
-        loadGems(objectsLayer);
-        loadAnts(enemiesLayer);
-
+    private void hideObjectLayers(MapLayer objectsLayer, MapLayer enemiesLayer, MapLayer playerLayer) {
         objectsLayer.setVisible(false);
         enemiesLayer.setVisible(false);
         playerLayer.setVisible(false);
@@ -292,9 +339,7 @@ public class GameScreen extends BaseScreen {
     }
 
     private void updateTouchControls() {
-        moveLeftPressed = false;
-        moveRightPressed = false;
-        jumpPressed = false;
+        clearTouchState();
 
         float screenHeight = Gdx.graphics.getHeight();
         for (int pointer = 0; pointer < MAX_TOUCH_POINTERS; pointer++) {
@@ -317,86 +362,139 @@ public class GameScreen extends BaseScreen {
         jumpJustPressed = jumpPressed && !jumpPressedLastFrame;
     }
 
+    private void clearTouchState() {
+        moveLeftPressed = false;
+        moveRightPressed = false;
+        jumpPressed = false;
+    }
+
     private void updatePlayer(float delta) {
         boolean groundedBefore = isPlayerGrounded();
-        float horizontalDirection = 0f;
+        float horizontalDirection = getHorizontalDirection();
+        updateFacingDirection(horizontalDirection);
+        movePlayerHorizontally(horizontalDirection * PLAYER_MOVE_SPEED * delta);
+        handleJumpInput(groundedBefore);
+        updateAirShotState(groundedBefore);
+        updateVerticalVelocity(delta);
+
+        float verticalDistance = getVerticalTravelDistance(delta);
+        boolean blockedVertically = movePlayerVertically(verticalDistance);
+        boolean groundedAfter = isPlayerGrounded();
+        resolveVerticalCollisionState(blockedVertically);
+        resolveGroundedState(groundedBefore, groundedAfter);
+        updatePlayerVisualState(groundedAfter, horizontalDirection);
+    }
+
+    private float getHorizontalDirection() {
+        float direction = 0f;
         if (moveLeftPressed) {
-            horizontalDirection -= 1f;
+            direction -= 1f;
         }
         if (moveRightPressed) {
-            horizontalDirection += 1f;
+            direction += 1f;
         }
+        return direction;
+    }
 
+    private void updateFacingDirection(float horizontalDirection) {
         if (horizontalDirection < 0f) {
             facingLeft = true;
         } else if (horizontalDirection > 0f) {
             facingLeft = false;
         }
+    }
 
-        movePlayerHorizontally(horizontalDirection * PLAYER_MOVE_SPEED * delta);
-
+    private void handleJumpInput(boolean groundedBefore) {
         if (groundedBefore && jumpJustPressed) {
-            jumping = true;
-            jumpStartY = playerY;
-            verticalVelocity = jumpLaunchSpeed;
-            airShotUnlocked = false;
-        } else if (!groundedBefore && jumpJustPressed && airShotUnlocked) {
+            startJump();
+            return;
+        }
+
+        if (!groundedBefore && jumpJustPressed && airShotUnlocked) {
             fireBullet();
             airShotUnlocked = false;
         }
+    }
 
+    private void startJump() {
+        jumping = true;
+        jumpStartY = playerY;
+        verticalVelocity = jumpLaunchSpeed;
+        airShotUnlocked = false;
+    }
+
+    private void updateAirShotState(boolean groundedBefore) {
         if (!groundedBefore && !jumpPressed) {
             airShotUnlocked = true;
         }
+    }
 
-        if (jumping && jumpPressed) {
-            float travelled = playerY - jumpStartY;
-            if (travelled < jumpMaxHeight) {
-                verticalVelocity += jumpThrustAcceleration * delta;
-            } else {
-                jumping = false;
-            }
-        } else {
-            jumping = false;
-        }
-
-        if (recoilTimeRemaining > 0f) {
-            float recoilStep = Math.min(delta, recoilTimeRemaining);
-            verticalVelocity += jumpThrustAcceleration * recoilStep;
-            recoilTimeRemaining -= recoilStep;
-        }
-
+    private void updateVerticalVelocity(float delta) {
+        applyJumpThrust(delta);
+        applyRecoil(delta);
         verticalVelocity -= gravityAcceleration * delta;
         verticalVelocity = Math.max(verticalVelocity, -maxFallSpeed);
+    }
 
+    private void applyJumpThrust(float delta) {
+        if (!jumping || !jumpPressed) {
+            jumping = false;
+            return;
+        }
+
+        float travelled = playerY - jumpStartY;
+        if (travelled < jumpMaxHeight) {
+            verticalVelocity += jumpThrustAcceleration * delta;
+            return;
+        }
+
+        jumping = false;
+    }
+
+    private void applyRecoil(float delta) {
+        if (recoilTimeRemaining <= 0f) {
+            return;
+        }
+
+        float recoilStep = Math.min(delta, recoilTimeRemaining);
+        verticalVelocity += jumpThrustAcceleration * recoilStep;
+        recoilTimeRemaining -= recoilStep;
+    }
+
+    private float getVerticalTravelDistance(float delta) {
         float verticalDistance = verticalVelocity * delta;
-        if (jumping && verticalDistance > 0f) {
-            float remaining = jumpMaxHeight - (playerY - jumpStartY);
-            verticalDistance = Math.min(verticalDistance, Math.max(0f, remaining));
+        if (!jumping || verticalDistance <= 0f) {
+            return verticalDistance;
         }
 
-        boolean blockedVertically = movePlayerVertically(verticalDistance);
-        boolean groundedAfter = isPlayerGrounded();
+        float remaining = jumpMaxHeight - (playerY - jumpStartY);
+        return Math.min(verticalDistance, Math.max(0f, remaining));
+    }
 
-        if (blockedVertically) {
-            if (verticalVelocity > 0f) {
-                jumping = false;
-                recoilTimeRemaining = 0f;
-            }
-            verticalVelocity = 0f;
+    private void resolveVerticalCollisionState(boolean blockedVertically) {
+        if (!blockedVertically) {
+            return;
         }
 
-        if (groundedAfter) {
-            if (!groundedBefore || verticalVelocity < 0f) {
-                verticalVelocity = 0f;
-            }
+        if (verticalVelocity > 0f) {
             jumping = false;
             recoilTimeRemaining = 0f;
-            airShotUnlocked = false;
-            playerMp = maxPlayerMp;
+        }
+        verticalVelocity = 0f;
+    }
+
+    private void resolveGroundedState(boolean groundedBefore, boolean groundedAfter) {
+        if (!groundedAfter) {
+            return;
         }
 
-        updatePlayerVisualState(groundedAfter, horizontalDirection);
+        if (!groundedBefore || verticalVelocity < 0f) {
+            verticalVelocity = 0f;
+        }
+        jumping = false;
+        recoilTimeRemaining = 0f;
+        airShotUnlocked = false;
+        playerMp = maxPlayerMp;
     }
 
     private void updatePlayerVisualState(boolean grounded, float horizontalDirection) {
@@ -405,9 +503,9 @@ public class GameScreen extends BaseScreen {
             return;
         }
 
-        if (horizontalDirection < -0.01f) {
+        if (horizontalDirection < -VISUAL_DIRECTION_THRESHOLD) {
             playerVisualState = PlayerVisualState.WALK_LEFT;
-        } else if (horizontalDirection > 0.01f) {
+        } else if (horizontalDirection > VISUAL_DIRECTION_THRESHOLD) {
             playerVisualState = PlayerVisualState.WALK_RIGHT;
         } else {
             playerVisualState = facingLeft ? PlayerVisualState.STAND_LEFT : PlayerVisualState.STAND_RIGHT;
@@ -435,68 +533,68 @@ public class GameScreen extends BaseScreen {
     private void updateBullets(float delta) {
         for (int i = bullets.size - 1; i >= 0; i--) {
             BulletState bullet = bullets.get(i);
-            boolean active = true;
-            float remaining = bulletSpeed * delta;
-
-            while (active && remaining > 0f) {
-                float step = Math.min(MOTION_STEP, remaining);
-                bullet.y -= step;
-                bullet.distanceTravelled += step;
-                remaining -= step;
-
-                Rectangle bulletBounds = getBulletBounds(bullet);
-                if (bullet.distanceTravelled >= bulletMaxDistance || bulletBounds.y + bulletBounds.height < 0f) {
-                    active = false;
-                    break;
-                }
-
-                AntState antHit = findAntHit(bulletBounds);
-                if (antHit != null) {
-                    antHit.alive = false;
-                    active = false;
-                    break;
-                }
-
-                TileHit breakableHit = findTerrainHit(bulletBounds, breakableLayer, false);
-                if (breakableHit != null) {
-                    if (breakableHit.cellX >= 0 && breakableHit.cellY >= 0) {
-                        breakableLayer.setCell(breakableHit.cellX, breakableHit.cellY, null);
-                    }
-                    active = false;
-                    break;
-                }
-
-                if (findTerrainHit(bulletBounds, unbreakableLayer, false) != null) {
-                    active = false;
-                }
-            }
-
-            if (!active) {
+            if (!updateBullet(bullet, delta)) {
                 bullets.removeIndex(i);
             }
         }
     }
 
+    private boolean updateBullet(BulletState bullet, float delta) {
+        float remainingDistance = bulletSpeed * delta;
+        while (remainingDistance > 0f) {
+            float step = Math.min(MOTION_STEP, remainingDistance);
+            bullet.y -= step;
+            bullet.distanceTravelled += step;
+            remainingDistance -= step;
+
+            if (shouldRemoveBullet(bullet)) {
+                return false;
+            }
+
+            if (!resolveBulletHit(getBulletBounds(bullet))) {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    private boolean shouldRemoveBullet(BulletState bullet) {
+        Rectangle bulletBounds = getBulletBounds(bullet);
+        return bullet.distanceTravelled >= bulletMaxDistance || bulletBounds.y + bulletBounds.height < 0f;
+    }
+
+    private boolean resolveBulletHit(Rectangle bulletBounds) {
+        AntState antHit = findAntHit(bulletBounds);
+        if (antHit != null) {
+            antHit.alive = false;
+            return false;
+        }
+
+        TileHit breakableHit = findTerrainHit(bulletBounds, breakableLayer, false);
+        if (breakableHit != null) {
+            destroyBreakableTile(breakableHit);
+            return false;
+        }
+
+        return findTerrainHit(bulletBounds, unbreakableLayer, false) == null;
+    }
+
+    private void destroyBreakableTile(TileHit breakableHit) {
+        if (breakableHit.cellX >= 0 && breakableHit.cellY >= 0) {
+            breakableLayer.setCell(breakableHit.cellX, breakableHit.cellY, null);
+        }
+    }
+
     private void resolveAntInteractions() {
         Rectangle playerBounds = getPlayerBounds(playerX, playerY);
-        Rectangle stompBounds = new Rectangle(
-            playerBounds.x + GROUND_SENSOR_INSET,
-            playerBounds.y - GROUND_SENSOR_HEIGHT,
-            Math.max(1f, playerBounds.width - GROUND_SENSOR_INSET * 2f),
-            GROUND_SENSOR_HEIGHT * 2f
-        );
+        Rectangle stompBounds = createPlayerStompBounds(playerBounds);
 
         for (AntState ant : ants) {
             if (!ant.alive) {
                 continue;
             }
 
-            Rectangle antTopBounds = getAntTopBounds(ant, ant.x, ant.y);
-            if (verticalVelocity <= 0f && stompBounds.overlaps(antTopBounds)) {
-                ant.alive = false;
-                verticalVelocity = jumpLaunchSpeed * 0.45f;
-                jumping = false;
-                recoilTimeRemaining = 0f;
+            if (tryStompAnt(ant, stompBounds)) {
                 continue;
             }
 
@@ -510,6 +608,28 @@ public class GameScreen extends BaseScreen {
                 invincibilityRemaining = PLAYER_INVINCIBILITY_SECONDS;
             }
         }
+    }
+
+    private Rectangle createPlayerStompBounds(Rectangle playerBounds) {
+        return new Rectangle(
+            playerBounds.x + GROUND_SENSOR_INSET,
+            playerBounds.y - GROUND_SENSOR_HEIGHT,
+            Math.max(1f, playerBounds.width - GROUND_SENSOR_INSET * 2f),
+            GROUND_SENSOR_HEIGHT * 2f
+        );
+    }
+
+    private boolean tryStompAnt(AntState ant, Rectangle stompBounds) {
+        Rectangle antTopBounds = getAntTopBounds(ant, ant.x, ant.y);
+        if (verticalVelocity > 0f || !stompBounds.overlaps(antTopBounds)) {
+            return false;
+        }
+
+        ant.alive = false;
+        verticalVelocity = jumpLaunchSpeed * PLAYER_STOMP_BOUNCE_FACTOR;
+        jumping = false;
+        recoilTimeRemaining = 0f;
+        return true;
     }
 
     private void collectGems() {
@@ -549,24 +669,27 @@ public class GameScreen extends BaseScreen {
     }
 
     private void drawPlayer() {
-        if (invincibilityRemaining > 0f && ((int)(invincibilityRemaining * 12f) % 2 == 0)) {
+        if (shouldHidePlayerForBlink()) {
             return;
         }
 
         drawTile(getPlayerVisualTile(), playerX, playerY, playerWidth, playerHeight, getPlayerFlipHorizontally(), false);
     }
 
+    private boolean shouldHidePlayerForBlink() {
+        return invincibilityRemaining > 0f && ((int)(invincibilityRemaining * INVINCIBILITY_BLINK_RATE) % 2 == 0);
+    }
+
     private void drawUi() {
         game.getBatch().setProjectionMatrix(uiCamera.combined);
         game.getBatch().begin();
 
-        float hudMarginX = Math.max(52f, uiCamera.viewportWidth * 0.055f);
-        float hudTopY = uiCamera.viewportHeight - Math.max(44f, uiCamera.viewportHeight * 0.035f);
-        float hudGap = 42f;
+        float hudMarginX = Math.max(HUD_MIN_MARGIN_X, uiCamera.viewportWidth * HUD_MARGIN_X_RATIO);
+        float hudTopY = uiCamera.viewportHeight - Math.max(HUD_MIN_TOP_MARGIN, uiCamera.viewportHeight * HUD_TOP_MARGIN_RATIO);
 
         float cursorX = hudMarginX;
-        cursorX += drawShadowedText("HP " + playerHp, cursorX, hudTopY, Color.SCARLET) + hudGap;
-        cursorX += drawShadowedText("MP " + playerMp, cursorX, hudTopY, Color.CYAN) + hudGap;
+        cursorX += drawShadowedText("HP " + playerHp, cursorX, hudTopY, Color.SCARLET) + HUD_HORIZONTAL_GAP;
+        cursorX += drawShadowedText("MP " + playerMp, cursorX, hudTopY, Color.CYAN) + HUD_HORIZONTAL_GAP;
         drawShadowedText("COINS " + playerCoins, cursorX, hudTopY, Color.GOLD);
 
         game.getBatch().draw(leftButtonTexture, leftButtonBounds.x, leftButtonBounds.y, leftButtonBounds.width, leftButtonBounds.height);
@@ -578,7 +701,7 @@ public class GameScreen extends BaseScreen {
 
     private float drawShadowedText(String text, float x, float y, Color color) {
         hudFont.setColor(Color.BLACK);
-        hudFont.draw(game.getBatch(), text, x + 3f, y - 3f);
+        hudFont.draw(game.getBatch(), text, x + HUD_TEXT_SHADOW_OFFSET, y - HUD_TEXT_SHADOW_OFFSET);
         hudFont.setColor(color);
         float width = hudFont.draw(game.getBatch(), text, x, y).width;
         hudFont.setColor(Color.WHITE);
@@ -586,16 +709,15 @@ public class GameScreen extends BaseScreen {
     }
 
     private void updateUiLayout(int screenWidth, int screenHeight) {
-        float buttonHeight = Math.min(232f, screenHeight * 0.27f);
+        float buttonHeight = Math.min(BUTTON_MAX_HEIGHT, screenHeight * BUTTON_HEIGHT_RATIO);
         float leftWidth = scaleWidth(leftButtonTexture, buttonHeight);
         float rightWidth = scaleWidth(rightButtonTexture, buttonHeight);
         float jumpWidth = scaleWidth(jumpButtonTexture, buttonHeight);
-        float sidePadding = Math.max(68f, screenWidth * 0.085f);
-        float bottomPadding = Math.max(54f, screenHeight * 0.055f);
-        float gap = 24f;
+        float sidePadding = Math.max(BUTTON_MIN_SIDE_PADDING, screenWidth * BUTTON_SIDE_PADDING_RATIO);
+        float bottomPadding = Math.max(BUTTON_MIN_BOTTOM_PADDING, screenHeight * BUTTON_BOTTOM_PADDING_RATIO);
 
         leftButtonBounds.set(sidePadding, bottomPadding, leftWidth, buttonHeight);
-        rightButtonBounds.set(leftButtonBounds.x + leftWidth + gap, bottomPadding, rightWidth, buttonHeight);
+        rightButtonBounds.set(leftButtonBounds.x + leftWidth + BUTTON_GAP, bottomPadding, rightWidth, buttonHeight);
         jumpButtonBounds.set(screenWidth - jumpWidth - sidePadding, bottomPadding, jumpWidth, buttonHeight);
     }
 
@@ -616,7 +738,7 @@ public class GameScreen extends BaseScreen {
 
     private void movePlayerHorizontally(float distance) {
         float remaining = distance;
-        while (!MathUtils.isZero(remaining, 0.0001f)) {
+        while (!MathUtils.isZero(remaining, MOTION_EPSILON)) {
             float step = MathUtils.clamp(remaining, -MOTION_STEP, MOTION_STEP);
             Rectangle nextBounds = getPlayerBounds(playerX + step, playerY);
             if (collidesWithTerrain(nextBounds)) {
@@ -630,7 +752,7 @@ public class GameScreen extends BaseScreen {
     private boolean movePlayerVertically(float distance) {
         boolean blocked = false;
         float remaining = distance;
-        while (!MathUtils.isZero(remaining, 0.0001f)) {
+        while (!MathUtils.isZero(remaining, MOTION_EPSILON)) {
             float step = MathUtils.clamp(remaining, -MOTION_STEP, MOTION_STEP);
             Rectangle nextBounds = getPlayerBounds(playerX, playerY + step);
             if (collidesWithTerrain(nextBounds)) {
@@ -668,7 +790,7 @@ public class GameScreen extends BaseScreen {
 
         Rectangle playerBounds = getPlayerBounds(playerX, playerY);
         float bulletBoundsX = playerBounds.x + playerBounds.width * 0.5f - bulletLocalBounds.width * 0.5f;
-        float bulletBoundsY = playerBounds.y - bulletLocalBounds.height - 2f;
+        float bulletBoundsY = playerBounds.y - bulletLocalBounds.height - BULLET_SPAWN_OFFSET;
 
         BulletState bullet = new BulletState();
         bullet.tile = bulletTile;
@@ -1060,7 +1182,84 @@ public class GameScreen extends BaseScreen {
         return value instanceof Number ? ((Number)value).floatValue() : fallback;
     }
 
-    // helper methods inserted below
+    private static final class MapMetrics {
+        private final float tileWidth;
+        private final float tileHeight;
+        private final float mapPixelWidth;
+        private final float mapPixelHeight;
+        private final float jumpMaxHeight;
+        private final float gravityAcceleration;
+        private final float jumpLaunchSpeed;
+        private final float jumpThrustAcceleration;
+        private final float maxFallSpeed;
+        private final float bulletSpeed;
+        private final float bulletMaxDistance;
+        private final float antMoveSpeed;
+
+        private MapMetrics(
+            float tileWidth,
+            float tileHeight,
+            float mapPixelWidth,
+            float mapPixelHeight,
+            float jumpMaxHeight,
+            float gravityAcceleration,
+            float jumpLaunchSpeed,
+            float jumpThrustAcceleration,
+            float maxFallSpeed,
+            float bulletSpeed,
+            float bulletMaxDistance,
+            float antMoveSpeed
+        ) {
+            this.tileWidth = tileWidth;
+            this.tileHeight = tileHeight;
+            this.mapPixelWidth = mapPixelWidth;
+            this.mapPixelHeight = mapPixelHeight;
+            this.jumpMaxHeight = jumpMaxHeight;
+            this.gravityAcceleration = gravityAcceleration;
+            this.jumpLaunchSpeed = jumpLaunchSpeed;
+            this.jumpThrustAcceleration = jumpThrustAcceleration;
+            this.maxFallSpeed = maxFallSpeed;
+            this.bulletSpeed = bulletSpeed;
+            this.bulletMaxDistance = bulletMaxDistance;
+            this.antMoveSpeed = antMoveSpeed;
+        }
+    }
+
+    private static final class PlayerTemplates {
+        private final TiledMapTileMapObject standRightTemplate;
+        private final TiledMapTileMapObject standLeftTemplate;
+        private final TiledMapTileMapObject walkLeftTemplate;
+        private final TiledMapTileMapObject walkRightTemplate;
+        private final TiledMapTileMapObject airTemplate;
+
+        private PlayerTemplates(
+            TiledMapTileMapObject standRightTemplate,
+            TiledMapTileMapObject standLeftTemplate,
+            TiledMapTileMapObject walkLeftTemplate,
+            TiledMapTileMapObject walkRightTemplate,
+            TiledMapTileMapObject airTemplate
+        ) {
+            this.standRightTemplate = standRightTemplate;
+            this.standLeftTemplate = standLeftTemplate;
+            this.walkLeftTemplate = walkLeftTemplate;
+            this.walkRightTemplate = walkRightTemplate;
+            this.airTemplate = airTemplate;
+        }
+    }
+
+    private static final class BulletTemplate {
+        private final TiledMapTile tile;
+        private final float width;
+        private final float height;
+        private final Rectangle localBounds;
+
+        private BulletTemplate(TiledMapTile tile, float width, float height, Rectangle localBounds) {
+            this.tile = tile;
+            this.width = width;
+            this.height = height;
+            this.localBounds = localBounds;
+        }
+    }
 
     private static final class GemState {
         private TiledMapTile tile;
