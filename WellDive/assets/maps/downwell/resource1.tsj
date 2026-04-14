@@ -1,0 +1,25 @@
+{ "columns":6,
+ "grid":
+    {
+     "height":32,
+     "orientation":"orthogonal",
+     "width":32
+    },
+ "margin":0,
+ "name":"resource1",
+ "spacing":0,
+ "tilecount":1,
+ "tiledversion":"1.12.1",
+ "tileheight":384,
+ "tilerendersize":"grid",
+ "tiles":[
+        {
+         "id":2,
+         "image":"images\/Spritesheet.png",
+         "imageheight":384,
+         "imagewidth":198
+        }],
+ "tilewidth":198,
+ "type":"tileset",
+ "version":"1.10"
+}

@@ -1,6 +1,7 @@
 package com.WellDive;
 
 import com.WellDive.assets.GameAssets;
+import com.WellDive.screens.GameScreen;
 import com.WellDive.screens.MenuScreen;
 import com.badlogic.gdx.Game;
 import com.badlogic.gdx.graphics.g2d.BitmapFont;
@@ -21,7 +22,7 @@ public class Main extends Game {
         assets = new GameAssets();
         assets.queueCommonAssets();
         assets.finishLoading();
-        setScreen(new MenuScreen(this));
+        setScreen(new GameScreen(this));
     }
 
     public SpriteBatch getBatch() {
