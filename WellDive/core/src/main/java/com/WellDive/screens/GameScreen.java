@@ -8,6 +8,7 @@ import com.badlogic.gdx.graphics.OrthographicCamera;
 import com.badlogic.gdx.graphics.Texture;
 import com.badlogic.gdx.graphics.g2d.BitmapFont;
 import com.badlogic.gdx.graphics.g2d.TextureRegion;
+import com.badlogic.gdx.graphics.glutils.ShapeRenderer;
 import com.badlogic.gdx.maps.MapLayer;
 import com.badlogic.gdx.maps.MapObject;
 import com.badlogic.gdx.maps.MapProperties;
@@ -84,14 +85,32 @@ public class GameScreen extends BaseScreen {
     private static final float BUTTON_MIN_BOTTOM_PADDING = 54f;
     private static final float BUTTON_BOTTOM_PADDING_RATIO = 0.055f;
     private static final float BUTTON_GAP = 24f;
+    private static final float WORLD_CAMERA_ZOOM = 0.45f;
+    private static final float MINIMAP_MAX_WIDTH = 220f;
+    private static final float MINIMAP_MAX_HEIGHT = 320f;
+    private static final float MINIMAP_RIGHT_MARGIN = 28f;
+    private static final float MINIMAP_TOP_MARGIN = 28f;
+    private static final float MINIMAP_PADDING = 10f;
+    private static final float MINIMAP_MIN_MARKER_RADIUS = 3f;
+    private static final float MINIMAP_PLAYER_MARKER_RADIUS = 5f;
     private static final int MAX_TOUCH_POINTERS = 10;
     private static final int MAX_ACTIVE_BULLETS = 6;
+
+    private static final Color MINIMAP_BACKGROUND_COLOR = new Color(0.07f, 0.09f, 0.12f, 1f);
+    private static final Color MINIMAP_UNBREAKABLE_COLOR = new Color(0.88f, 0.9f, 0.95f, 1f);
+    private static final Color MINIMAP_BREAKABLE_COLOR = new Color(0.55f, 0.6f, 0.68f, 1f);
+    private static final Color MINIMAP_GEM_COLOR = new Color(0.86f, 0.49f, 0.95f, 1f);
+    private static final Color MINIMAP_ANT_COLOR = new Color(0.96f, 0.35f, 0.22f, 1f);
+    private static final Color MINIMAP_PLAYER_COLOR = new Color(0.28f, 0.9f, 1f, 1f);
+    private static final Color MINIMAP_VIEWPORT_COLOR = new Color(1f, 0.92f, 0.42f, 1f);
+    private static final Color MINIMAP_BORDER_COLOR = new Color(0.92f, 0.94f, 0.98f, 1f);
 
     private final InputHandler inputHandler = new InputHandler();
 
     private final TiledMap map;
     private final OrthogonalTiledMapRenderer mapRenderer;
     private final OrthographicCamera uiCamera = new OrthographicCamera();
+    private final ShapeRenderer shapeRenderer = new ShapeRenderer();
     private final BitmapFont hudFont = new BitmapFont();
     private final Texture leftButtonTexture;
     private final Texture rightButtonTexture;
@@ -331,6 +350,7 @@ public class GameScreen extends BaseScreen {
     public void dispose() {
         super.dispose();
         hudFont.dispose();
+        shapeRenderer.dispose();
         leftButtonTexture.dispose();
         rightButtonTexture.dispose();
         jumpButtonTexture.dispose();
@@ -681,6 +701,11 @@ public class GameScreen extends BaseScreen {
     }
 
     private void drawUi() {
+        drawHudAndControls();
+        drawMinimap();
+    }
+
+    private void drawHudAndControls() {
         game.getBatch().setProjectionMatrix(uiCamera.combined);
         game.getBatch().begin();
 
@@ -697,6 +722,143 @@ public class GameScreen extends BaseScreen {
         game.getBatch().draw(jumpButtonTexture, jumpButtonBounds.x, jumpButtonBounds.y, jumpButtonBounds.width, jumpButtonBounds.height);
 
         game.getBatch().end();
+    }
+
+    private void drawMinimap() {
+        Rectangle minimapBounds = calculateMinimapBounds();
+        Rectangle contentBounds = getMinimapContentBounds(minimapBounds);
+
+        shapeRenderer.setProjectionMatrix(uiCamera.combined);
+        shapeRenderer.begin(ShapeRenderer.ShapeType.Filled);
+        shapeRenderer.setColor(MINIMAP_BACKGROUND_COLOR);
+        shapeRenderer.rect(minimapBounds.x, minimapBounds.y, minimapBounds.width, minimapBounds.height);
+        drawMinimapLayer(unbreakableLayer, contentBounds, MINIMAP_UNBREAKABLE_COLOR);
+        drawMinimapLayer(breakableLayer, contentBounds, MINIMAP_BREAKABLE_COLOR);
+        drawMinimapMarkers(contentBounds);
+        shapeRenderer.end();
+
+        shapeRenderer.begin(ShapeRenderer.ShapeType.Line);
+        shapeRenderer.setColor(MINIMAP_BORDER_COLOR);
+        shapeRenderer.rect(minimapBounds.x, minimapBounds.y, minimapBounds.width, minimapBounds.height);
+        drawMinimapViewport(contentBounds);
+        shapeRenderer.end();
+    }
+
+    private Rectangle calculateMinimapBounds() {
+        float mapAspect = mapPixelWidth / mapPixelHeight;
+        float width = Math.min(MINIMAP_MAX_WIDTH, uiCamera.viewportWidth * 0.23f);
+        float height = width / mapAspect;
+        if (height > MINIMAP_MAX_HEIGHT) {
+            height = MINIMAP_MAX_HEIGHT;
+            width = height * mapAspect;
+        }
+
+        float x = uiCamera.viewportWidth - width - MINIMAP_RIGHT_MARGIN;
+        float y = uiCamera.viewportHeight - height - MINIMAP_TOP_MARGIN;
+        return new Rectangle(x, y, width, height);
+    }
+
+    private Rectangle getMinimapContentBounds(Rectangle minimapBounds) {
+        float usableWidth = minimapBounds.width - MINIMAP_PADDING * 2f;
+        float usableHeight = minimapBounds.height - MINIMAP_PADDING * 2f;
+        float scale = Math.min(usableWidth / mapPixelWidth, usableHeight / mapPixelHeight);
+        float contentWidth = mapPixelWidth * scale;
+        float contentHeight = mapPixelHeight * scale;
+        float contentX = minimapBounds.x + (minimapBounds.width - contentWidth) * 0.5f;
+        float contentY = minimapBounds.y + (minimapBounds.height - contentHeight) * 0.5f;
+        return new Rectangle(contentX, contentY, contentWidth, contentHeight);
+    }
+
+    private void drawMinimapLayer(TiledMapTileLayer layer, Rectangle contentBounds, Color color) {
+        shapeRenderer.setColor(color);
+        float cellWidth = contentBounds.width / layer.getWidth();
+        float cellHeight = contentBounds.height / layer.getHeight();
+
+        for (int cellY = 0; cellY < layer.getHeight(); cellY++) {
+            for (int cellX = 0; cellX < layer.getWidth(); cellX++) {
+                TiledMapTileLayer.Cell cell = layer.getCell(cellX, cellY);
+                if (cell == null || cell.getTile() == null) {
+                    continue;
+                }
+                shapeRenderer.rect(
+                    contentBounds.x + cellX * cellWidth,
+                    contentBounds.y + cellY * cellHeight,
+                    cellWidth,
+                    cellHeight
+                );
+            }
+        }
+    }
+
+    private void drawMinimapMarkers(Rectangle contentBounds) {
+        drawMinimapGems(contentBounds);
+        drawMinimapAnts(contentBounds);
+        drawMinimapPlayer(contentBounds);
+    }
+
+    private void drawMinimapGems(Rectangle contentBounds) {
+        shapeRenderer.setColor(MINIMAP_GEM_COLOR);
+        for (GemState gem : gems) {
+            if (gem.collected) {
+                continue;
+            }
+            Rectangle gemBounds = getGemBounds(gem);
+            drawMinimapCircle(contentBounds, getBoundsCenterX(gemBounds), getBoundsCenterY(gemBounds), MINIMAP_MIN_MARKER_RADIUS);
+        }
+    }
+
+    private void drawMinimapAnts(Rectangle contentBounds) {
+        shapeRenderer.setColor(MINIMAP_ANT_COLOR);
+        for (AntState ant : ants) {
+            if (!ant.alive) {
+                continue;
+            }
+            Rectangle antBounds = getAntBodyBounds(ant, ant.x, ant.y);
+            drawMinimapCircle(contentBounds, getBoundsCenterX(antBounds), getBoundsCenterY(antBounds), MINIMAP_MIN_MARKER_RADIUS);
+        }
+    }
+
+    private void drawMinimapPlayer(Rectangle contentBounds) {
+        shapeRenderer.setColor(MINIMAP_PLAYER_COLOR);
+        Rectangle playerBounds = getPlayerBounds(playerX, playerY);
+        drawMinimapCircle(contentBounds, getBoundsCenterX(playerBounds), getBoundsCenterY(playerBounds), MINIMAP_PLAYER_MARKER_RADIUS);
+    }
+
+    private void drawMinimapViewport(Rectangle contentBounds) {
+        OrthographicCamera camera = (OrthographicCamera)viewport.getCamera();
+        float viewWidth = camera.viewportWidth * camera.zoom;
+        float viewHeight = camera.viewportHeight * camera.zoom;
+        float viewX = camera.position.x - viewWidth * 0.5f;
+        float viewY = camera.position.y - viewHeight * 0.5f;
+
+        Rectangle viewportRect = worldToMinimapRect(contentBounds, viewX, viewY, viewWidth, viewHeight);
+        shapeRenderer.setColor(MINIMAP_VIEWPORT_COLOR);
+        shapeRenderer.rect(viewportRect.x, viewportRect.y, viewportRect.width, viewportRect.height);
+    }
+
+    private Rectangle worldToMinimapRect(Rectangle contentBounds, float worldX, float worldY, float worldWidth, float worldHeight) {
+        float scaleX = contentBounds.width / mapPixelWidth;
+        float scaleY = contentBounds.height / mapPixelHeight;
+        return new Rectangle(
+            contentBounds.x + worldX * scaleX,
+            contentBounds.y + worldY * scaleY,
+            worldWidth * scaleX,
+            worldHeight * scaleY
+        );
+    }
+
+    private void drawMinimapCircle(Rectangle contentBounds, float worldX, float worldY, float radius) {
+        float minimapX = contentBounds.x + worldX * (contentBounds.width / mapPixelWidth);
+        float minimapY = contentBounds.y + worldY * (contentBounds.height / mapPixelHeight);
+        shapeRenderer.circle(minimapX, minimapY, radius, 10);
+    }
+
+    private float getBoundsCenterX(Rectangle bounds) {
+        return bounds.x + bounds.width * 0.5f;
+    }
+
+    private float getBoundsCenterY(Rectangle bounds) {
+        return bounds.y + bounds.height * 0.5f;
     }
 
     private float drawShadowedText(String text, float x, float y, Color color) {
@@ -723,12 +885,13 @@ public class GameScreen extends BaseScreen {
 
     private void updateWorldCamera() {
         OrthographicCamera camera = (OrthographicCamera)viewport.getCamera();
+        camera.zoom = WORLD_CAMERA_ZOOM;
         Rectangle playerBounds = getPlayerBounds(playerX, playerY);
         float targetX = playerBounds.x + playerBounds.width * 0.5f;
         float targetY = playerBounds.y + playerBounds.height * 0.5f;
 
-        float halfWidth = camera.viewportWidth * 0.5f;
-        float halfHeight = camera.viewportHeight * 0.5f;
+        float halfWidth = camera.viewportWidth * camera.zoom * 0.5f;
+        float halfHeight = camera.viewportHeight * camera.zoom * 0.5f;
         float clampedX = clampToWorld(targetX, halfWidth, mapPixelWidth - halfWidth);
         float clampedY = clampToWorld(targetY, halfHeight, mapPixelHeight - halfHeight);
 
