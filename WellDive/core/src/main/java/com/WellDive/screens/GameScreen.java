@@ -285,9 +285,21 @@ public class GameScreen extends BaseScreen {
         playerLayer.setVisible(false);
     }
 
+
+    private boolean shouldRestart() {
+        return playerHp <= 0;
+    }
+
+
     @Override
     public void render(float delta) {
         updateGameState(delta);
+
+        if (shouldRestart()) {
+            game.setScreen(new GameScreen(game)); //change to menu
+            return;
+        }
+
         renderWorld();
 
         if (inputHandler.isBackJustPressed()) {
