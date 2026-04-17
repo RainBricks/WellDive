@@ -5,8 +5,6 @@ import com.WellDive.input.InputHandler;
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.graphics.OrthographicCamera;
-import com.badlogic.gdx.graphics.Texture;
-import com.badlogic.gdx.graphics.g2d.BitmapFont;
 import com.badlogic.gdx.graphics.g2d.TextureRegion;
 import com.badlogic.gdx.graphics.glutils.ShapeRenderer;
 import com.badlogic.gdx.maps.MapLayer;
@@ -38,21 +36,20 @@ import com.WellDive.game.template.PlayerTemplates;
 
 import static com.WellDive.game.GameConfig.*;
 import static com.WellDive.util.Constants.*;
+
+import com.WellDive.input.PlayerInputState;
+import com.WellDive.ui.Hud;
+import com.WellDive.ui.TouchControl;
+
 public class GameScreen extends BaseScreen {
     private final InputHandler inputHandler = new InputHandler();
 
     private final TiledMap map;
     private final OrthogonalTiledMapRenderer mapRenderer;
+    private final TouchControl touchControl = new TouchControl();
+    private final Hud hud = new Hud();
     private final OrthographicCamera uiCamera = new OrthographicCamera();
     private final ShapeRenderer shapeRenderer = new ShapeRenderer();
-    private final BitmapFont hudFont = new BitmapFont();
-    private final Texture leftButtonTexture;
-    private final Texture rightButtonTexture;
-    private final Texture jumpButtonTexture;
-    private final Rectangle leftButtonBounds = new Rectangle();
-    private final Rectangle rightButtonBounds = new Rectangle();
-    private final Rectangle jumpButtonBounds = new Rectangle();
-
     private final TiledMapTileLayer breakableLayer;
     private final TiledMapTileLayer unbreakableLayer;
     private final Array<GemState> gems = new Array<>();
@@ -95,11 +92,6 @@ public class GameScreen extends BaseScreen {
     private float fireCooldownRemaining;
     private float invincibilityRemaining;
     private boolean facingLeft;
-    private boolean moveLeftPressed;
-    private boolean moveRightPressed;
-    private boolean jumpPressed;
-    private boolean jumpPressedLastFrame;
-    private boolean jumpJustPressed;
     private boolean jumping;
     private boolean airShotUnlocked;
     private int playerHp;
@@ -112,12 +104,6 @@ public class GameScreen extends BaseScreen {
 
         map = new TmjMapLoader().load(MAP_PATH);
         mapRenderer = new OrthogonalTiledMapRenderer(map);
-        leftButtonTexture = new Texture(Gdx.files.internal(LEFT_HEART_PATH));
-        rightButtonTexture = new Texture(Gdx.files.internal(RIGHT_HEART_PATH));
-        jumpButtonTexture = new Texture(Gdx.files.internal(JUMP_HEART_PATH));
-
-        hudFont.getData().setScale(HUD_FONT_SCALE);
-        hudFont.setUseIntegerPositions(false);
 
         MapMetrics mapMetrics = readMapMetrics();
         tileWidth = mapMetrics.tileWidth;
@@ -243,11 +229,10 @@ public class GameScreen extends BaseScreen {
 
         drawWorldEntities();
         drawUi();
-        jumpPressedLastFrame = jumpPressed;
     }
 
     private void updateGameState(float delta) {
-        updateTouchControls();
+        touchControl.update();
         updateTimers(delta);
         updatePlayer(delta);
         updateAnts(delta);
@@ -288,50 +273,18 @@ public class GameScreen extends BaseScreen {
         super.resize(width, height);
         uiCamera.setToOrtho(false, width, height);
         uiCamera.update();
-        updateUiLayout(width, height);
+        touchControl.resize(width, height);
         updateWorldCamera();
     }
 
     @Override
     public void dispose() {
         super.dispose();
-        hudFont.dispose();
+        hud.dispose();
         shapeRenderer.dispose();
-        leftButtonTexture.dispose();
-        rightButtonTexture.dispose();
-        jumpButtonTexture.dispose();
+        touchControl.dispose();
         mapRenderer.dispose();
         map.dispose();
-    }
-
-    private void updateTouchControls() {
-        clearTouchState();
-
-        float screenHeight = Gdx.graphics.getHeight();
-        for (int pointer = 0; pointer < MAX_TOUCH_POINTERS; pointer++) {
-            if (!Gdx.input.isTouched(pointer)) {
-                continue;
-            }
-
-            float touchX = Gdx.input.getX(pointer);
-            float touchY = screenHeight - Gdx.input.getY(pointer);
-
-            if (leftButtonBounds.contains(touchX, touchY)) {
-                moveLeftPressed = true;
-            } else if (rightButtonBounds.contains(touchX, touchY)) {
-                moveRightPressed = true;
-            } else if (jumpButtonBounds.contains(touchX, touchY)) {
-                jumpPressed = true;
-            }
-        }
-
-        jumpJustPressed = jumpPressed && !jumpPressedLastFrame;
-    }
-
-    private void clearTouchState() {
-        moveLeftPressed = false;
-        moveRightPressed = false;
-        jumpPressed = false;
     }
 
     private void updatePlayer(float delta) {
@@ -353,10 +306,10 @@ public class GameScreen extends BaseScreen {
 
     private float getHorizontalDirection() {
         float direction = 0f;
-        if (moveLeftPressed) {
+        if (touchControl.isMoveLeftPressed()) {
             direction -= 1f;
         }
-        if (moveRightPressed) {
+        if (touchControl.isMoveRightPressed()) {
             direction += 1f;
         }
         return direction;
@@ -371,12 +324,12 @@ public class GameScreen extends BaseScreen {
     }
 
     private void handleJumpInput(boolean groundedBefore) {
-        if (groundedBefore && jumpJustPressed) {
+        if (groundedBefore && touchControl.isJumpJustPressed()) {
             startJump();
             return;
         }
 
-        if (!groundedBefore && jumpJustPressed && airShotUnlocked) {
+        if (!groundedBefore && touchControl.isJumpJustPressed() && airShotUnlocked) {
             fireBullet();
             airShotUnlocked = false;
         }
@@ -390,7 +343,7 @@ public class GameScreen extends BaseScreen {
     }
 
     private void updateAirShotState(boolean groundedBefore) {
-        if (!groundedBefore && !jumpPressed) {
+        if (!groundedBefore && !touchControl.isJumpPressed()) {
             airShotUnlocked = true;
         }
     }
@@ -403,7 +356,7 @@ public class GameScreen extends BaseScreen {
     }
 
     private void applyJumpThrust(float delta) {
-        if (!jumping || !jumpPressed) {
+        if (!jumping || !touchControl.isJumpPressed()) {
             jumping = false;
             return;
         }
@@ -655,20 +608,20 @@ public class GameScreen extends BaseScreen {
         game.getBatch().setProjectionMatrix(uiCamera.combined);
         game.getBatch().begin();
 
-        float hudMarginX = Math.max(HUD_MIN_MARGIN_X, uiCamera.viewportWidth * HUD_MARGIN_X_RATIO);
-        float hudTopY = uiCamera.viewportHeight - Math.max(HUD_MIN_TOP_MARGIN, uiCamera.viewportHeight * HUD_TOP_MARGIN_RATIO);
+        hud.draw(
+            game.getBatch(),
+            uiCamera.viewportWidth,
+            uiCamera.viewportHeight,
+            playerHp,
+            playerMp,
+            playerCoins
+        );
 
-        float cursorX = hudMarginX;
-        cursorX += drawShadowedText("HP " + playerHp, cursorX, hudTopY, Color.SCARLET) + HUD_HORIZONTAL_GAP;
-        cursorX += drawShadowedText("MP " + playerMp, cursorX, hudTopY, Color.CYAN) + HUD_HORIZONTAL_GAP;
-        drawShadowedText("COINS " + playerCoins, cursorX, hudTopY, Color.GOLD);
-
-        game.getBatch().draw(leftButtonTexture, leftButtonBounds.x, leftButtonBounds.y, leftButtonBounds.width, leftButtonBounds.height);
-        game.getBatch().draw(rightButtonTexture, rightButtonBounds.x, rightButtonBounds.y, rightButtonBounds.width, rightButtonBounds.height);
-        game.getBatch().draw(jumpButtonTexture, jumpButtonBounds.x, jumpButtonBounds.y, jumpButtonBounds.width, jumpButtonBounds.height);
+        touchControl.draw(game.getBatch());
 
         game.getBatch().end();
     }
+
 
     private void drawMinimap() {
         Rectangle minimapBounds = calculateMinimapBounds();
@@ -805,28 +758,6 @@ public class GameScreen extends BaseScreen {
 
     private float getBoundsCenterY(Rectangle bounds) {
         return bounds.y + bounds.height * 0.5f;
-    }
-
-    private float drawShadowedText(String text, float x, float y, Color color) {
-        hudFont.setColor(Color.BLACK);
-        hudFont.draw(game.getBatch(), text, x + HUD_TEXT_SHADOW_OFFSET, y - HUD_TEXT_SHADOW_OFFSET);
-        hudFont.setColor(color);
-        float width = hudFont.draw(game.getBatch(), text, x, y).width;
-        hudFont.setColor(Color.WHITE);
-        return width;
-    }
-
-    private void updateUiLayout(int screenWidth, int screenHeight) {
-        float buttonHeight = Math.min(BUTTON_MAX_HEIGHT, screenHeight * BUTTON_HEIGHT_RATIO);
-        float leftWidth = scaleWidth(leftButtonTexture, buttonHeight);
-        float rightWidth = scaleWidth(rightButtonTexture, buttonHeight);
-        float jumpWidth = scaleWidth(jumpButtonTexture, buttonHeight);
-        float sidePadding = Math.max(BUTTON_MIN_SIDE_PADDING, screenWidth * BUTTON_SIDE_PADDING_RATIO);
-        float bottomPadding = Math.max(BUTTON_MIN_BOTTOM_PADDING, screenHeight * BUTTON_BOTTOM_PADDING_RATIO);
-
-        leftButtonBounds.set(sidePadding, bottomPadding, leftWidth, buttonHeight);
-        rightButtonBounds.set(leftButtonBounds.x + leftWidth + BUTTON_GAP, bottomPadding, rightWidth, buttonHeight);
-        jumpButtonBounds.set(screenWidth - jumpWidth - sidePadding, bottomPadding, jumpWidth, buttonHeight);
     }
 
     private void updateWorldCamera() {
@@ -1254,10 +1185,6 @@ public class GameScreen extends BaseScreen {
         default:
             return standRightTemplate.isFlipHorizontally();
         }
-    }
-
-    private float scaleWidth(Texture texture, float targetHeight) {
-        return texture.getWidth() * (targetHeight / texture.getHeight());
     }
 
     private float clampToWorld(float value, float min, float max) {
