@@ -61,7 +61,7 @@ public class RegisterScreen extends BaseScreen {
         Label passLabel = new Label(" PASS:", skin);
         passLabel.setFontScale(4f);
 
-        Label passRepeatLabel = new Label(" REPEAT:", skin);
+        Label passRepeatLabel = new Label(" REPT:", skin);
         passRepeatLabel.setFontScale(4f);
 
         // Status label
@@ -69,23 +69,19 @@ public class RegisterScreen extends BaseScreen {
         statusLabel.setColor(Color.RED);
         statusLabel.setFontScale(2f);
 
-        // 局部复制样式，避免影响全局 Skin 或其他界面的 TextField
-        TextField.TextFieldStyle customFieldStyle = new TextField.TextFieldStyle(skin.get(TextField.TextFieldStyle.class));
-        customFieldStyle.font.getData().setScale(3f);
-
         // Input fields setup
-        usernameField = new TextField("", customFieldStyle);
+        usernameField = new TextField("", skin);
         usernameField.setMessageText("USERNAME");
 
-        useremailField = new TextField("", customFieldStyle);
+        useremailField = new TextField("", skin);
         useremailField.setMessageText("USEREMAIL");
 
-        passwordField = new TextField("", customFieldStyle);
+        passwordField = new TextField("", skin);
         passwordField.setMessageText("PASSWORD");
         passwordField.setPasswordMode(true);
         passwordField.setPasswordCharacter('*');
 
-        passwordRepeatField = new TextField("", customFieldStyle);
+        passwordRepeatField = new TextField("", skin);
         passwordRepeatField.setMessageText("REPEAT");
         passwordRepeatField.setPasswordMode(true);
         passwordRepeatField.setPasswordCharacter('*');
@@ -248,10 +244,7 @@ public class RegisterScreen extends BaseScreen {
 
         InputMultiplexer inputMultiplexer = new InputMultiplexer();
 
-        // Add stage so the stage can receive UI events
-        inputMultiplexer.addProcessor(stage);
-
-        // Process back button
+        // Process back button, this must be added before stage to get a higher priority
         inputMultiplexer.addProcessor(new InputAdapter() {
             @Override
             public boolean keyDown(int keycode) {
@@ -262,6 +255,9 @@ public class RegisterScreen extends BaseScreen {
                 return false;
             }
         });
+
+        // Add stage so the stage can receive UI events
+        inputMultiplexer.addProcessor(stage);
 
         Gdx.input.setInputProcessor(inputMultiplexer);
     }

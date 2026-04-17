@@ -13,7 +13,6 @@ import com.badlogic.gdx.scenes.scene2d.InputEvent;
 import com.badlogic.gdx.scenes.scene2d.Stage;
 import com.badlogic.gdx.scenes.scene2d.ui.*;
 import com.badlogic.gdx.scenes.scene2d.utils.ClickListener;
-import com.badlogic.gdx.utils.Align;
 import com.badlogic.gdx.utils.JsonReader;
 import com.badlogic.gdx.utils.JsonValue;
 
@@ -240,10 +239,7 @@ public class LoginScreen extends BaseScreen {
 
         InputMultiplexer inputMultiplexer = new InputMultiplexer();
 
-        // Add stage so the stage can receive UI events
-        inputMultiplexer.addProcessor(stage);
-
-        // Process back button
+        // Process back button, this must be added before stage to get a higher priority
         inputMultiplexer.addProcessor(new InputAdapter() {
             @Override
             public boolean keyDown(int keycode) {
@@ -255,6 +251,9 @@ public class LoginScreen extends BaseScreen {
                 return false;
             }
         });
+
+        // Add stage so the stage can receive UI events
+        inputMultiplexer.addProcessor(stage);
 
         Gdx.input.setInputProcessor(inputMultiplexer);
     }
