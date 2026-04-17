@@ -4,6 +4,9 @@ import com.WellDive.Main;
 import com.WellDive.net.NetworkManager;
 import com.WellDive.util.Constants;
 import com.badlogic.gdx.Gdx;
+import com.badlogic.gdx.Input;
+import com.badlogic.gdx.InputAdapter;
+import com.badlogic.gdx.InputMultiplexer;
 import com.badlogic.gdx.assets.AssetManager;
 import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.scenes.scene2d.InputEvent;
@@ -222,8 +225,29 @@ public class LoginScreen extends BaseScreen {
 
     @Override
     public void show() {
-        // Set the input processor so the stage can receive UI events
-        Gdx.input.setInputProcessor(stage);
+
+        // Catch back button
+        Gdx.input.setCatchKey(Input.Keys.BACK, true);
+
+        InputMultiplexer inputMultiplexer = new InputMultiplexer();
+
+        // Add stage so the stage can receive UI events
+        inputMultiplexer.addProcessor(stage);
+
+        // Process back button
+        inputMultiplexer.addProcessor(new InputAdapter() {
+            @Override
+            public boolean keyDown(int keycode) {
+                if (keycode == Input.Keys.BACK || keycode == Input.Keys.ESCAPE) {
+                    Gdx.app.log("Input", "Quit Game");
+                    Gdx.app.exit();
+                    return true;
+                }
+                return false;
+            }
+        });
+
+        Gdx.input.setInputProcessor(inputMultiplexer);
     }
 
     @Override
