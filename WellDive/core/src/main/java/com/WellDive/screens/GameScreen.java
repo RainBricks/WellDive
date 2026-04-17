@@ -22,7 +22,6 @@ import com.badlogic.gdx.utils.Array;
 import com.WellDive.game.map.MapMetrics;
 import com.WellDive.game.map.TileHit;
 import com.WellDive.game.state.AntState;
-import com.WellDive.game.state.BulletState;
 import com.WellDive.game.state.GemState;
 import com.WellDive.game.state.PlayerVisualState;
 import com.WellDive.game.template.BulletTemplates;
@@ -39,6 +38,8 @@ import com.WellDive.ui.MinimapRenderer;
 import com.WellDive.util.BoundsUtils;
 
 import com.WellDive.systems.CollisionSystem;
+
+import com.WellDive.systems.BulletSystem;
 public class GameScreen extends BaseScreen {
     private final InputHandler inputHandler = new InputHandler();
 
@@ -54,34 +55,42 @@ public class GameScreen extends BaseScreen {
     private final TiledMapTileLayer unbreakableLayer;
     private final Array<GemState> gems = new Array<>();
     private final Array<AntState> ants = new Array<>();
-    private final Array<BulletState> bullets = new Array<>();
     private final CollisionSystem collisionSystem;
 
+    private final BulletSystem bulletSystem;
+    private final BulletSystem.BulletImpactHandler bulletImpactHandler = new BulletSystem.BulletImpactHandler() {
+        @Override
+        public boolean handleAntHit(Rectangle bulletBounds) {
+            AntState antHit = findAntHit(bulletBounds);
+            if (antHit == null) {
+                return false;
+            }
+
+            antHit.alive = false;
+            return true;
+        }
+        @Override
+        public void handleBreakableTileHit(TileHit tileHit) {
+            destroyBreakableTile(tileHit);
+        }
+    };
     private final TiledMapTileMapObject standRightTemplate;
     private final TiledMapTileMapObject standLeftTemplate;
     private final TiledMapTileMapObject walkLeftTemplate;
     private final TiledMapTileMapObject walkRightTemplate;
     private final TiledMapTileMapObject airTemplate;
     private final Rectangle playerCollisionLocalBounds;
-
-    private final TiledMapTile bulletTile;
-    private final Rectangle bulletLocalBounds;
-
     private final float tileWidth;
     private final float tileHeight;
     private final float mapPixelWidth;
     private final float mapPixelHeight;
     private final float playerWidth;
     private final float playerHeight;
-    private final float bulletWidth;
-    private final float bulletHeight;
     private final float jumpMaxHeight;
     private final float gravityAcceleration;
     private final float jumpLaunchSpeed;
     private final float jumpThrustAcceleration;
     private final float maxFallSpeed;
-    private final float bulletSpeed;
-    private final float bulletMaxDistance;
     private final float antMoveSpeed;
     private final int maxPlayerMp;
 
@@ -116,9 +125,9 @@ public class GameScreen extends BaseScreen {
         jumpLaunchSpeed = mapMetrics.jumpLaunchSpeed;
         jumpThrustAcceleration = mapMetrics.jumpThrustAcceleration;
         maxFallSpeed = mapMetrics.maxFallSpeed;
-        bulletSpeed = mapMetrics.bulletSpeed;
-        bulletMaxDistance = mapMetrics.bulletMaxDistance;
         antMoveSpeed = mapMetrics.antMoveSpeed;
+        float resolvedBulletSpeed = mapMetrics.bulletSpeed;
+        float resolvedBulletMaxDistance = mapMetrics.bulletMaxDistance;
 
         breakableLayer = requireTileLayer(BREAKABLE_LAYER_NAME);
         unbreakableLayer = requireTileLayer(UNBREAKABLE_LAYER_NAME);
@@ -154,10 +163,18 @@ public class GameScreen extends BaseScreen {
         maxPlayerMp = initializePlayerState();
 
         BulletTemplates bulletTemplate = loadBulletTemplate(playerLayer);
-        bulletTile = bulletTemplate.tile;
-        bulletWidth = bulletTemplate.width;
-        bulletHeight = bulletTemplate.height;
-        bulletLocalBounds = bulletTemplate.localBounds;
+        bulletSystem = new BulletSystem(
+            bulletTemplate.tile,
+            bulletTemplate.width,
+            bulletTemplate.height,
+            bulletTemplate.localBounds,
+            resolvedBulletSpeed,
+            resolvedBulletMaxDistance,
+            MAX_ACTIVE_BULLETS,
+            breakableLayer,
+            unbreakableLayer,
+            collisionSystem
+        );
 
         loadGems(objectsLayer);
         loadAnts(enemiesLayer);
@@ -250,7 +267,7 @@ public class GameScreen extends BaseScreen {
         updateTimers(delta);
         updatePlayer(delta);
         updateAnts(delta);
-        updateBullets(delta);
+        bulletSystem.update(delta, MOTION_STEP, bulletImpactHandler);
         resolveAntInteractions();
         collectGems();
     }
@@ -271,7 +288,7 @@ public class GameScreen extends BaseScreen {
     private void drawWorldEntities() {
         game.getBatch().begin();
         drawGems();
-        drawBullets();
+        bulletSystem.draw(game.getBatch());
         drawAnts();
         drawPlayer();
         game.getBatch().end();
@@ -486,56 +503,6 @@ public class GameScreen extends BaseScreen {
             ant.x = proposedX;
         }
     }
-
-    private void updateBullets(float delta) {
-        for (int i = bullets.size - 1; i >= 0; i--) {
-            BulletState bullet = bullets.get(i);
-            if (!updateBullet(bullet, delta)) {
-                bullets.removeIndex(i);
-            }
-        }
-    }
-
-    private boolean updateBullet(BulletState bullet, float delta) {
-        float remainingDistance = bulletSpeed * delta;
-        while (remainingDistance > 0f) {
-            float step = Math.min(MOTION_STEP, remainingDistance);
-            bullet.y -= step;
-            bullet.distanceTravelled += step;
-            remainingDistance -= step;
-
-            if (shouldRemoveBullet(bullet)) {
-                return false;
-            }
-
-            if (!resolveBulletHit(getBulletBounds(bullet))) {
-                return false;
-            }
-        }
-        return true;
-    }
-
-    private boolean shouldRemoveBullet(BulletState bullet) {
-        Rectangle bulletBounds = getBulletBounds(bullet);
-        return bullet.distanceTravelled >= bulletMaxDistance || bulletBounds.y + bulletBounds.height < 0f;
-    }
-
-    private boolean resolveBulletHit(Rectangle bulletBounds) {
-        AntState antHit = findAntHit(bulletBounds);
-        if (antHit != null) {
-            antHit.alive = false;
-            return false;
-        }
-
-        TileHit breakableHit = collisionSystem.findTerrainHit(bulletBounds, breakableLayer, false);
-        if (breakableHit != null) {
-            destroyBreakableTile(breakableHit);
-            return false;
-        }
-
-        return collisionSystem.findTerrainHit(bulletBounds, unbreakableLayer, false) == null;
-    }
-
     private void destroyBreakableTile(TileHit breakableHit) {
         if (breakableHit.cellX >= 0 && breakableHit.cellY >= 0) {
             breakableLayer.setCell(breakableHit.cellX, breakableHit.cellY, null);
@@ -608,12 +575,6 @@ public class GameScreen extends BaseScreen {
             if (!gem.collected) {
                 drawTile(gem.tile, gem.x, gem.y, gem.width, gem.height, gem.flipHorizontally, gem.flipVertically);
             }
-        }
-    }
-
-    private void drawBullets() {
-        for (BulletState bullet : bullets) {
-            drawTile(bullet.tile, bullet.x, bullet.y, bullet.width, bullet.height, false, false);
         }
     }
 
@@ -734,22 +695,13 @@ public class GameScreen extends BaseScreen {
     }
 
     private boolean fireBullet() {
-        if (playerMp <= 0 || fireCooldownRemaining > 0f || bullets.size >= MAX_ACTIVE_BULLETS) {
+        if (playerMp <= 0 || fireCooldownRemaining > 0f) {
             return false;
         }
 
-        Rectangle playerBounds = getPlayerBounds(playerX, playerY);
-        float bulletBoundsX = playerBounds.x + playerBounds.width * 0.5f - bulletLocalBounds.width * 0.5f;
-        float bulletBoundsY = playerBounds.y - bulletLocalBounds.height - BULLET_SPAWN_OFFSET;
-
-        BulletState bullet = new BulletState();
-        bullet.tile = bulletTile;
-        bullet.width = bulletWidth;
-        bullet.height = bulletHeight;
-        bullet.x = bulletBoundsX - bulletLocalBounds.x;
-        bullet.y = bulletBoundsY - bulletLocalBounds.y;
-        bullet.distanceTravelled = 0f;
-        bullets.add(bullet);
+        if (!bulletSystem.spawnFromPlayer(getPlayerBounds(playerX, playerY), BULLET_SPAWN_OFFSET)) {
+            return false;
+        }
 
         playerMp--;
         fireCooldownRemaining = FIRE_INTERVAL_SECONDS;
@@ -760,11 +712,6 @@ public class GameScreen extends BaseScreen {
     private Rectangle getPlayerBounds(float x, float y) {
         return BoundsUtils.getWorldBounds(x, y, playerWidth, playerCollisionLocalBounds, facingLeft);
     }
-
-    private Rectangle getBulletBounds(BulletState bullet) {
-        return BoundsUtils.getWorldBounds(bullet.x, bullet.y, bullet.width, bulletLocalBounds, false);
-    }
-
     private Rectangle getGemBounds(GemState gem) {
         return BoundsUtils.getWorldBounds(gem.x, gem.y, gem.width, gem.localBounds, gem.flipHorizontally);
     }
