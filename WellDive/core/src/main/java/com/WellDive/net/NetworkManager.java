@@ -7,7 +7,11 @@ import com.badlogic.gdx.files.FileHandle;
 
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
+import java.nio.charset.StandardCharsets;
+import java.security.MessageDigest;
+import java.security.NoSuchAlgorithmException;
 import java.util.Arrays;
+import java.util.Base64;
 
 /** Handles all HTTP communications for the game. */
 public class NetworkManager {
@@ -18,6 +22,25 @@ public class NetworkManager {
         void onFailure(String errorMessage);
     }
 
+    // Hash password
+    private static String hashPassword(String password) {
+        try {
+            MessageDigest digest = MessageDigest.getInstance("SHA-256");
+            byte[] hash = digest.digest(password.getBytes(StandardCharsets.UTF_8));
+            StringBuilder hexString = new StringBuilder();
+
+            for (byte b : hash) {
+                String hex = Integer.toHexString(0xff & b);
+                if (hex.length() == 1) hexString.append('0');
+                hexString.append(hex);
+            }
+
+            return hexString.toString();
+        } catch (NoSuchAlgorithmException ex) {
+            throw new RuntimeException(ex);
+        }
+    }
+
     // Sends an HTTP GET request to the specified URL.
     private static void sendGetRequest(String url, final NetworkCallback callback) {
         Net.HttpRequest request = new Net.HttpRequest(Net.HttpMethods.GET);
@@ -26,8 +49,7 @@ public class NetworkManager {
         sendRequest(request, callback);
     }
 
-    // Sends an HTTP POST request to the specified URL with content.
-    // TODO: Is this necessary?
+    // Sends an HTTP POST request to the specified URL
     private static void sendPostRequest(String url, String content, final NetworkCallback callback) {
         Net.HttpRequest request = new Net.HttpRequest(Net.HttpMethods.POST);
         request.setUrl(url);
@@ -125,9 +147,7 @@ public class NetworkManager {
     public static void login(String email, String password, final NetworkCallback callback) {
         Gdx.app.log("NetworkManager", "Initiating login request for email: " + email);
 
-        String postData = "action=login&email=" + email + "&password=" + password;
-
-        sendPostRequest(Constants.AUTH_URL, postData, new NetworkCallback() {
+        sendGetRequest(Constants.LOGIN_URL + "/" + email + "/" + hashPassword(password), new NetworkCallback() {
             @Override
             public void onSuccess(String response) {
                 Gdx.app.log("NetworkManager", "Login response received: " + response);
@@ -150,13 +170,7 @@ public class NetworkManager {
     public static void register(String username, String email, String password, final NetworkCallback callback) {
         Gdx.app.log("NetworkManager", "Initiating registration for: " + username + " (" + email + ")");
 
-        // Construct the POST body with action=register
-        String postData = "action=register" +
-            "&username=" + username +
-            "&email=" + email +
-            "&password=" + password;
-
-        sendPostRequest(Constants.AUTH_URL, postData, new NetworkCallback() {
+        sendGetRequest(Constants.REGISTER_URL + "/" + username + "/" + email + "/" + hashPassword(password), new NetworkCallback() {
             @Override
             public void onSuccess(String response) {
                 Gdx.app.log("NetworkManager", "Registration response: " + response);

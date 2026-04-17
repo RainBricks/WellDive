@@ -1,9 +1,11 @@
 package com.WellDive.screens;
 
+
 import com.WellDive.Main;
 import com.WellDive.net.NetworkManager;
 import com.WellDive.util.Constants;
 import com.badlogic.gdx.Gdx;
+import com.badlogic.gdx.InputAdapter;
 import com.badlogic.gdx.assets.AssetManager;
 import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.scenes.scene2d.InputEvent;
@@ -195,27 +197,27 @@ public class RegisterScreen extends BaseScreen{
             @Override
             public void onSuccess(String response) {
                 try {
-                    JsonValue json = new JsonReader().parse(response);
-                    String status = json.getString("status");
-                    String message = json.getString("message");
 
-                    if ("success".equals(status)) {
-                        // REGISTRATION SUCCESS
+                    if (response != null && !response.isEmpty()) {
+                        JsonReader reader = new JsonReader();
+                        JsonValue root = reader.parse(response);
+
                         statusLabel.setText("SUCCESS! PLEASE LOGIN.");
                         statusLabel.setColor(Color.GREEN);
 
-                         Timer.schedule(new Timer.Task() {
-                            @Override public void run() { game.setScreen(new LoginScreen(game)); }
-                         }, 2.0f);
+                        Timer.schedule(new Timer.Task() {
+                                @Override public void run() { game.setScreen(new LoginScreen(game)); }
+                            }, 1.0f);
 
                     } else {
-                        // REGISTRATION FAILED
-                        statusLabel.setText(message.toUpperCase());
+                        // Server Error
+                        statusLabel.setText("SERVER ERROR: TRY AGAIN LATER");
                         statusLabel.setColor(Color.RED);
                     }
                 } catch (Exception e) {
+                    // Register failed
                     Gdx.app.error("Register", "JSON Error: " + response);
-                    statusLabel.setText("SERVER ERROR: TRY AGAIN LATER");
+                    statusLabel.setText("REGISTER FAILED: ACCOUNT ALREADY EXIST");
                 }
             }
 
@@ -249,6 +251,7 @@ public class RegisterScreen extends BaseScreen{
 
     @Override
     public void dispose() {
+        Gdx.input.setInputProcessor(null);
         stage.dispose();
         skin.dispose();
     }

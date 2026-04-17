@@ -162,33 +162,46 @@ public class LoginScreen extends BaseScreen {
             @Override
             public void onSuccess(String response) {
                 try {
-                    JsonReader reader = new JsonReader();
-                    JsonValue json = reader.parse(response);
+                    if (response != null && !response.isEmpty()) {
+                        JsonReader reader = new JsonReader();
+                        JsonValue root = reader.parse(response);
 
-                    String status = json.getString("status");
-                    String message = json.getString("message");
+                        JsonValue data = root.get(0);
 
-                    if ("success".equals(status)) {
-                        // LOGIN SUCCESS
-                        Gdx.app.log("Login", "Authentication successful for user: " + json.getString("username"));
+                            String status = data.getString("status");
+                            String username = data.getString("username");
 
-                        // TODO: Save token and username.
-                        // game.setSessionToken(json.getString("token"));
-                        // game.setUserName(json.getString("username"));
-
-                        // Transition to the GameScreen
-                        game.setScreen(new GameScreen(game));
-
-                        dispose();
+                            // LOGIN SUCCESS
+                            switch (status)
+                            {
+                                case "success":
+                                    Gdx.app.log("Login", "Authentication successful for user: " + username);
+                                    // TODO: save username
+                                    // Go to Menu
+                                    game.setScreen(new MenuScreen(game));
+                                    dispose();
+                                    break;
+                                case "loggedin":
+                                    statusLabel.setText("ALREADY LOGGED IN!");
+                                    statusLabel.setColor(Color.RED);
+                                    break;
+                                case "failed":
+                                    statusLabel.setText("INVALID EMAIL OR PASSWORD");
+                                    statusLabel.setColor(Color.RED);
+                                    break;
+                                default:
+                                    statusLabel.setText("UNKNOWN ERROR");
+                                    statusLabel.setColor(Color.RED);
+                            }
 
                     } else {
-                        // LOGIN FAILED (e.g., Wrong password or User not found)
-                        statusLabel.setText(message.toUpperCase());
+                        // Null response
+                        Gdx.app.error("Login", "Null response from server");
+                        statusLabel.setText("SERVER ERROR: NULL RESPONSE");
                         statusLabel.setColor(Color.RED);
                     }
-
                 } catch (Exception e) {
-                    // 4. Handle cases where the server sends invalid JSON (e.g., 404 or 500 errors)
+                    // Handle cases where the server sends invalid JSON
                     Gdx.app.error("Login", "Error parsing server response: " + response, e);
                     statusLabel.setText("SERVER ERROR: INVALID DATA");
                     statusLabel.setColor(Color.RED);
