@@ -36,85 +36,9 @@ import com.WellDive.game.state.PlayerVisualState;
 import com.WellDive.game.template.BulletTemplates;
 import com.WellDive.game.template.PlayerTemplates;
 
-
+import static com.WellDive.game.GameConfig.*;
+import static com.WellDive.util.Constants.*;
 public class GameScreen extends BaseScreen {
-    private static final String MAP_PATH = "maps/downwell/downwell.tmj";
-    private static final String BREAKABLE_LAYER_NAME = "breakable";
-    private static final String UNBREAKABLE_LAYER_NAME = "unbreakable";
-    private static final String OBJECTS_LAYER_NAME = "objects";
-    private static final String ENEMIES_LAYER_NAME = "enemies";
-    private static final String PLAYER_LAYER_NAME = "player";
-    private static final String FALLBACK_PLAYER_LAYER_NAME = "characters";
-
-    private static final String PLAYER_STAND_RIGHT_OBJECT_NAME = "foxyStandRight";
-    private static final String PLAYER_STAND_LEFT_OBJECT_NAME = "foxyStandLeft";
-    private static final String PLAYER_WALK_LEFT_OBJECT_NAME = "foxyWalkLeft";
-    private static final String PLAYER_WALK_RIGHT_OBJECT_NAME = "foxyWalkRight";
-    private static final String PLAYER_IN_AIR_OBJECT_NAME = "foxyInAir";
-    private static final String BULLET_TEMPLATE_NAME = "bullet_template";
-    private static final String GEM_OBJECT_NAME = "gem";
-    private static final String ANT_OBJECT_NAME = "ant";
-
-    private static final String LEFT_HEART_PATH = "ui/HeartLeft.png";
-    private static final String RIGHT_HEART_PATH = "ui/HeartRight.png";
-    private static final String JUMP_HEART_PATH = "ui/HeartUp.png";
-
-    private static final float PLAYER_MOVE_SPEED = 180f;
-    private static final float ANT_MOVE_SPEED_TILES = 2f;
-    private static final float JUMP_HEIGHT_TILES = 3f;
-    private static final float GRAVITY_ACCELERATION_TILES = 24f;
-    private static final float JUMP_LAUNCH_SPEED_TILES = 9f;
-    private static final float JUMP_THRUST_ACCELERATION_TILES = 36f;
-    private static final float MAX_FALL_SPEED_TILES = 9f;
-    private static final float BULLET_SPEED_TILES = 12f;
-    private static final float BULLET_MAX_DISTANCE_TILES = 5f;
-    private static final float FIRE_INTERVAL_SECONDS = 0.12f;
-    private static final float FIRE_RECOIL_DURATION = 0.5f;
-    private static final float PLAYER_INVINCIBILITY_SECONDS = 3f;
-    private static final float HUD_FONT_SCALE = 2.7f;
-    private static final float MOTION_STEP = 1f;
-    private static final float MOTION_EPSILON = 0.0001f;
-    private static final float VISUAL_DIRECTION_THRESHOLD = 0.01f;
-    private static final float GROUND_SENSOR_HEIGHT = 2f;
-    private static final float GROUND_SENSOR_INSET = 2f;
-    private static final float ANT_LEDGE_CHECK_DEPTH = 4f;
-    private static final float ANT_LEDGE_CHECK_WIDTH = 3f;
-    private static final float BULLET_SPAWN_OFFSET = 2f;
-    private static final float PLAYER_STOMP_BOUNCE_FACTOR = 0.45f;
-    private static final float INVINCIBILITY_BLINK_RATE = 12f;
-    private static final float HUD_TEXT_SHADOW_OFFSET = 3f;
-    private static final float HUD_MIN_MARGIN_X = 52f;
-    private static final float HUD_MARGIN_X_RATIO = 0.055f;
-    private static final float HUD_MIN_TOP_MARGIN = 44f;
-    private static final float HUD_TOP_MARGIN_RATIO = 0.035f;
-    private static final float HUD_HORIZONTAL_GAP = 42f;
-    private static final float BUTTON_MAX_HEIGHT = 232f;
-    private static final float BUTTON_HEIGHT_RATIO = 0.27f;
-    private static final float BUTTON_MIN_SIDE_PADDING = 68f;
-    private static final float BUTTON_SIDE_PADDING_RATIO = 0.085f;
-    private static final float BUTTON_MIN_BOTTOM_PADDING = 54f;
-    private static final float BUTTON_BOTTOM_PADDING_RATIO = 0.055f;
-    private static final float BUTTON_GAP = 24f;
-    private static final float WORLD_CAMERA_ZOOM = 0.45f;
-    private static final float MINIMAP_MAX_WIDTH = 220f;
-    private static final float MINIMAP_MAX_HEIGHT = 320f;
-    private static final float MINIMAP_RIGHT_MARGIN = 28f;
-    private static final float MINIMAP_TOP_MARGIN = 28f;
-    private static final float MINIMAP_PADDING = 10f;
-    private static final float MINIMAP_MIN_MARKER_RADIUS = 3f;
-    private static final float MINIMAP_PLAYER_MARKER_RADIUS = 5f;
-    private static final int MAX_TOUCH_POINTERS = 10;
-    private static final int MAX_ACTIVE_BULLETS = 6;
-
-    private static final Color MINIMAP_BACKGROUND_COLOR = new Color(0.07f, 0.09f, 0.12f, 1f);
-    private static final Color MINIMAP_UNBREAKABLE_COLOR = new Color(0.88f, 0.9f, 0.95f, 1f);
-    private static final Color MINIMAP_BREAKABLE_COLOR = new Color(0.55f, 0.6f, 0.68f, 1f);
-    private static final Color MINIMAP_GEM_COLOR = new Color(0.86f, 0.49f, 0.95f, 1f);
-    private static final Color MINIMAP_ANT_COLOR = new Color(0.96f, 0.35f, 0.22f, 1f);
-    private static final Color MINIMAP_PLAYER_COLOR = new Color(0.28f, 0.9f, 1f, 1f);
-    private static final Color MINIMAP_VIEWPORT_COLOR = new Color(1f, 0.92f, 0.42f, 1f);
-    private static final Color MINIMAP_BORDER_COLOR = new Color(0.92f, 0.94f, 0.98f, 1f);
-
     private final InputHandler inputHandler = new InputHandler();
 
     private final TiledMap map;
