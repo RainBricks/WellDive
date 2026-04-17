@@ -6,7 +6,6 @@ import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.graphics.OrthographicCamera;
 import com.badlogic.gdx.graphics.g2d.TextureRegion;
-import com.badlogic.gdx.graphics.glutils.ShapeRenderer;
 import com.badlogic.gdx.maps.MapLayer;
 import com.badlogic.gdx.maps.MapObject;
 import com.badlogic.gdx.maps.MapProperties;
@@ -41,6 +40,8 @@ import com.WellDive.input.PlayerInputState;
 import com.WellDive.ui.Hud;
 import com.WellDive.ui.TouchControl;
 
+import com.WellDive.ui.MinimapRenderer;
+
 public class GameScreen extends BaseScreen {
     private final InputHandler inputHandler = new InputHandler();
 
@@ -49,7 +50,9 @@ public class GameScreen extends BaseScreen {
     private final TouchControl touchControl = new TouchControl();
     private final Hud hud = new Hud();
     private final OrthographicCamera uiCamera = new OrthographicCamera();
-    private final ShapeRenderer shapeRenderer = new ShapeRenderer();
+    private final MinimapRenderer minimapRenderer = new MinimapRenderer();
+    private final Array<Rectangle> minimapGemBounds = new Array<>();
+    private final Array<Rectangle> minimapAntBounds = new Array<>();
     private final TiledMapTileLayer breakableLayer;
     private final TiledMapTileLayer unbreakableLayer;
     private final Array<GemState> gems = new Array<>();
@@ -281,10 +284,34 @@ public class GameScreen extends BaseScreen {
     public void dispose() {
         super.dispose();
         hud.dispose();
-        shapeRenderer.dispose();
+        minimapRenderer.dispose();
         touchControl.dispose();
         mapRenderer.dispose();
         map.dispose();
+    }
+
+    private Array<Rectangle> collectMinimapGemBounds() {
+        minimapGemBounds.clear();
+
+        for (GemState gem : gems) {
+            if (!gem.collected) {
+                minimapGemBounds.add(getGemBounds(gem));
+            }
+        }
+
+        return minimapGemBounds;
+    }
+
+    private Array<Rectangle> collectMinimapAntBounds() {
+        minimapAntBounds.clear();
+
+        for (AntState ant : ants) {
+            if (ant.alive) {
+                minimapAntBounds.add(getAntBodyBounds(ant, ant.x, ant.y));
+            }
+        }
+
+        return minimapAntBounds;
     }
 
     private void updatePlayer(float delta) {
@@ -598,11 +625,22 @@ public class GameScreen extends BaseScreen {
     private boolean shouldHidePlayerForBlink() {
         return invincibilityRemaining > 0f && ((int)(invincibilityRemaining * INVINCIBILITY_BLINK_RATE) % 2 == 0);
     }
-
     private void drawUi() {
         drawHudAndControls();
-        drawMinimap();
+
+        minimapRenderer.draw(
+            uiCamera,
+            (OrthographicCamera) viewport.getCamera(),
+            mapPixelWidth,
+            mapPixelHeight,
+            unbreakableLayer,
+            breakableLayer,
+            getPlayerBounds(playerX, playerY),
+            collectMinimapGemBounds(),
+            collectMinimapAntBounds()
+        );
     }
+
 
     private void drawHudAndControls() {
         game.getBatch().setProjectionMatrix(uiCamera.combined);
@@ -621,145 +659,6 @@ public class GameScreen extends BaseScreen {
 
         game.getBatch().end();
     }
-
-
-    private void drawMinimap() {
-        Rectangle minimapBounds = calculateMinimapBounds();
-        Rectangle contentBounds = getMinimapContentBounds(minimapBounds);
-
-        shapeRenderer.setProjectionMatrix(uiCamera.combined);
-        shapeRenderer.begin(ShapeRenderer.ShapeType.Filled);
-        shapeRenderer.setColor(MINIMAP_BACKGROUND_COLOR);
-        shapeRenderer.rect(minimapBounds.x, minimapBounds.y, minimapBounds.width, minimapBounds.height);
-        drawMinimapLayer(unbreakableLayer, contentBounds, MINIMAP_UNBREAKABLE_COLOR);
-        drawMinimapLayer(breakableLayer, contentBounds, MINIMAP_BREAKABLE_COLOR);
-        drawMinimapMarkers(contentBounds);
-        shapeRenderer.end();
-
-        shapeRenderer.begin(ShapeRenderer.ShapeType.Line);
-        shapeRenderer.setColor(MINIMAP_BORDER_COLOR);
-        shapeRenderer.rect(minimapBounds.x, minimapBounds.y, minimapBounds.width, minimapBounds.height);
-        drawMinimapViewport(contentBounds);
-        shapeRenderer.end();
-    }
-
-    private Rectangle calculateMinimapBounds() {
-        float mapAspect = mapPixelWidth / mapPixelHeight;
-        float width = Math.min(MINIMAP_MAX_WIDTH, uiCamera.viewportWidth * 0.23f);
-        float height = width / mapAspect;
-        if (height > MINIMAP_MAX_HEIGHT) {
-            height = MINIMAP_MAX_HEIGHT;
-            width = height * mapAspect;
-        }
-
-        float x = uiCamera.viewportWidth - width - MINIMAP_RIGHT_MARGIN;
-        float y = uiCamera.viewportHeight - height - MINIMAP_TOP_MARGIN;
-        return new Rectangle(x, y, width, height);
-    }
-
-    private Rectangle getMinimapContentBounds(Rectangle minimapBounds) {
-        float usableWidth = minimapBounds.width - MINIMAP_PADDING * 2f;
-        float usableHeight = minimapBounds.height - MINIMAP_PADDING * 2f;
-        float scale = Math.min(usableWidth / mapPixelWidth, usableHeight / mapPixelHeight);
-        float contentWidth = mapPixelWidth * scale;
-        float contentHeight = mapPixelHeight * scale;
-        float contentX = minimapBounds.x + (minimapBounds.width - contentWidth) * 0.5f;
-        float contentY = minimapBounds.y + (minimapBounds.height - contentHeight) * 0.5f;
-        return new Rectangle(contentX, contentY, contentWidth, contentHeight);
-    }
-
-    private void drawMinimapLayer(TiledMapTileLayer layer, Rectangle contentBounds, Color color) {
-        shapeRenderer.setColor(color);
-        float cellWidth = contentBounds.width / layer.getWidth();
-        float cellHeight = contentBounds.height / layer.getHeight();
-
-        for (int cellY = 0; cellY < layer.getHeight(); cellY++) {
-            for (int cellX = 0; cellX < layer.getWidth(); cellX++) {
-                TiledMapTileLayer.Cell cell = layer.getCell(cellX, cellY);
-                if (cell == null || cell.getTile() == null) {
-                    continue;
-                }
-                shapeRenderer.rect(
-                    contentBounds.x + cellX * cellWidth,
-                    contentBounds.y + cellY * cellHeight,
-                    cellWidth,
-                    cellHeight
-                );
-            }
-        }
-    }
-
-    private void drawMinimapMarkers(Rectangle contentBounds) {
-        drawMinimapGems(contentBounds);
-        drawMinimapAnts(contentBounds);
-        drawMinimapPlayer(contentBounds);
-    }
-
-    private void drawMinimapGems(Rectangle contentBounds) {
-        shapeRenderer.setColor(MINIMAP_GEM_COLOR);
-        for (GemState gem : gems) {
-            if (gem.collected) {
-                continue;
-            }
-            Rectangle gemBounds = getGemBounds(gem);
-            drawMinimapCircle(contentBounds, getBoundsCenterX(gemBounds), getBoundsCenterY(gemBounds), MINIMAP_MIN_MARKER_RADIUS);
-        }
-    }
-
-    private void drawMinimapAnts(Rectangle contentBounds) {
-        shapeRenderer.setColor(MINIMAP_ANT_COLOR);
-        for (AntState ant : ants) {
-            if (!ant.alive) {
-                continue;
-            }
-            Rectangle antBounds = getAntBodyBounds(ant, ant.x, ant.y);
-            drawMinimapCircle(contentBounds, getBoundsCenterX(antBounds), getBoundsCenterY(antBounds), MINIMAP_MIN_MARKER_RADIUS);
-        }
-    }
-
-    private void drawMinimapPlayer(Rectangle contentBounds) {
-        shapeRenderer.setColor(MINIMAP_PLAYER_COLOR);
-        Rectangle playerBounds = getPlayerBounds(playerX, playerY);
-        drawMinimapCircle(contentBounds, getBoundsCenterX(playerBounds), getBoundsCenterY(playerBounds), MINIMAP_PLAYER_MARKER_RADIUS);
-    }
-
-    private void drawMinimapViewport(Rectangle contentBounds) {
-        OrthographicCamera camera = (OrthographicCamera)viewport.getCamera();
-        float viewWidth = camera.viewportWidth * camera.zoom;
-        float viewHeight = camera.viewportHeight * camera.zoom;
-        float viewX = camera.position.x - viewWidth * 0.5f;
-        float viewY = camera.position.y - viewHeight * 0.5f;
-
-        Rectangle viewportRect = worldToMinimapRect(contentBounds, viewX, viewY, viewWidth, viewHeight);
-        shapeRenderer.setColor(MINIMAP_VIEWPORT_COLOR);
-        shapeRenderer.rect(viewportRect.x, viewportRect.y, viewportRect.width, viewportRect.height);
-    }
-
-    private Rectangle worldToMinimapRect(Rectangle contentBounds, float worldX, float worldY, float worldWidth, float worldHeight) {
-        float scaleX = contentBounds.width / mapPixelWidth;
-        float scaleY = contentBounds.height / mapPixelHeight;
-        return new Rectangle(
-            contentBounds.x + worldX * scaleX,
-            contentBounds.y + worldY * scaleY,
-            worldWidth * scaleX,
-            worldHeight * scaleY
-        );
-    }
-
-    private void drawMinimapCircle(Rectangle contentBounds, float worldX, float worldY, float radius) {
-        float minimapX = contentBounds.x + worldX * (contentBounds.width / mapPixelWidth);
-        float minimapY = contentBounds.y + worldY * (contentBounds.height / mapPixelHeight);
-        shapeRenderer.circle(minimapX, minimapY, radius, 10);
-    }
-
-    private float getBoundsCenterX(Rectangle bounds) {
-        return bounds.x + bounds.width * 0.5f;
-    }
-
-    private float getBoundsCenterY(Rectangle bounds) {
-        return bounds.y + bounds.height * 0.5f;
-    }
-
     private void updateWorldCamera() {
         OrthographicCamera camera = (OrthographicCamera)viewport.getCamera();
         camera.zoom = WORLD_CAMERA_ZOOM;
