@@ -34,6 +34,10 @@ public class LoginScreen extends BaseScreen {
         AssetManager assetManager = game.getAssets().getAssetManager();
         this.skin = assetManager.get(Constants.LOGIN_UI_SKIN_PATH, Skin.class);
 
+        // Scale TextFields Font
+        TextField.TextFieldStyle textFieldStyle = skin.get(TextField.TextFieldStyle.class);
+        textFieldStyle.font.getData().setScale(3f);
+
         initUI();
     }
 
@@ -56,7 +60,7 @@ public class LoginScreen extends BaseScreen {
         // Status label
         statusLabel = new Label("", skin);
         statusLabel.setColor(Color.RED);
-        statusLabel.setFontScale(0.75f);
+        statusLabel.setFontScale(2f);
 
         // Input fields setup
         // UserEmail field
@@ -67,10 +71,6 @@ public class LoginScreen extends BaseScreen {
         passwordField.setMessageText("PASSWORD");
         passwordField.setPasswordMode(true);
         passwordField.setPasswordCharacter('*');
-
-        // Status label
-        statusLabel = new Label("", skin);
-        statusLabel.setColor(Color.RED);
 
         // Login button setup
         TextButton loginButton = new TextButton("LOGIN", skin);
@@ -92,14 +92,13 @@ public class LoginScreen extends BaseScreen {
             }
         });
 
-        // Define dynamic padding proportions
         Value padLarge = Value.percentHeight(0.08f, table);  // Large padding
-        Value padMedium = Value.percentHeight(0.03f, table); // Medium padding
         Value padSmall = Value.percentHeight(0.015f, table); // Small padding
 
-        // Define uniform control proportions
-        Value fieldWidth = Value.percentWidth(0.35f, table); // Input field width at 35%
-        Value fieldHeight = Value.percentHeight(0.055f, table); // Height 5.5%
+
+        Value fieldWidth = Value.percentWidth(0.60f, table);
+        Value fieldHeight = Value.percentHeight(0.06f, table);
+        Value rowSpacing = Value.percentHeight(0.04f, table);
 
         // Button width at 45%
         Value btnWidth = Value.percentWidth(0.45f, table);
@@ -110,23 +109,33 @@ public class LoginScreen extends BaseScreen {
         // Title
         table.add(titleLabel).padBottom(padLarge).colspan(2).row();
 
-        // Useremail row
-        table.add(useremailLabel).padRight(10).align(Align.right);
+        // UserEmail row
+        table.add(useremailLabel)
+            .right()
+            .padRight(15)
+            .padBottom(rowSpacing);
+
         table.add(useremailField)
             .width(fieldWidth)
             .height(fieldHeight)
-            .padBottom(padMedium)
+            .left()
+            .padBottom(rowSpacing)
             .row();
 
         // Password row
-        table.add(passLabel).padRight(10).align(Align.right);
+        table.add(passLabel)
+            .right()
+            .padRight(15)
+            .padBottom(rowSpacing);
+
         table.add(passwordField)
             .width(fieldWidth)
             .height(fieldHeight)
-            .padBottom(padMedium)
+            .left()
+            .padBottom(rowSpacing)
             .row();
 
-        // Status text row
+        // Status text row: Centered across both columns
         table.add(statusLabel).colspan(2).padBottom(padSmall).row();
 
         // Login button
@@ -189,7 +198,7 @@ public class LoginScreen extends BaseScreen {
                                     statusLabel.setColor(Color.RED);
                                     break;
                                 case "failed":
-                                    statusLabel.setText("INVALID EMAIL OR PASSWORD");
+                                    statusLabel.setText("INVALID EMAIL\n OR PASSWORD");
                                     statusLabel.setColor(Color.RED);
                                     break;
                                 default:

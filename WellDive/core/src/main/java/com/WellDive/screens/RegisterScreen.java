@@ -1,6 +1,5 @@
 package com.WellDive.screens;
 
-
 import com.WellDive.Main;
 import com.WellDive.net.NetworkManager;
 import com.WellDive.util.Constants;
@@ -12,18 +11,12 @@ import com.badlogic.gdx.assets.AssetManager;
 import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.scenes.scene2d.InputEvent;
 import com.badlogic.gdx.scenes.scene2d.Stage;
-import com.badlogic.gdx.scenes.scene2d.ui.Label;
-import com.badlogic.gdx.scenes.scene2d.ui.Skin;
-import com.badlogic.gdx.scenes.scene2d.ui.Table;
-import com.badlogic.gdx.scenes.scene2d.ui.TextButton;
-import com.badlogic.gdx.scenes.scene2d.ui.TextField;
-import com.badlogic.gdx.scenes.scene2d.ui.Value;
+import com.badlogic.gdx.scenes.scene2d.ui.*;
 import com.badlogic.gdx.scenes.scene2d.utils.ClickListener;
-import com.badlogic.gdx.utils.Align;
 import com.badlogic.gdx.utils.JsonReader;
 import com.badlogic.gdx.utils.Timer;
 
-public class RegisterScreen extends BaseScreen{
+public class RegisterScreen extends BaseScreen {
     private final Stage stage;
     private final Skin skin;
     private TextField usernameField;
@@ -41,6 +34,10 @@ public class RegisterScreen extends BaseScreen{
 
         AssetManager assetManager = game.getAssets().getAssetManager();
         this.skin = assetManager.get(Constants.LOGIN_UI_SKIN_PATH, Skin.class);
+
+        // Scale TextFields Font
+        TextField.TextFieldStyle textFieldStyle = skin.get(TextField.TextFieldStyle.class);
+        textFieldStyle.font.getData().setScale(3f);
 
         initUI();
     }
@@ -70,29 +67,28 @@ public class RegisterScreen extends BaseScreen{
         // Status label
         statusLabel = new Label("", skin);
         statusLabel.setColor(Color.RED);
-        statusLabel.setFontScale(0.75f);
+        statusLabel.setFontScale(2f);
+
+        // 局部复制样式，避免影响全局 Skin 或其他界面的 TextField
+        TextField.TextFieldStyle customFieldStyle = new TextField.TextFieldStyle(skin.get(TextField.TextFieldStyle.class));
+        customFieldStyle.font.getData().setScale(3f);
 
         // Input fields setup
-        usernameField = new TextField("", skin);
+        usernameField = new TextField("", customFieldStyle);
         usernameField.setMessageText("USERNAME");
 
-        useremailField = new TextField("", skin);
+        useremailField = new TextField("", customFieldStyle);
         useremailField.setMessageText("USEREMAIL");
 
-        passwordField = new TextField("", skin);
+        passwordField = new TextField("", customFieldStyle);
         passwordField.setMessageText("PASSWORD");
         passwordField.setPasswordMode(true);
         passwordField.setPasswordCharacter('*');
 
-        passwordRepeatField = new TextField("", skin);
+        passwordRepeatField = new TextField("", customFieldStyle);
         passwordRepeatField.setMessageText("REPEAT");
         passwordRepeatField.setPasswordMode(true);
         passwordRepeatField.setPasswordCharacter('*');
-
-        // Status label
-        statusLabel = new Label("", skin);
-        statusLabel.setColor(Color.RED);
-
 
         // Register button setup
         TextButton registerButton = new TextButton("REGISTER", skin);
@@ -104,16 +100,14 @@ public class RegisterScreen extends BaseScreen{
             }
         });
 
-        // Define dynamic padding proportions
-        Value padLarge = Value.percentHeight(0.08f, table);  // Large padding
-        Value padMedium = Value.percentHeight(0.03f, table); // Medium padding
-        Value padSmall = Value.percentHeight(0.015f, table); // Small padding
+        // Layout variables (Synced with LoginScreen)
+        Value padLarge = Value.percentHeight(0.08f, table);
+        Value padSmall = Value.percentHeight(0.015f, table);
 
-        // Define uniform control proportions
-        Value fieldWidth = Value.percentWidth(0.35f, table); // Input field width at 35%
-        Value fieldHeight = Value.percentHeight(0.055f, table); // Height 5.5%
+        Value fieldWidth = Value.percentWidth(0.60f, table);
+        Value fieldHeight = Value.percentHeight(0.06f, table);
+        Value rowSpacing = Value.percentHeight(0.04f, table);
 
-        // Button width at 45%
         Value btnWidth = Value.percentWidth(0.45f, table);
         Value btnHeight = Value.percentHeight(0.07f, table);
 
@@ -122,33 +116,52 @@ public class RegisterScreen extends BaseScreen{
         // Title
         table.add(titleLabel).padBottom(padLarge).colspan(2).row();
 
-        table.add(usernameLabel).padRight(10).align(Align.right);
+        // Username row
+        table.add(usernameLabel)
+            .right()
+            .padRight(15)
+            .padBottom(rowSpacing);
         table.add(usernameField)
             .width(fieldWidth)
             .height(fieldHeight)
-            .padBottom(padMedium)
+            .left()
+            .padBottom(rowSpacing)
             .row();
 
-        table.add(useremailLabel).padRight(10).align(Align.right);
+        // UserEmail row
+        table.add(useremailLabel)
+            .right()
+            .padRight(15)
+            .padBottom(rowSpacing);
         table.add(useremailField)
             .width(fieldWidth)
             .height(fieldHeight)
-            .padBottom(padMedium)
+            .left()
+            .padBottom(rowSpacing)
             .row();
 
         // Password row
-        table.add(passLabel).padRight(10).align(Align.right);
+        table.add(passLabel)
+            .right()
+            .padRight(15)
+            .padBottom(rowSpacing);
         table.add(passwordField)
             .width(fieldWidth)
             .height(fieldHeight)
-            .padBottom(padMedium)
+            .left()
+            .padBottom(rowSpacing)
             .row();
 
-        table.add(passRepeatLabel).padRight(10).align(Align.right);
+        // Password Repeat row
+        table.add(passRepeatLabel)
+            .right()
+            .padRight(15)
+            .padBottom(rowSpacing);
         table.add(passwordRepeatField)
             .width(fieldWidth)
             .height(fieldHeight)
-            .padBottom(padMedium)
+            .left()
+            .padBottom(rowSpacing)
             .row();
 
         // Status text row
@@ -183,7 +196,6 @@ public class RegisterScreen extends BaseScreen{
             return;
         }
 
-
         if (!email.contains("@") || !email.contains(".")) {
             statusLabel.setText("INVALID EMAIL FORMAT");
             statusLabel.setColor(Color.RED);
@@ -193,14 +205,11 @@ public class RegisterScreen extends BaseScreen{
         statusLabel.setText("CREATING ACCOUNT...");
         statusLabel.setColor(Color.WHITE);
 
-
         NetworkManager.register(user, email, pass, new NetworkManager.NetworkCallback() {
             @Override
             public void onSuccess(String response) {
                 try {
-
                     if (response != null && !response.isEmpty()) {
-                        // If email already exists, webApi will return an error message rather than JSON Array, so an Exception will be thrown when trying to decode the response
                         JsonReader reader = new JsonReader();
                         reader.parse(response);
 
@@ -208,8 +217,8 @@ public class RegisterScreen extends BaseScreen{
                         statusLabel.setColor(Color.GREEN);
 
                         Timer.schedule(new Timer.Task() {
-                                @Override public void run() { game.setScreen(new LoginScreen(game)); }
-                            }, 1.0f);
+                            @Override public void run() { game.setScreen(new LoginScreen(game)); }
+                        }, 1.0f);
 
                     } else {
                         // Server Error
@@ -219,7 +228,8 @@ public class RegisterScreen extends BaseScreen{
                 } catch (Exception e) {
                     // Register failed
                     Gdx.app.error("Register", "JSON Error: " + response);
-                    statusLabel.setText("REGISTER FAILED: ACCOUNT ALREADY EXIST");
+                    statusLabel.setText("ACCOUNT ALREADY EXIST");
+                    statusLabel.setColor(Color.RED);
                 }
             }
 
@@ -233,7 +243,6 @@ public class RegisterScreen extends BaseScreen{
 
     @Override
     public void show() {
-
         // Catch back button
         Gdx.input.setCatchKey(Input.Keys.BACK, true);
 
@@ -273,7 +282,6 @@ public class RegisterScreen extends BaseScreen{
 
     @Override
     public void dispose() {
-        Gdx.input.setInputProcessor(null);
         stage.dispose();
         skin.dispose();
     }
