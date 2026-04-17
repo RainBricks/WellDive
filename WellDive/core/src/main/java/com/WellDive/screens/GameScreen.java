@@ -3,14 +3,11 @@ package com.WellDive.screens;
 import com.WellDive.Main;
 import com.WellDive.input.InputHandler;
 import com.badlogic.gdx.Gdx;
-import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.graphics.OrthographicCamera;
 import com.badlogic.gdx.graphics.g2d.TextureRegion;
 import com.badlogic.gdx.maps.MapLayer;
 import com.badlogic.gdx.maps.MapObject;
 import com.badlogic.gdx.maps.MapProperties;
-import com.badlogic.gdx.maps.objects.EllipseMapObject;
-import com.badlogic.gdx.maps.objects.RectangleMapObject;
 import com.badlogic.gdx.maps.tiled.TiledMap;
 import com.badlogic.gdx.maps.tiled.TiledMapTile;
 import com.badlogic.gdx.maps.tiled.TiledMapTileLayer;
@@ -18,8 +15,6 @@ import com.badlogic.gdx.maps.tiled.TmjMapLoader;
 import com.badlogic.gdx.maps.tiled.objects.TiledMapTileMapObject;
 import com.badlogic.gdx.maps.tiled.renderers.OrthogonalTiledMapRenderer;
 import com.badlogic.gdx.maps.tiled.tiles.AnimatedTiledMapTile;
-import com.badlogic.gdx.maps.tiled.tiles.StaticTiledMapTile;
-import com.badlogic.gdx.math.Ellipse;
 import com.badlogic.gdx.math.MathUtils;
 import com.badlogic.gdx.math.Rectangle;
 import com.badlogic.gdx.utils.Array;
@@ -36,12 +31,14 @@ import com.WellDive.game.template.PlayerTemplates;
 import static com.WellDive.game.GameConfig.*;
 import static com.WellDive.util.Constants.*;
 
-import com.WellDive.input.PlayerInputState;
 import com.WellDive.ui.Hud;
 import com.WellDive.ui.TouchControl;
 
 import com.WellDive.ui.MinimapRenderer;
 
+import com.WellDive.util.BoundsUtils;
+
+import com.WellDive.systems.CollisionSystem;
 public class GameScreen extends BaseScreen {
     private final InputHandler inputHandler = new InputHandler();
 
@@ -58,6 +55,7 @@ public class GameScreen extends BaseScreen {
     private final Array<GemState> gems = new Array<>();
     private final Array<AntState> ants = new Array<>();
     private final Array<BulletState> bullets = new Array<>();
+    private final CollisionSystem collisionSystem;
 
     private final TiledMapTileMapObject standRightTemplate;
     private final TiledMapTileMapObject standLeftTemplate;
@@ -125,6 +123,15 @@ public class GameScreen extends BaseScreen {
         breakableLayer = requireTileLayer(BREAKABLE_LAYER_NAME);
         unbreakableLayer = requireTileLayer(UNBREAKABLE_LAYER_NAME);
 
+        collisionSystem = new CollisionSystem(
+            tileWidth,
+            tileHeight,
+            mapPixelWidth,
+            mapPixelHeight,
+            breakableLayer,
+            unbreakableLayer
+        );
+
         MapLayer objectsLayer = requireLayer(OBJECTS_LAYER_NAME);
         MapLayer enemiesLayer = requireLayer(ENEMIES_LAYER_NAME);
         MapLayer playerLayer = findPlayerLayer();
@@ -138,7 +145,11 @@ public class GameScreen extends BaseScreen {
 
         playerWidth = getObjectWidth(standRightTemplate);
         playerHeight = getObjectHeight(standRightTemplate);
-        playerCollisionLocalBounds = getCombinedLocalBounds(standRightTemplate.getTile(), playerWidth, playerHeight);
+        playerCollisionLocalBounds = BoundsUtils.getCombinedLocalBounds(
+            standRightTemplate.getTile(),
+            playerWidth,
+            playerHeight
+        );
 
         maxPlayerMp = initializePlayerState();
 
@@ -198,7 +209,7 @@ public class GameScreen extends BaseScreen {
         TiledMapTile tile = bulletTemplateObject.getTile();
         float width = getObjectWidth(bulletTemplateObject);
         float height = getObjectHeight(bulletTemplateObject);
-        Rectangle localBounds = getCombinedLocalBounds(tile, width, height);
+        Rectangle localBounds = BoundsUtils.getCombinedLocalBounds(tile, width, height);
         return new BulletTemplates(tile, width, height, localBounds);
     }
 
@@ -467,7 +478,7 @@ public class GameScreen extends BaseScreen {
             float direction = ant.facingLeft ? -1f : 1f;
             float proposedX = ant.x + direction * antMoveSpeed * delta;
 
-            if (collidesWithTerrain(getAntBodyBounds(ant, proposedX, ant.y)) || !hasGroundAhead(ant, proposedX)) {
+            if (collisionSystem.collidesWithTerrain(getAntBodyBounds(ant, proposedX, ant.y)) || !hasGroundAhead(ant, proposedX)) {
                 ant.facingLeft = !ant.facingLeft;
                 continue;
             }
@@ -516,13 +527,13 @@ public class GameScreen extends BaseScreen {
             return false;
         }
 
-        TileHit breakableHit = findTerrainHit(bulletBounds, breakableLayer, false);
+        TileHit breakableHit = collisionSystem.findTerrainHit(bulletBounds, breakableLayer, false);
         if (breakableHit != null) {
             destroyBreakableTile(breakableHit);
             return false;
         }
 
-        return findTerrainHit(bulletBounds, unbreakableLayer, false) == null;
+        return collisionSystem.findTerrainHit(bulletBounds, unbreakableLayer, false) == null;
     }
 
     private void destroyBreakableTile(TileHit breakableHit) {
@@ -680,7 +691,7 @@ public class GameScreen extends BaseScreen {
         while (!MathUtils.isZero(remaining, MOTION_EPSILON)) {
             float step = MathUtils.clamp(remaining, -MOTION_STEP, MOTION_STEP);
             Rectangle nextBounds = getPlayerBounds(playerX + step, playerY);
-            if (collidesWithTerrain(nextBounds)) {
+            if (collisionSystem.collidesWithTerrain(nextBounds)) {
                 break;
             }
             playerX += step;
@@ -694,7 +705,7 @@ public class GameScreen extends BaseScreen {
         while (!MathUtils.isZero(remaining, MOTION_EPSILON)) {
             float step = MathUtils.clamp(remaining, -MOTION_STEP, MOTION_STEP);
             Rectangle nextBounds = getPlayerBounds(playerX, playerY + step);
-            if (collidesWithTerrain(nextBounds)) {
+            if (collisionSystem.collidesWithTerrain(nextBounds)) {
                 blocked = true;
                 break;
             }
@@ -712,14 +723,14 @@ public class GameScreen extends BaseScreen {
             Math.max(1f, playerBounds.width - GROUND_SENSOR_INSET * 2f),
             GROUND_SENSOR_HEIGHT
         );
-        return collidesWithTerrain(sensor);
+        return collisionSystem.collidesWithTerrain(sensor);
     }
 
     private boolean hasGroundAhead(AntState ant, float proposedX) {
         Rectangle body = getAntBodyBounds(ant, proposedX, ant.y);
         float probeX = ant.facingLeft ? body.x - ANT_LEDGE_CHECK_WIDTH : body.x + body.width;
         Rectangle probe = new Rectangle(probeX, body.y - ANT_LEDGE_CHECK_DEPTH, ANT_LEDGE_CHECK_WIDTH, ANT_LEDGE_CHECK_DEPTH);
-        return collidesWithTerrain(probe);
+        return collisionSystem.collidesWithTerrain(probe);
     }
 
     private boolean fireBullet() {
@@ -747,78 +758,28 @@ public class GameScreen extends BaseScreen {
     }
 
     private Rectangle getPlayerBounds(float x, float y) {
-        return getWorldBounds(x, y, playerWidth, playerCollisionLocalBounds, facingLeft);
+        return BoundsUtils.getWorldBounds(x, y, playerWidth, playerCollisionLocalBounds, facingLeft);
     }
 
     private Rectangle getBulletBounds(BulletState bullet) {
-        return getWorldBounds(bullet.x, bullet.y, bullet.width, bulletLocalBounds, false);
+        return BoundsUtils.getWorldBounds(bullet.x, bullet.y, bullet.width, bulletLocalBounds, false);
     }
 
     private Rectangle getGemBounds(GemState gem) {
-        return getWorldBounds(gem.x, gem.y, gem.width, gem.localBounds, gem.flipHorizontally);
+        return BoundsUtils.getWorldBounds(gem.x, gem.y, gem.width, gem.localBounds, gem.flipHorizontally);
     }
 
     private Rectangle getAntBodyBounds(AntState ant, float x, float y) {
-        return getWorldBounds(x, y, ant.width, ant.bodyLocalBounds, ant.facingLeft);
+        return BoundsUtils.getWorldBounds(x, y, ant.width, ant.bodyLocalBounds, ant.facingLeft);
     }
 
     private Rectangle getAntTopBounds(AntState ant, float x, float y) {
-        return getWorldBounds(x, y, ant.width, ant.topLocalBounds, ant.facingLeft);
+        return BoundsUtils.getWorldBounds(x, y, ant.width, ant.topLocalBounds, ant.facingLeft);
     }
 
     private Rectangle getAntHitBounds(AntState ant) {
-        return getWorldBounds(ant.x, ant.y, ant.width, ant.hitLocalBounds, ant.facingLeft);
+        return BoundsUtils.getWorldBounds(ant.x, ant.y, ant.width, ant.hitLocalBounds, ant.facingLeft);
     }
-
-    private Rectangle getWorldBounds(float objectX, float objectY, float objectWidth, Rectangle localBounds, boolean flipHorizontally) {
-        float worldX = objectX + localBounds.x;
-        if (flipHorizontally) {
-            worldX = objectX + objectWidth - localBounds.x - localBounds.width;
-        }
-        return new Rectangle(worldX, objectY + localBounds.y, localBounds.width, localBounds.height);
-    }
-
-    private boolean collidesWithTerrain(Rectangle bounds) {
-        if (bounds.x < 0f || bounds.y < 0f || bounds.x + bounds.width > mapPixelWidth || bounds.y + bounds.height > mapPixelHeight) {
-            return true;
-        }
-        return findTerrainHit(bounds, breakableLayer, false) != null || findTerrainHit(bounds, unbreakableLayer, false) != null;
-    }
-
-    private TileHit findTerrainHit(Rectangle bounds, TiledMapTileLayer layer, boolean ignoreOutside) {
-        if (!ignoreOutside && (bounds.x < 0f || bounds.y < 0f || bounds.x + bounds.width > mapPixelWidth || bounds.y + bounds.height > mapPixelHeight)) {
-            return new TileHit(-1, -1);
-        }
-
-        int minCellX = Math.max(0, (int)Math.floor(bounds.x / tileWidth));
-        int maxCellX = Math.min(layer.getWidth() - 1, (int)Math.floor((bounds.x + bounds.width - 0.001f) / tileWidth));
-        int minCellY = Math.max(0, (int)Math.floor(bounds.y / tileHeight));
-        int maxCellY = Math.min(layer.getHeight() - 1, (int)Math.floor((bounds.y + bounds.height - 0.001f) / tileHeight));
-
-        for (int cellY = minCellY; cellY <= maxCellY; cellY++) {
-            for (int cellX = minCellX; cellX <= maxCellX; cellX++) {
-                TiledMapTileLayer.Cell cell = layer.getCell(cellX, cellY);
-                if (cell == null || cell.getTile() == null) {
-                    continue;
-                }
-
-                Rectangle tileBounds = getCombinedLocalBounds(cell.getTile(), tileWidth, tileHeight);
-                Rectangle worldBounds = new Rectangle(
-                    cellX * tileWidth + tileBounds.x,
-                    cellY * tileHeight + tileBounds.y,
-                    tileBounds.width,
-                    tileBounds.height
-                );
-
-                if (worldBounds.overlaps(bounds)) {
-                    return new TileHit(cellX, cellY);
-                }
-            }
-        }
-
-        return null;
-    }
-
     private AntState findAntHit(Rectangle bulletBounds) {
         for (AntState ant : ants) {
             if (ant.alive && getAntHitBounds(ant).overlaps(bulletBounds)) {
@@ -827,7 +788,6 @@ public class GameScreen extends BaseScreen {
         }
         return null;
     }
-
     private void loadGems(MapLayer objectsLayer) {
         for (MapObject mapObject : objectsLayer.getObjects()) {
             if (!(mapObject instanceof TiledMapTileMapObject)) {
@@ -849,7 +809,7 @@ public class GameScreen extends BaseScreen {
             gem.y = object.getY();
             gem.width = getObjectWidth(object);
             gem.height = getObjectHeight(object);
-            gem.localBounds = getCombinedLocalBounds(gem.tile, gem.width, gem.height);
+            gem.localBounds = BoundsUtils.getCombinedLocalBounds(gem.tile, gem.width, gem.height);
             gem.flipHorizontally = object.isFlipHorizontally();
             gem.flipVertically = object.isFlipVertically();
             gem.value = getIntProperty(object, "value", 1);
@@ -878,11 +838,11 @@ public class GameScreen extends BaseScreen {
             ant.y = object.getY();
             ant.width = getObjectWidth(object);
             ant.height = getObjectHeight(object);
-            ant.bodyLocalBounds = getNamedLocalBounds(ant.tile, ant.width, ant.height, "bottom");
+            ant.bodyLocalBounds = BoundsUtils.getNamedLocalBounds(ant.tile, ant.width, ant.height, "bottom");
             if (ant.bodyLocalBounds == null) {
-                ant.bodyLocalBounds = getCombinedLocalBounds(ant.tile, ant.width, ant.height);
+                ant.bodyLocalBounds = BoundsUtils.getCombinedLocalBounds(ant.tile, ant.width, ant.height);
             }
-            ant.topLocalBounds = getNamedLocalBounds(ant.tile, ant.width, ant.height, "top");
+            ant.topLocalBounds = BoundsUtils.getNamedLocalBounds(ant.tile, ant.width, ant.height, "top");
             if (ant.topLocalBounds == null) {
                 ant.topLocalBounds = new Rectangle(
                     ant.bodyLocalBounds.x,
@@ -891,7 +851,7 @@ public class GameScreen extends BaseScreen {
                     ant.bodyLocalBounds.height * 0.45f
                 );
             }
-            ant.hitLocalBounds = union(ant.bodyLocalBounds, ant.topLocalBounds);
+            ant.hitLocalBounds = BoundsUtils.union(ant.bodyLocalBounds, ant.topLocalBounds);
             ant.facingLeft = object.isFlipHorizontally();
             ants.add(ant);
         }
@@ -942,99 +902,6 @@ public class GameScreen extends BaseScreen {
         }
         return layer;
     }
-
-    private Rectangle getCombinedLocalBounds(TiledMapTile tile, float objectWidth, float objectHeight) {
-        Array<Rectangle> localBounds = new Array<>();
-        collectLocalBounds(tile, objectWidth, objectHeight, null, localBounds);
-        if (localBounds.size == 0) {
-            return new Rectangle(0f, 0f, objectWidth, objectHeight);
-        }
-        return combine(localBounds);
-    }
-
-    private Rectangle getNamedLocalBounds(TiledMapTile tile, float objectWidth, float objectHeight, String objectName) {
-        Array<Rectangle> localBounds = new Array<>();
-        collectLocalBounds(tile, objectWidth, objectHeight, objectName, localBounds);
-        if (localBounds.size == 0) {
-            return null;
-        }
-        return combine(localBounds);
-    }
-
-    private void collectLocalBounds(TiledMapTile tile, float objectWidth, float objectHeight, String objectName, Array<Rectangle> out) {
-        if (tile instanceof AnimatedTiledMapTile) {
-            StaticTiledMapTile[] frameTiles = ((AnimatedTiledMapTile)tile).getFrameTiles();
-            for (StaticTiledMapTile frameTile : frameTiles) {
-                collectLocalBounds(frameTile, objectWidth, objectHeight, objectName, out);
-            }
-            return;
-        }
-
-        if (tile.getTextureRegion() == null) {
-            return;
-        }
-
-        float regionWidth = tile.getTextureRegion().getRegionWidth();
-        float regionHeight = tile.getTextureRegion().getRegionHeight();
-        float scaleX = regionWidth == 0f ? 1f : objectWidth / regionWidth;
-        float scaleY = regionHeight == 0f ? 1f : objectHeight / regionHeight;
-
-        for (MapObject collisionObject : tile.getObjects()) {
-            if (objectName != null && !objectName.equalsIgnoreCase(collisionObject.getName())) {
-                continue;
-            }
-
-            Rectangle scaledBounds = toScaledLocalBounds(collisionObject, scaleX, scaleY);
-            if (scaledBounds != null) {
-                out.add(scaledBounds);
-            }
-        }
-    }
-
-    private Rectangle toScaledLocalBounds(MapObject collisionObject, float scaleX, float scaleY) {
-        if (collisionObject instanceof RectangleMapObject) {
-            Rectangle rectangle = ((RectangleMapObject)collisionObject).getRectangle();
-            return new Rectangle(
-                rectangle.x * scaleX,
-                rectangle.y * scaleY,
-                rectangle.width * scaleX,
-                rectangle.height * scaleY
-            );
-        }
-
-        if (collisionObject instanceof EllipseMapObject) {
-            Ellipse ellipse = ((EllipseMapObject)collisionObject).getEllipse();
-            return new Rectangle(
-                ellipse.x * scaleX,
-                ellipse.y * scaleY,
-                ellipse.width * scaleX,
-                ellipse.height * scaleY
-            );
-        }
-
-        return null;
-    }
-
-    private Rectangle combine(Array<Rectangle> bounds) {
-        Rectangle combined = copy(bounds.first());
-        for (int i = 1; i < bounds.size; i++) {
-            combined = union(combined, bounds.get(i));
-        }
-        return combined;
-    }
-
-    private Rectangle union(Rectangle first, Rectangle second) {
-        float minX = Math.min(first.x, second.x);
-        float minY = Math.min(first.y, second.y);
-        float maxX = Math.max(first.x + first.width, second.x + second.width);
-        float maxY = Math.max(first.y + first.height, second.y + second.height);
-        return new Rectangle(minX, minY, maxX - minX, maxY - minY);
-    }
-
-    private Rectangle copy(Rectangle rectangle) {
-        return new Rectangle(rectangle.x, rectangle.y, rectangle.width, rectangle.height);
-    }
-
     private void drawTile(TiledMapTile tile, float x, float y, float width, float height, boolean flipHorizontally, boolean flipVertically) {
         TextureRegion region = tile.getTextureRegion();
         float drawX = x;
