@@ -27,6 +27,16 @@ import com.badlogic.gdx.math.MathUtils;
 import com.badlogic.gdx.math.Rectangle;
 import com.badlogic.gdx.utils.Array;
 
+import com.WellDive.game.map.MapMetrics;
+import com.WellDive.game.map.TileHit;
+import com.WellDive.game.state.AntState;
+import com.WellDive.game.state.BulletState;
+import com.WellDive.game.state.GemState;
+import com.WellDive.game.state.PlayerVisualState;
+import com.WellDive.game.template.BulletTemplates;
+import com.WellDive.game.template.PlayerTemplates;
+
+
 public class GameScreen extends BaseScreen {
     private static final String MAP_PATH = "maps/downwell/downwell.tmj";
     private static final String BREAKABLE_LAYER_NAME = "breakable";
@@ -219,7 +229,7 @@ public class GameScreen extends BaseScreen {
 
         maxPlayerMp = initializePlayerState();
 
-        BulletTemplate bulletTemplate = loadBulletTemplate(playerLayer);
+        BulletTemplates bulletTemplate = loadBulletTemplate(playerLayer);
         bulletTile = bulletTemplate.tile;
         bulletWidth = bulletTemplate.width;
         bulletHeight = bulletTemplate.height;
@@ -270,13 +280,13 @@ public class GameScreen extends BaseScreen {
         return playerMp;
     }
 
-    private BulletTemplate loadBulletTemplate(MapLayer playerLayer) {
+    private BulletTemplates loadBulletTemplate(MapLayer playerLayer) {
         TiledMapTileMapObject bulletTemplateObject = findTileObject(playerLayer, BULLET_TEMPLATE_NAME);
         TiledMapTile tile = bulletTemplateObject.getTile();
         float width = getObjectWidth(bulletTemplateObject);
         float height = getObjectHeight(bulletTemplateObject);
         Rectangle localBounds = getCombinedLocalBounds(tile, width, height);
-        return new BulletTemplate(tile, width, height, localBounds);
+        return new BulletTemplates(tile, width, height, localBounds);
     }
 
     private void hideObjectLayers(MapLayer objectsLayer, MapLayer enemiesLayer, MapLayer playerLayer) {
@@ -1355,137 +1365,5 @@ public class GameScreen extends BaseScreen {
     private float getFloat(MapProperties properties, String key, float fallback) {
         Object value = properties.get(key);
         return value instanceof Number ? ((Number)value).floatValue() : fallback;
-    }
-
-    private static final class MapMetrics {
-        private final float tileWidth;
-        private final float tileHeight;
-        private final float mapPixelWidth;
-        private final float mapPixelHeight;
-        private final float jumpMaxHeight;
-        private final float gravityAcceleration;
-        private final float jumpLaunchSpeed;
-        private final float jumpThrustAcceleration;
-        private final float maxFallSpeed;
-        private final float bulletSpeed;
-        private final float bulletMaxDistance;
-        private final float antMoveSpeed;
-
-        private MapMetrics(
-            float tileWidth,
-            float tileHeight,
-            float mapPixelWidth,
-            float mapPixelHeight,
-            float jumpMaxHeight,
-            float gravityAcceleration,
-            float jumpLaunchSpeed,
-            float jumpThrustAcceleration,
-            float maxFallSpeed,
-            float bulletSpeed,
-            float bulletMaxDistance,
-            float antMoveSpeed
-        ) {
-            this.tileWidth = tileWidth;
-            this.tileHeight = tileHeight;
-            this.mapPixelWidth = mapPixelWidth;
-            this.mapPixelHeight = mapPixelHeight;
-            this.jumpMaxHeight = jumpMaxHeight;
-            this.gravityAcceleration = gravityAcceleration;
-            this.jumpLaunchSpeed = jumpLaunchSpeed;
-            this.jumpThrustAcceleration = jumpThrustAcceleration;
-            this.maxFallSpeed = maxFallSpeed;
-            this.bulletSpeed = bulletSpeed;
-            this.bulletMaxDistance = bulletMaxDistance;
-            this.antMoveSpeed = antMoveSpeed;
-        }
-    }
-
-    private static final class PlayerTemplates {
-        private final TiledMapTileMapObject standRightTemplate;
-        private final TiledMapTileMapObject standLeftTemplate;
-        private final TiledMapTileMapObject walkLeftTemplate;
-        private final TiledMapTileMapObject walkRightTemplate;
-        private final TiledMapTileMapObject airTemplate;
-
-        private PlayerTemplates(
-            TiledMapTileMapObject standRightTemplate,
-            TiledMapTileMapObject standLeftTemplate,
-            TiledMapTileMapObject walkLeftTemplate,
-            TiledMapTileMapObject walkRightTemplate,
-            TiledMapTileMapObject airTemplate
-        ) {
-            this.standRightTemplate = standRightTemplate;
-            this.standLeftTemplate = standLeftTemplate;
-            this.walkLeftTemplate = walkLeftTemplate;
-            this.walkRightTemplate = walkRightTemplate;
-            this.airTemplate = airTemplate;
-        }
-    }
-
-    private static final class BulletTemplate {
-        private final TiledMapTile tile;
-        private final float width;
-        private final float height;
-        private final Rectangle localBounds;
-
-        private BulletTemplate(TiledMapTile tile, float width, float height, Rectangle localBounds) {
-            this.tile = tile;
-            this.width = width;
-            this.height = height;
-            this.localBounds = localBounds;
-        }
-    }
-
-    private static final class GemState {
-        private TiledMapTile tile;
-        private Rectangle localBounds;
-        private float x;
-        private float y;
-        private float width;
-        private float height;
-        private int value;
-        private boolean flipHorizontally;
-        private boolean flipVertically;
-        private boolean collected;
-    }
-
-    private static final class BulletState {
-        private TiledMapTile tile;
-        private float x;
-        private float y;
-        private float width;
-        private float height;
-        private float distanceTravelled;
-    }
-
-    private static final class AntState {
-        private TiledMapTile tile;
-        private Rectangle bodyLocalBounds;
-        private Rectangle topLocalBounds;
-        private Rectangle hitLocalBounds;
-        private float x;
-        private float y;
-        private float width;
-        private float height;
-        private boolean facingLeft;
-        private boolean alive = true;
-    }
-
-    private static final class TileHit {
-        private final int cellX;
-        private final int cellY;
-
-        private TileHit(int cellX, int cellY) {
-            this.cellX = cellX;
-            this.cellY = cellY;
-        }
-    }
-
-    private enum PlayerVisualState {
-        STAND_RIGHT,
-        STAND_LEFT,
-        WALK_RIGHT,
-        WALK_LEFT,
-        AIR
     }
 }
