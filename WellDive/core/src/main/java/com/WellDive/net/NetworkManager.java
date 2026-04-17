@@ -11,7 +11,6 @@ import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
 import java.util.Arrays;
-import java.util.Base64;
 
 /** Handles all HTTP communications for the game. */
 public class NetworkManager {
@@ -45,18 +44,6 @@ public class NetworkManager {
     private static void sendGetRequest(String url, final NetworkCallback callback) {
         Net.HttpRequest request = new Net.HttpRequest(Net.HttpMethods.GET);
         request.setUrl(url);
-
-        sendRequest(request, callback);
-    }
-
-    // Sends an HTTP POST request to the specified URL
-    private static void sendPostRequest(String url, String content, final NetworkCallback callback) {
-        Net.HttpRequest request = new Net.HttpRequest(Net.HttpMethods.POST);
-        request.setUrl(url);
-        request.setContent(content);
-
-        // It is standard practice to define the content type for POST requests
-        request.setHeader("Content-Type", "application/x-www-form-urlencoded");
 
         sendRequest(request, callback);
     }

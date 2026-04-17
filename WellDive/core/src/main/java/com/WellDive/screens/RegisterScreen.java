@@ -5,7 +5,6 @@ import com.WellDive.Main;
 import com.WellDive.net.NetworkManager;
 import com.WellDive.util.Constants;
 import com.badlogic.gdx.Gdx;
-import com.badlogic.gdx.InputAdapter;
 import com.badlogic.gdx.assets.AssetManager;
 import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.scenes.scene2d.InputEvent;
@@ -19,7 +18,6 @@ import com.badlogic.gdx.scenes.scene2d.ui.Value;
 import com.badlogic.gdx.scenes.scene2d.utils.ClickListener;
 import com.badlogic.gdx.utils.Align;
 import com.badlogic.gdx.utils.JsonReader;
-import com.badlogic.gdx.utils.JsonValue;
 import com.badlogic.gdx.utils.Timer;
 
 public class RegisterScreen extends BaseScreen{
@@ -199,8 +197,9 @@ public class RegisterScreen extends BaseScreen{
                 try {
 
                     if (response != null && !response.isEmpty()) {
+                        // If email already exists, webApi will return an error message rather than JSON Array, so an Exception will be thrown when trying to decode the response
                         JsonReader reader = new JsonReader();
-                        JsonValue root = reader.parse(response);
+                        reader.parse(response);
 
                         statusLabel.setText("SUCCESS! PLEASE LOGIN.");
                         statusLabel.setColor(Color.GREEN);
