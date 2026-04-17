@@ -32,14 +32,12 @@ import static com.WellDive.util.Constants.*;
 
 import com.WellDive.ui.Hud;
 import com.WellDive.ui.TouchControl;
-
 import com.WellDive.ui.MinimapRenderer;
-
 import com.WellDive.util.BoundsUtils;
-
 import com.WellDive.systems.CollisionSystem;
-
 import com.WellDive.systems.BulletSystem;
+import com.WellDive.systems.EnemySystem;
+import com.WellDive.systems.CollectibleSystem;
 public class GameScreen extends BaseScreen {
     private final InputHandler inputHandler = new InputHandler();
 
@@ -53,27 +51,22 @@ public class GameScreen extends BaseScreen {
     private final Array<Rectangle> minimapAntBounds = new Array<>();
     private final TiledMapTileLayer breakableLayer;
     private final TiledMapTileLayer unbreakableLayer;
-    private final Array<GemState> gems = new Array<>();
-    private final Array<AntState> ants = new Array<>();
+    private final EnemySystem enemySystem;
+    private final CollectibleSystem collectibleSystem;
     private final CollisionSystem collisionSystem;
 
     private final BulletSystem bulletSystem;
     private final BulletSystem.BulletImpactHandler bulletImpactHandler = new BulletSystem.BulletImpactHandler() {
         @Override
         public boolean handleAntHit(Rectangle bulletBounds) {
-            AntState antHit = findAntHit(bulletBounds);
-            if (antHit == null) {
-                return false;
-            }
-
-            antHit.alive = false;
-            return true;
+            return enemySystem.handleBulletHit(bulletBounds);
         }
         @Override
         public void handleBreakableTileHit(TileHit tileHit) {
             destroyBreakableTile(tileHit);
         }
     };
+
     private final TiledMapTileMapObject standRightTemplate;
     private final TiledMapTileMapObject standLeftTemplate;
     private final TiledMapTileMapObject walkLeftTemplate;
@@ -176,8 +169,11 @@ public class GameScreen extends BaseScreen {
             collisionSystem
         );
 
-        loadGems(objectsLayer);
-        loadAnts(enemiesLayer);
+        Array<GemState> loadedGems = loadGems(objectsLayer);
+        Array<AntState> loadedAnts = loadAnts(enemiesLayer);
+
+        collectibleSystem = new CollectibleSystem(loadedGems);
+        enemySystem = new EnemySystem(loadedAnts, antMoveSpeed, collisionSystem);
         hideObjectLayers(objectsLayer, enemiesLayer, playerLayer);
     }
 
@@ -266,7 +262,7 @@ public class GameScreen extends BaseScreen {
         touchControl.update();
         updateTimers(delta);
         updatePlayer(delta);
-        updateAnts(delta);
+        enemySystem.update(delta);
         bulletSystem.update(delta, MOTION_STEP, bulletImpactHandler);
         resolveAntInteractions();
         collectGems();
@@ -287,9 +283,9 @@ public class GameScreen extends BaseScreen {
 
     private void drawWorldEntities() {
         game.getBatch().begin();
-        drawGems();
+        collectibleSystem.draw(game.getBatch());
         bulletSystem.draw(game.getBatch());
-        drawAnts();
+        enemySystem.draw(game.getBatch());
         drawPlayer();
         game.getBatch().end();
     }
@@ -319,26 +315,12 @@ public class GameScreen extends BaseScreen {
     }
 
     private Array<Rectangle> collectMinimapGemBounds() {
-        minimapGemBounds.clear();
-
-        for (GemState gem : gems) {
-            if (!gem.collected) {
-                minimapGemBounds.add(getGemBounds(gem));
-            }
-        }
-
+        collectibleSystem.collectMinimapBounds(minimapGemBounds);
         return minimapGemBounds;
     }
 
     private Array<Rectangle> collectMinimapAntBounds() {
-        minimapAntBounds.clear();
-
-        for (AntState ant : ants) {
-            if (ant.alive) {
-                minimapAntBounds.add(getAntBodyBounds(ant, ant.x, ant.y));
-            }
-        }
-
+        enemySystem.collectMinimapBounds(minimapAntBounds);
         return minimapAntBounds;
     }
 
@@ -486,23 +468,6 @@ public class GameScreen extends BaseScreen {
         }
     }
 
-    private void updateAnts(float delta) {
-        for (AntState ant : ants) {
-            if (!ant.alive) {
-                continue;
-            }
-
-            float direction = ant.facingLeft ? -1f : 1f;
-            float proposedX = ant.x + direction * antMoveSpeed * delta;
-
-            if (collisionSystem.collidesWithTerrain(getAntBodyBounds(ant, proposedX, ant.y)) || !hasGroundAhead(ant, proposedX)) {
-                ant.facingLeft = !ant.facingLeft;
-                continue;
-            }
-
-            ant.x = proposedX;
-        }
-    }
     private void destroyBreakableTile(TileHit breakableHit) {
         if (breakableHit.cellX >= 0 && breakableHit.cellY >= 0) {
             breakableLayer.setCell(breakableHit.cellX, breakableHit.cellY, null);
@@ -513,24 +478,24 @@ public class GameScreen extends BaseScreen {
         Rectangle playerBounds = getPlayerBounds(playerX, playerY);
         Rectangle stompBounds = createPlayerStompBounds(playerBounds);
 
-        for (AntState ant : ants) {
-            if (!ant.alive) {
-                continue;
-            }
+        EnemySystem.InteractionResult result = enemySystem.resolvePlayerInteractions(
+            playerBounds,
+            stompBounds,
+            verticalVelocity,
+            jumpLaunchSpeed,
+            PLAYER_STOMP_BOUNCE_FACTOR,
+            invincibilityRemaining > 0f
+        );
 
-            if (tryStompAnt(ant, stompBounds)) {
-                continue;
-            }
+        if (result.stompedEnemy) {
+            verticalVelocity = result.bounceVelocity;
+            jumping = false;
+            recoilTimeRemaining = 0f;
+        }
 
-            if (invincibilityRemaining > 0f) {
-                continue;
-            }
-
-            Rectangle antBodyBounds = getAntBodyBounds(ant, ant.x, ant.y);
-            if (playerBounds.overlaps(antBodyBounds)) {
-                playerHp = Math.max(0, playerHp - 1);
-                invincibilityRemaining = PLAYER_INVINCIBILITY_SECONDS;
-            }
+        if (result.damageTaken > 0) {
+            playerHp = Math.max(0, playerHp - result.damageTaken);
+            invincibilityRemaining = PLAYER_INVINCIBILITY_SECONDS;
         }
     }
 
@@ -543,49 +508,10 @@ public class GameScreen extends BaseScreen {
         );
     }
 
-    private boolean tryStompAnt(AntState ant, Rectangle stompBounds) {
-        Rectangle antTopBounds = getAntTopBounds(ant, ant.x, ant.y);
-        if (verticalVelocity > 0f || !stompBounds.overlaps(antTopBounds)) {
-            return false;
-        }
-
-        ant.alive = false;
-        verticalVelocity = jumpLaunchSpeed * PLAYER_STOMP_BOUNCE_FACTOR;
-        jumping = false;
-        recoilTimeRemaining = 0f;
-        return true;
-    }
-
     private void collectGems() {
         Rectangle playerBounds = getPlayerBounds(playerX, playerY);
-        for (GemState gem : gems) {
-            if (gem.collected) {
-                continue;
-            }
-
-            if (playerBounds.overlaps(getGemBounds(gem))) {
-                gem.collected = true;
-                playerCoins += gem.value;
-            }
-        }
+        playerCoins += collectibleSystem.collectCoins(playerBounds);
     }
-
-    private void drawGems() {
-        for (GemState gem : gems) {
-            if (!gem.collected) {
-                drawTile(gem.tile, gem.x, gem.y, gem.width, gem.height, gem.flipHorizontally, gem.flipVertically);
-            }
-        }
-    }
-
-    private void drawAnts() {
-        for (AntState ant : ants) {
-            if (ant.alive) {
-                drawTile(ant.tile, ant.x, ant.y, ant.width, ant.height, ant.facingLeft, false);
-            }
-        }
-    }
-
     private void drawPlayer() {
         if (shouldHidePlayerForBlink()) {
             return;
@@ -686,14 +612,6 @@ public class GameScreen extends BaseScreen {
         );
         return collisionSystem.collidesWithTerrain(sensor);
     }
-
-    private boolean hasGroundAhead(AntState ant, float proposedX) {
-        Rectangle body = getAntBodyBounds(ant, proposedX, ant.y);
-        float probeX = ant.facingLeft ? body.x - ANT_LEDGE_CHECK_WIDTH : body.x + body.width;
-        Rectangle probe = new Rectangle(probeX, body.y - ANT_LEDGE_CHECK_DEPTH, ANT_LEDGE_CHECK_WIDTH, ANT_LEDGE_CHECK_DEPTH);
-        return collisionSystem.collidesWithTerrain(probe);
-    }
-
     private boolean fireBullet() {
         if (playerMp <= 0 || fireCooldownRemaining > 0f) {
             return false;
@@ -712,36 +630,15 @@ public class GameScreen extends BaseScreen {
     private Rectangle getPlayerBounds(float x, float y) {
         return BoundsUtils.getWorldBounds(x, y, playerWidth, playerCollisionLocalBounds, facingLeft);
     }
-    private Rectangle getGemBounds(GemState gem) {
-        return BoundsUtils.getWorldBounds(gem.x, gem.y, gem.width, gem.localBounds, gem.flipHorizontally);
-    }
+    private Array<GemState> loadGems(MapLayer objectsLayer) {
+        Array<GemState> loadedGems = new Array<>();
 
-    private Rectangle getAntBodyBounds(AntState ant, float x, float y) {
-        return BoundsUtils.getWorldBounds(x, y, ant.width, ant.bodyLocalBounds, ant.facingLeft);
-    }
-
-    private Rectangle getAntTopBounds(AntState ant, float x, float y) {
-        return BoundsUtils.getWorldBounds(x, y, ant.width, ant.topLocalBounds, ant.facingLeft);
-    }
-
-    private Rectangle getAntHitBounds(AntState ant) {
-        return BoundsUtils.getWorldBounds(ant.x, ant.y, ant.width, ant.hitLocalBounds, ant.facingLeft);
-    }
-    private AntState findAntHit(Rectangle bulletBounds) {
-        for (AntState ant : ants) {
-            if (ant.alive && getAntHitBounds(ant).overlaps(bulletBounds)) {
-                return ant;
-            }
-        }
-        return null;
-    }
-    private void loadGems(MapLayer objectsLayer) {
         for (MapObject mapObject : objectsLayer.getObjects()) {
             if (!(mapObject instanceof TiledMapTileMapObject)) {
                 continue;
             }
 
-            TiledMapTileMapObject object = (TiledMapTileMapObject)mapObject;
+            TiledMapTileMapObject object = (TiledMapTileMapObject) mapObject;
             if (!object.isVisible() || object.getTile() == null) {
                 continue;
             }
@@ -760,17 +657,21 @@ public class GameScreen extends BaseScreen {
             gem.flipHorizontally = object.isFlipHorizontally();
             gem.flipVertically = object.isFlipVertically();
             gem.value = getIntProperty(object, "value", 1);
-            gems.add(gem);
+            loadedGems.add(gem);
         }
+
+        return loadedGems;
     }
 
-    private void loadAnts(MapLayer enemiesLayer) {
+    private Array<AntState> loadAnts(MapLayer enemiesLayer) {
+        Array<AntState> loadedAnts = new Array<>();
+
         for (MapObject mapObject : enemiesLayer.getObjects()) {
             if (!(mapObject instanceof TiledMapTileMapObject)) {
                 continue;
             }
 
-            TiledMapTileMapObject object = (TiledMapTileMapObject)mapObject;
+            TiledMapTileMapObject object = (TiledMapTileMapObject) mapObject;
             if (!object.isVisible() || object.getTile() == null) {
                 continue;
             }
@@ -785,10 +686,12 @@ public class GameScreen extends BaseScreen {
             ant.y = object.getY();
             ant.width = getObjectWidth(object);
             ant.height = getObjectHeight(object);
+
             ant.bodyLocalBounds = BoundsUtils.getNamedLocalBounds(ant.tile, ant.width, ant.height, "bottom");
             if (ant.bodyLocalBounds == null) {
                 ant.bodyLocalBounds = BoundsUtils.getCombinedLocalBounds(ant.tile, ant.width, ant.height);
             }
+
             ant.topLocalBounds = BoundsUtils.getNamedLocalBounds(ant.tile, ant.width, ant.height, "top");
             if (ant.topLocalBounds == null) {
                 ant.topLocalBounds = new Rectangle(
@@ -798,10 +701,13 @@ public class GameScreen extends BaseScreen {
                     ant.bodyLocalBounds.height * 0.45f
                 );
             }
+
             ant.hitLocalBounds = BoundsUtils.union(ant.bodyLocalBounds, ant.topLocalBounds);
             ant.facingLeft = object.isFlipHorizontally();
-            ants.add(ant);
+            loadedAnts.add(ant);
         }
+
+        return loadedAnts;
     }
 
     private MapLayer findPlayerLayer() {
