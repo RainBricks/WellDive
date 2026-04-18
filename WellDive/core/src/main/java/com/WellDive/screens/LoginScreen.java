@@ -221,6 +221,7 @@ public class LoginScreen extends BaseScreen {
                                     Gdx.app.log("Login", "Authentication successful for user: " + userName);
                                     // Save info
                                     UserDataManager.saveLoginInfo(userName, email, pass, avatarName, saveEmailCheck.isChecked(), savePassCheck.isChecked());
+                                    // TODO: Start auto ping to server
                                     // Download avatar
                                     statusLabel.setText("DOWNLOADING USER INFO...");
                                     statusLabel.setColor(Color.WHITE);
