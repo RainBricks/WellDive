@@ -212,13 +212,17 @@ public class LoginScreen extends BaseScreen {
                         JsonValue data = root.get(0);
 
                             String status = data.getString("status");
-                            String username = data.getString("username");
+                            String userName = data.getString("username");
+                            String avatarName = data.getString("avatarname");
 
                             switch (status)
                             {
                                 case "success":
-                                    Gdx.app.log("Login", "Authentication successful for user: " + username);
-                                    UserDataManager.saveLoginInfo(username, email, pass, saveEmailCheck.isChecked(), savePassCheck.isChecked());
+                                    Gdx.app.log("Login", "Authentication successful for user: " + userName);
+                                    // Save info
+                                    UserDataManager.saveLoginInfo(userName, email, pass, avatarName, saveEmailCheck.isChecked(), savePassCheck.isChecked());
+                                    // Download avatar
+                                    NetworkManager.downloadAvatar(avatarName);
                                     // Go to Menu
                                     game.setScreen(new MenuScreen(game));
                                     dispose();

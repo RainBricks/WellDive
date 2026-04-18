@@ -1,7 +1,9 @@
 package com.WellDive.storage;
 
+import com.WellDive.net.NetworkManager;
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.Preferences;
+import com.badlogic.gdx.files.FileHandle;
 
 public class UserDataManager {
     private static final String PREF_NAME = "WellDive_UserData";
@@ -11,7 +13,7 @@ public class UserDataManager {
     }
 
     // Save all login information
-    public static void saveLoginInfo(String userName,String email, String password, boolean saveUser, boolean savePass) {
+    public static void saveLoginInfo(String userName, String email, String password, String avatarName, boolean saveUser, boolean savePass) {
         Preferences prefs = getPrefs();
 
         // UserName
@@ -33,9 +35,14 @@ public class UserDataManager {
         }
         prefs.putBoolean("savePass", savePass);
 
+        // Avatar
+        prefs.putString("avatarName", avatarName);
+
         prefs.flush();
+        Gdx.app.log("UserDataManager", "Login info successfully saved");
     }
 
+    public static String getAvatarName() { return getPrefs().getString("avatarName","");}
     public static String getUserName() { return getPrefs().getString("userName","");}
     public static String getEmail() { return getPrefs().getString("email", ""); }
     public static String getPassword() { return getPrefs().getString("password", ""); }
