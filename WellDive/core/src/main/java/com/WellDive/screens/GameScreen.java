@@ -48,7 +48,11 @@ public class GameScreen extends BaseScreen {
     private final BulletSystem.BulletImpactHandler bulletImpactHandler = new BulletSystem.BulletImpactHandler() {
         @Override
         public boolean handleAntHit(Rectangle bulletBounds) {
-            return enemySystem.handleBulletHit(bulletBounds);
+            boolean hit = enemySystem.handleBulletHit(bulletBounds);
+            if (hit) {
+                playerState.coins += 5;
+            }
+            return hit;
         }
         @Override
         public void handleBreakableTileHit(TileHit tileHit) {
@@ -257,6 +261,7 @@ public class GameScreen extends BaseScreen {
         );
 
         if (result.stompedEnemy) {
+            playerState.coins += 5;
             playerSystem.applyEnemyBounce(result.bounceVelocity);
         }
 
