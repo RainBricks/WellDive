@@ -1,6 +1,7 @@
 package com.WellDive.screens;
 
 import com.WellDive.Main;
+import com.WellDive.ui.ItemSelectorWidget;
 import com.WellDive.util.Constants;
 import com.WellDive.ui.UserInfoWidget;
 import com.badlogic.gdx.Gdx;
@@ -38,84 +39,91 @@ public class MenuScreen extends BaseScreen {
         Table rootTable = new Table();
         rootTable.setFillParent(true);
 
-        // Top left, userinfo
+        // Top left
         userInfoWidget = new UserInfoWidget(skin);
-        rootTable.add(userInfoWidget).expandX().fillX().align(Align.topLeft).pad(30).padTop(50).row();
 
-        Value sectionSpacing = Value.percentHeight(0.05f, rootTable);
+        // Middle, Character select
+        ItemSelectorWidget charSelector = new ItemSelectorWidget(
+            "SELECT CHARACTER",
+            new String[]{"Knight", "Explorer", "Diver", "Medic", "Engineer"},
+            skin,
+            selectedItem -> {
+                selectedCharacter = selectedItem;// Update the variable automatically
+            }
+        );
 
-        // Middle, character select
-        Label charLabel = new Label("SELECT CHARACTER", skin);
-        charLabel.setFontScale(2.5f);
-        rootTable.add(charLabel).align(Align.left).padLeft(40).padTop(sectionSpacing).row();
-
-        ScrollPane charScroll = createHorizontalScroll(new String[]{"Knight", "Explorer", "Diver", "Medic", "Engineer"}, true);
-        rootTable.add(charScroll).expandX().fillX().height(150).padTop(10).row();
-
-        // Middle, map select
-        Label mapLabel = new Label("SELECT MAP", skin);
-        mapLabel.setFontScale(2.5f);
-        rootTable.add(mapLabel).align(Align.left).padLeft(40).padTop(30).row();
-
-        ScrollPane mapScroll = createHorizontalScroll(new String[]{"Coral Reef", "Deep Abyss", "Shipwreck", "Arctic Shelf"}, false);
-        rootTable.add(mapScroll).expandX().fillX().height(150).padTop(10).row();
+        // Middle, Map select
+        ItemSelectorWidget mapSelector = new ItemSelectorWidget(
+            "SELECT MAP",
+            new String[]{"Coral Reef", "Deep Abyss", "Shipwreck", "Arctic Shelf"},
+            skin,
+            selectedItem -> selectedMap = selectedItem
+        );
 
         // Bottom, buttons
-        Table buttonTable = new Table();
         TextButton startBtn = new TextButton("START", skin);
         TextButton statsBtn = new TextButton("STATISTICS", skin);
 
-        startBtn.getLabel().setFontScale(3.5f);
+        startBtn.getLabel().setFontScale(3f);
         statsBtn.getLabel().setFontScale(3f);
 
         // Onclick of buttons
         startBtn.addListener(new ClickListener() {
             @Override
             public void clicked(InputEvent event, float x, float y) {
-                Gdx.app.log("Game", "Starting with " + selectedCharacter + " on " + selectedMap);
-                // game.setScreen(new GameScreen(game));
+                handleStart();
             }
         });
 
-        buttonTable.add(startBtn).width(350).height(100).padRight(30);
-        buttonTable.add(statsBtn).width(350).height(100);
+        statsBtn.addListener(new ClickListener() {
+            @Override
+            public void clicked(InputEvent event, float x, float y) {
+                handleStatistics();
+            }
+        });
 
-        rootTable.add(buttonTable).expandY().bottom().padBottom(60).row();
+        // Layout variables
+        Value padLarge = Value.percentHeight(0.08f, rootTable);
+        Value padMedium = Value.percentHeight(0.05f, rootTable);
+        Value padSmall = Value.percentHeight(0.015f, rootTable);
+
+        Value btnWidth = Value.percentWidth(0.45f, rootTable);
+        Value btnHeight = Value.percentHeight(0.07f, rootTable);
+
+        Value selectorWidgetWidth = Value.percentWidth(0.65f, rootTable);
+        Value selectorWidgetHeight = Value.percentHeight(0.07f, rootTable);
+
+        Value infoWidgetWidth = Value.percentWidth(0.45f, rootTable);
+        Value infoWidgetHeight = Value.percentHeight(0.07f, rootTable);
+
+        // Put all selectors into a subTable
+        Table selectorTable = new Table();
+
+        selectorTable.add(charSelector).width(selectorWidgetWidth).height(selectorWidgetHeight).row();
+        selectorTable.add(mapSelector).width(selectorWidgetWidth).height(selectorWidgetHeight).padTop(padMedium).row();
+
+        // Put buttons into a subTable
+        Table buttonTable = new Table();
+
+        buttonTable.add(startBtn).padBottom(padSmall).width(btnWidth).height(btnHeight).row();
+        buttonTable.add(statsBtn).padBottom(padLarge).width(btnWidth).height(btnHeight).row();
+
+        // Add all components
+        rootTable.add(userInfoWidget).expandX().fillX().align(Align.topLeft).pad(padSmall).padTop(padSmall).width(infoWidgetWidth).height(infoWidgetHeight).row();
+
+        rootTable.add(selectorTable).expandY().align(Align.center).row();
+
+        rootTable.add(buttonTable).align(Align.bottom).row();
 
         stage.addActor(rootTable);
     }
 
+    private void handleStart() {
+        Gdx.app.log("Game", "Starting with " + selectedCharacter + " on " + selectedMap);
+    }
 
-    private ScrollPane createHorizontalScroll(String[] items, final boolean isCharacter) {
-        Table scrollContainer = new Table();
-        scrollContainer.padLeft(40).padRight(40);
-
-        ButtonGroup<TextButton> group = new ButtonGroup<>();
-        group.setMaxCheckCount(1);
-        group.setMinCheckCount(1);
-
-        for (final String name : items) {
-            final TextButton itemBtn = new TextButton(name, skin, "toggle");
-            itemBtn.getLabel().setFontScale(2f);
-
-            itemBtn.addListener(new ClickListener() {
-                @Override
-                public void clicked(InputEvent event, float x, float y) {
-                    if (isCharacter) selectedCharacter = name;
-                    else selectedMap = name;
-                }
-            });
-
-            group.add(itemBtn);
-            scrollContainer.add(itemBtn).width(200).height(120).padRight(20);
-        }
-
-        ScrollPane scrollPane = new ScrollPane(scrollContainer, skin);
-        scrollPane.setScrollingDisabled(false, true); // No vertical roll
-        scrollPane.setFlickScroll(true); // Enable finger swipe inertia
-        scrollPane.setOverscroll(false, false); // Disable rebound effect
-
-        return scrollPane;
+    private void handleStatistics() {
+        Gdx.app.log("Game", "Go to Statistics");
     }
 
     @Override

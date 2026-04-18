@@ -13,6 +13,7 @@ import com.badlogic.gdx.scenes.scene2d.ui.Image;
 import com.badlogic.gdx.scenes.scene2d.ui.Label;
 import com.badlogic.gdx.scenes.scene2d.ui.Skin;
 import com.badlogic.gdx.scenes.scene2d.ui.Table;
+import com.badlogic.gdx.scenes.scene2d.ui.Value;
 import com.badlogic.gdx.scenes.scene2d.utils.TextureRegionDrawable;
 import com.badlogic.gdx.utils.Align;
 import com.badlogic.gdx.utils.Disposable;
@@ -61,14 +62,19 @@ public class UserInfoWidget extends Table implements Disposable {
             createDefaultAvatar();
         }
 
-        // Create and add components
+        // Create components
         Image avatarImage = new Image(new TextureRegionDrawable(new TextureRegion(avatarTexture)));
         avatarImage.setScaling(Scaling.fit);
 
         Label nameLabel = new Label(username, skin);
-        nameLabel.setFontScale(3f);
+        nameLabel.setFontScale(4f);
 
-        this.add(avatarImage).size(80, 80).padRight(20);
+        // Layout variables
+        Value avatarSize = Value.percentHeight(1.0f, this);
+
+        Value spacing = Value.percentWidth(0.05f, this);
+
+        this.add(avatarImage).width(avatarSize).height(avatarSize).padRight(spacing);
         this.add(nameLabel);
     }
 
