@@ -2,6 +2,7 @@ package com.WellDive.screens;
 
 import com.WellDive.Main;
 import com.WellDive.net.NetworkManager;
+import com.WellDive.storage.UserDataManager;
 import com.WellDive.util.Constants;
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.Input;
@@ -15,6 +16,7 @@ import com.badlogic.gdx.scenes.scene2d.ui.*;
 import com.badlogic.gdx.scenes.scene2d.utils.ClickListener;
 import com.badlogic.gdx.utils.JsonReader;
 import com.badlogic.gdx.utils.JsonValue;
+import com.badlogic.gdx.utils.Scaling;
 
 public class LoginScreen extends BaseScreen {
     private final Stage stage;
@@ -23,6 +25,8 @@ public class LoginScreen extends BaseScreen {
     private TextField passwordField;
 
     private Label statusLabel;
+    private CheckBox saveEmailCheck;
+    private CheckBox savePassCheck;
 
     public LoginScreen(Main game) {
         super(game);
@@ -91,6 +95,30 @@ public class LoginScreen extends BaseScreen {
             }
         });
 
+        // CheckBox setup
+        saveEmailCheck = new CheckBox(" SAVE EMAIL", skin);
+        savePassCheck = new CheckBox(" SAVE PASS", skin);
+
+        saveEmailCheck.getLabel().setFontScale(3f);
+        savePassCheck.getLabel().setFontScale(3f);
+
+        saveEmailCheck.getImageCell().size(60, 60).padRight(10);
+        savePassCheck.getImageCell().size(60, 60).padRight(10);
+
+        saveEmailCheck.getImage().setScaling(Scaling.fit);
+        savePassCheck.getImage().setScaling(Scaling.fit);
+
+        saveEmailCheck.setChecked(UserDataManager.isSaveUser());
+        savePassCheck.setChecked(UserDataManager.isSavePass());
+
+        // If Email and password is saved, fill it
+        if (saveEmailCheck.isChecked()) {
+            useremailField.setText(UserDataManager.getEmail());
+        }
+        if (savePassCheck.isChecked()) {
+            passwordField.setText(UserDataManager.getPassword());
+        }
+
         Value padLarge = Value.percentHeight(0.08f, table);  // Large padding
         Value padSmall = Value.percentHeight(0.015f, table); // Small padding
 
@@ -137,6 +165,14 @@ public class LoginScreen extends BaseScreen {
         // Status text row: Centered across both columns
         table.add(statusLabel).colspan(2).padBottom(padSmall).row();
 
+        // Checkbox row
+//        Table checkTable = new Table();
+//        checkTable.add(saveEmailCheck).padRight(50);
+//        checkTable.add(savePassCheck);
+
+        table.add(saveEmailCheck).colspan(2).padBottom(padSmall).padLeft(45).row();
+        table.add(savePassCheck).colspan(2).padBottom(padSmall).row();
+
         // Login button
         table.add(loginButton)
             .width(btnWidth)
@@ -182,12 +218,11 @@ public class LoginScreen extends BaseScreen {
                             String status = data.getString("status");
                             String username = data.getString("username");
 
-                            // LOGIN SUCCESS
                             switch (status)
                             {
                                 case "success":
                                     Gdx.app.log("Login", "Authentication successful for user: " + username);
-                                    // TODO: save username
+                                    UserDataManager.saveLoginInfo(username, email, pass, saveEmailCheck.isChecked(), savePassCheck.isChecked());
                                     // Go to Menu
                                     game.setScreen(new MenuScreen(game));
                                     dispose();
