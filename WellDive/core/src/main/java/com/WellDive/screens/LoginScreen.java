@@ -166,10 +166,6 @@ public class LoginScreen extends BaseScreen {
         table.add(statusLabel).colspan(2).padBottom(padSmall).row();
 
         // Checkbox row
-//        Table checkTable = new Table();
-//        checkTable.add(saveEmailCheck).padRight(50);
-//        checkTable.add(savePassCheck);
-
         table.add(saveEmailCheck).colspan(2).padBottom(padSmall).padLeft(45).row();
         table.add(savePassCheck).colspan(2).padBottom(padSmall).row();
 
