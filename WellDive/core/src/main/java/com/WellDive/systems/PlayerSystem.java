@@ -384,4 +384,10 @@ public class PlayerSystem {
                 return standRightTemplate.isFlipHorizontally();
         }
     }
+
+    public void updateTimers(float delta) {
+        playerState.fireCooldownRemaining = Math.max(0f, playerState.fireCooldownRemaining - delta);
+        playerState.invincibilityRemaining = Math.max(0f, playerState.invincibilityRemaining - delta);
+    }
+
 }
