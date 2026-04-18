@@ -215,6 +215,7 @@ public class RegisterScreen extends BaseScreen {
                         Timer.schedule(new Timer.Task() {
                             @Override public void run() { game.setScreen(new LoginScreen(game)); }
                         }, 1.0f);
+                        dispose();
 
                     } else {
                         // Server Error
@@ -279,6 +280,5 @@ public class RegisterScreen extends BaseScreen {
     @Override
     public void dispose() {
         stage.dispose();
-        skin.dispose();
     }
 }

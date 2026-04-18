@@ -222,10 +222,24 @@ public class LoginScreen extends BaseScreen {
                                     // Save info
                                     UserDataManager.saveLoginInfo(userName, email, pass, avatarName, saveEmailCheck.isChecked(), savePassCheck.isChecked());
                                     // Download avatar
-                                    NetworkManager.downloadAvatar(avatarName);
-                                    // Go to Menu
-                                    game.setScreen(new MenuScreen(game));
-                                    dispose();
+                                    statusLabel.setText("DOWNLOADING USER INFO...");
+                                    statusLabel.setColor(Color.WHITE);
+                                    NetworkManager.downloadAvatar(avatarName, new NetworkManager.NetworkCallback() {
+                                        @Override
+                                        public void onSuccess(String avatarPath) {
+                                            Gdx.app.log("Login", "Avatar successfully saved to:" + avatarPath);
+                                            // Go to Menu
+                                            game.setScreen(new MenuScreen(game));
+                                            dispose();
+                                        }
+                                        @Override
+                                        public void onFailure(String errorMessage) {
+                                            Gdx.app.error("Login", "Avatar failed: " + errorMessage + ", but proceeding to menu.");
+                                            // Still go to Menu
+                                            game.setScreen(new MenuScreen(game));
+                                            dispose();
+                                        }
+                                    });
                                     break;
                                 case "loggedin":
                                     statusLabel.setText("ALREADY LOGGED IN!");
@@ -310,6 +324,5 @@ public class LoginScreen extends BaseScreen {
     @Override
     public void dispose() {
         stage.dispose();
-        skin.dispose();
     }
 }
