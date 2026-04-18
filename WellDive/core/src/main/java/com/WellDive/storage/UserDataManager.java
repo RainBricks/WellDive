@@ -1,9 +1,7 @@
 package com.WellDive.storage;
 
-import com.WellDive.net.NetworkManager;
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.Preferences;
-import com.badlogic.gdx.files.FileHandle;
 
 public class UserDataManager {
     private static final String PREF_NAME = "WellDive_UserData";
