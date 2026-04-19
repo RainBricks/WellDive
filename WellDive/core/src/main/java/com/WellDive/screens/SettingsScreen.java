@@ -147,8 +147,7 @@ public class SettingsScreen extends BaseScreen {
         logoutBtn.addListener(new ClickListener() {
             @Override
             public void clicked(InputEvent event, float x, float y) {
-                Gdx.app.log("Settings", "Logging out...");
-                // TODO: clear data and go back to login
+                handleLogout();
             }
         });
 
@@ -166,6 +165,11 @@ public class SettingsScreen extends BaseScreen {
     private void handleChangeAvatar() {
         Gdx.app.log("Settings", "User clicked Change Avatar.");
         // TODO:Call android methods
+    }
+
+    private void handleLogout() {
+        Gdx.app.log("Settings", "Logging out...");
+        // TODO: clear data and go back to login
     }
 
     @Override
