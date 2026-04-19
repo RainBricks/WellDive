@@ -16,6 +16,7 @@ import com.badlogic.gdx.scenes.scene2d.ui.*;
 import com.badlogic.gdx.scenes.scene2d.utils.ChangeListener;
 import com.badlogic.gdx.scenes.scene2d.utils.ClickListener;
 import com.badlogic.gdx.utils.Align;
+import com.badlogic.gdx.utils.Scaling;
 
 public class SettingsScreen extends BaseScreen {
     private final Stage stage;
@@ -37,28 +38,38 @@ public class SettingsScreen extends BaseScreen {
         Table rootTable = new Table();
         rootTable.setFillParent(true);
 
-        // ==========================================
-        // 响应式百分比参数定义 (基于 rootTable)
-        // ==========================================
+        // Layout Variables
+        // Paddings
         Value padLarge = Value.percentHeight(0.06f, rootTable);
         Value padMedium = Value.percentHeight(0.03f, rootTable);
         Value padSmall = Value.percentHeight(0.015f, rootTable);
 
-        Value btnWidth = Value.percentWidth(0.35f, rootTable);
+        // General Dimensions
+        Value sectionWidth = Value.percentWidth(0.85f, rootTable);
+        Value btnWidth = Value.percentWidth(0.45f, rootTable);
         Value btnHeight = Value.percentHeight(0.08f, rootTable);
 
-        Value sectionWidth = Value.percentWidth(0.85f, rootTable); // 中间内容区的总宽度
+        // Header
+        Value backBtnSize = Value.percentWidth(0.1f, rootTable);       // 返回按钮设为正方形
+        Value headerPlaceholderWidth = Value.percentWidth(0.2f, rootTable); // 占位符，保持标题居中
 
-        // ==========================================
-        // 1. 头部区域 (返回按钮 + 标题)
-        // ==========================================
+        // Account
+        Value userInfoHeight = Value.percentHeight(0.12f, rootTable);
+
+        // General Settings
+        Value sliderHeight = Value.percentHeight(0.05f, rootTable);
+        Value checkboxRowHeight = Value.percentHeight(0.06f, rootTable);
+        Value checkboxImgSize = Value.percentHeight(0.03f, rootTable);
+        Value checkboxImgPad = Value.percentWidth(0.02f, rootTable);
+
+
+        // Header
         Table headerTable = new Table();
-        TextButton backBtn = new TextButton("< BACK", skin);
+        TextButton backBtn = new TextButton("<", skin);
         backBtn.getLabel().setFontScale(2.5f);
         backBtn.addListener(new ClickListener() {
             @Override
             public void clicked(InputEvent event, float x, float y) {
-                // 返回主菜单
                 game.setScreen(new MenuScreen(game));
                 dispose();
             }
@@ -68,18 +79,14 @@ public class SettingsScreen extends BaseScreen {
         titleLabel.setFontScale(3.5f);
         titleLabel.setAlignment(Align.center);
 
-        // 返回按钮靠左，标题居中填满剩余空间，右边用一个空白占位保持绝对居中
-        headerTable.add(backBtn).width(Value.percentWidth(0.2f, rootTable)).height(btnHeight).align(Align.left);
+        headerTable.add(backBtn).width(backBtnSize).height(backBtnSize).align(Align.left);
         headerTable.add(titleLabel).expandX().fillX().align(Align.center);
-        headerTable.add().width(Value.percentWidth(0.2f, rootTable)); // 隐形占位符，保持对称
+        headerTable.add().width(headerPlaceholderWidth);
 
-        // ==========================================
-        // 2. 账号与头像设置区域
-        // ==========================================
+        // Account
         Table accountTable = new Table();
         accountTable.align(Align.center);
 
-        // 完美复用你之前写的用户信息组件！
         userInfoWidget = new UserInfoWidget(skin);
 
         TextButton changeAvatarBtn = new TextButton("CHANGE AVATAR", skin);
@@ -91,22 +98,29 @@ public class SettingsScreen extends BaseScreen {
             }
         });
 
-        // 左边显示当前头像和名字，右边放修改按钮
-        accountTable.add(userInfoWidget).expandX().align(Align.left).height(Value.percentHeight(0.12f, rootTable));
-        accountTable.add(changeAvatarBtn).width(btnWidth).height(btnHeight).align(Align.right);
+        accountTable.add(userInfoWidget).expandX().fillX().align(Align.left).height(userInfoHeight).row();
+        accountTable.add(changeAvatarBtn).width(btnWidth).height(btnHeight).align(Align.center);
 
-        // ==========================================
-        // 3. 游戏通用设置区域 (音量和开关)
-        // ==========================================
+        // General Settings
         Table generalTable = new Table();
         generalTable.align(Align.center);
 
-        // --- 音量控制 (Slider) ---
+        // Volume
         Label volumeLabel = new Label("MUSIC VOLUME", skin);
         volumeLabel.setFontScale(2.5f);
-        // 参数: 最小值, 最大值, 步长, 是否垂直
         Slider volumeSlider = new Slider(0f, 100f, 1f, false, skin);
-        volumeSlider.setValue(50f); // 默认 50%
+
+        Slider.SliderStyle style = volumeSlider.getStyle();
+
+        style.knob.setMinWidth(60f);
+        style.knob.setMinHeight(60f);
+
+        if (style.knobDown != null) {
+            style.knobDown.setMinWidth(60f);
+            style.knobDown.setMinHeight(60f);
+        }
+
+        volumeSlider.setValue(50f);
         volumeSlider.addListener(new ChangeListener() {
             @Override
             public void changed(ChangeEvent event, Actor actor) {
@@ -114,64 +128,44 @@ public class SettingsScreen extends BaseScreen {
             }
         });
 
-        // --- 震动开关 (CheckBox) ---
+        // Vibration
         CheckBox hapticCheckbox = new CheckBox(" ENABLE VIBRATION", skin);
         hapticCheckbox.getLabel().setFontScale(2.5f);
-        hapticCheckbox.getImage().setScaling(com.badlogic.gdx.utils.Scaling.fit);
-        hapticCheckbox.setChecked(true); // 默认开启
+        hapticCheckbox.getImage().setScaling(Scaling.fit);
+        hapticCheckbox.getImageCell().size(checkboxImgSize, checkboxImgSize).padRight(checkboxImgPad);
+        hapticCheckbox.setChecked(true);
 
         generalTable.add(volumeLabel).align(Align.left).padBottom(padSmall).row();
-        // Slider 占满整行宽度
-        generalTable.add(volumeSlider).expandX().fillX().height(Value.percentHeight(0.05f, rootTable)).padBottom(padLarge).row();
-        generalTable.add(hapticCheckbox).align(Align.left).height(Value.percentHeight(0.06f, rootTable)).row();
+        generalTable.add(volumeSlider).expandX().fillX().height(sliderHeight).padBottom(padLarge).row();
+        generalTable.add(hapticCheckbox).align(Align.left).height(checkboxRowHeight).row();
 
-        // ==========================================
-        // 4. 底部区域 (登出账号)
-        // ==========================================
+        // Footer
         Table footerTable = new Table();
         TextButton logoutBtn = new TextButton("LOGOUT", skin);
         logoutBtn.getLabel().setFontScale(2.5f);
-        // 让登出按钮变红 (如果你的 skin 支持，或者用颜色叠加)
         logoutBtn.setColor(Color.valueOf("FF6B6B"));
         logoutBtn.addListener(new ClickListener() {
             @Override
             public void clicked(InputEvent event, float x, float y) {
                 Gdx.app.log("Settings", "Logging out...");
-                // 清理数据并返回登录页
-                // UserDataManager.clear();
-                // game.setScreen(new LoginScreen(game));
+                // TODO: clear data and go back to login
             }
         });
 
         footerTable.add(logoutBtn).width(btnWidth).height(btnHeight);
 
-        // ==========================================
-        // 最终大组装：把 4 个区块塞进 RootTable
-        // ==========================================
         rootTable.add(headerTable).expandX().fillX().pad(padMedium).row();
 
-        // 加一条灰色的分割线 (如果有的话)
-        // rootTable.add(new Image(skin.newDrawable("white", Color.DARK_GRAY))).expandX().fillX().height(2).padBottom(padMedium).row();
-
         rootTable.add(accountTable).width(sectionWidth).padTop(padLarge).row();
-        rootTable.add(generalTable).width(sectionWidth).padTop(padLarge).expandY().align(Align.top).row(); // expandY 把底部推下去
+        rootTable.add(generalTable).width(sectionWidth).padTop(padLarge).expandY().align(Align.top).row();
         rootTable.add(footerTable).padBottom(padLarge).row();
 
         stage.addActor(rootTable);
     }
 
-    /**
-     * 处理修改头像逻辑
-     */
     private void handleChangeAvatar() {
         Gdx.app.log("Settings", "User clicked Change Avatar.");
-
-        // 【⚠️ 重要提示】：
-        // LibGDX 核心库不支持打开系统的“相册”或“文件管理器”。
-        // 如果你要从玩家的手机相册里选图片，必须通过 Android 的原生 Intent（比如 ActivityResultLauncher）来实现。
-        // 选择好图片后，将拿到的 FileHandle 传给我们之前写好的 NetworkManager.postAvatar() 进行上传。
-
-        // TODO: 调用平台特定的文件选择器接口
+        // TODO:Call android methods
     }
 
     @Override
