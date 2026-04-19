@@ -9,11 +9,15 @@ import com.badlogic.gdx.Input;
 import com.badlogic.gdx.InputAdapter;
 import com.badlogic.gdx.InputMultiplexer;
 import com.badlogic.gdx.assets.AssetManager;
+import com.badlogic.gdx.graphics.Texture;
+import com.badlogic.gdx.graphics.g2d.TextureRegion;
 import com.badlogic.gdx.scenes.scene2d.InputEvent;
 import com.badlogic.gdx.scenes.scene2d.Stage;
 import com.badlogic.gdx.scenes.scene2d.ui.*;
 import com.badlogic.gdx.scenes.scene2d.utils.ClickListener;
+import com.badlogic.gdx.scenes.scene2d.utils.TextureRegionDrawable;
 import com.badlogic.gdx.utils.Align;
+import com.badlogic.gdx.utils.Scaling;
 
 public class MenuScreen extends BaseScreen {
     private final Stage stage;
@@ -24,6 +28,7 @@ public class MenuScreen extends BaseScreen {
     // Status of selections
     private String selectedCharacter = "Default Char";
     private String selectedMap = "Default Map";
+    private Texture settingsTexture;
 
     public MenuScreen(Main game) {
         super(game);
@@ -61,6 +66,15 @@ public class MenuScreen extends BaseScreen {
         );
 
         // Bottom, buttons
+        settingsTexture = new Texture(Gdx.files.internal("images/settings.png"));
+        TextureRegionDrawable settingsDrawable = new TextureRegionDrawable(new TextureRegion(settingsTexture));
+
+        ImageButton settingsBtn = new ImageButton(settingsDrawable);
+
+        settingsBtn.getImage().setScaling(Scaling.fit);
+        settingsBtn.getImageCell().expand().fill();
+
+
         TextButton startBtn = new TextButton("START", skin);
         TextButton statsBtn = new TextButton("STATISTICS", skin);
 
@@ -68,6 +82,13 @@ public class MenuScreen extends BaseScreen {
         statsBtn.getLabel().setFontScale(3f);
 
         // Onclick of buttons
+        settingsBtn.addListener(new ClickListener() {
+            @Override
+            public void clicked(InputEvent event, float x, float y){
+                handleSettings();
+            }
+        });
+
         startBtn.addListener(new ClickListener() {
             @Override
             public void clicked(InputEvent event, float x, float y) {
@@ -90,11 +111,19 @@ public class MenuScreen extends BaseScreen {
         Value btnWidth = Value.percentWidth(0.45f, rootTable);
         Value btnHeight = Value.percentHeight(0.07f, rootTable);
 
+        Value settingsBtnWidth = Value.percentWidth(0.1f, rootTable);
+        Value settingsBtnHeight = Value.percentHeight(0.1f, rootTable);
+
         Value selectorWidgetWidth = Value.percentWidth(0.65f, rootTable);
         Value selectorWidgetHeight = Value.percentHeight(0.07f, rootTable);
 
         Value infoWidgetWidth = Value.percentWidth(0.45f, rootTable);
         Value infoWidgetHeight = Value.percentHeight(0.07f, rootTable);
+
+        // Put userinfo widget and settings button into a subtable
+        Table topTable = new Table();
+        topTable.add(userInfoWidget).expandX().align(Align.left).width(infoWidgetWidth).height(infoWidgetHeight);
+        topTable.add(settingsBtn).align(Align.right).width(settingsBtnWidth).height(settingsBtnHeight).row();
 
         // Put all selectors into a subTable
         Table selectorTable = new Table();
@@ -109,7 +138,7 @@ public class MenuScreen extends BaseScreen {
         buttonTable.add(statsBtn).padBottom(padLarge).width(btnWidth).height(btnHeight).row();
 
         // Add all components
-        rootTable.add(userInfoWidget).expandX().fillX().align(Align.topLeft).pad(padSmall).padTop(padSmall).width(infoWidgetWidth).height(infoWidgetHeight).row();
+        rootTable.add(topTable).expandX().fillX().pad(padSmall).padTop(padSmall).row();
 
         rootTable.add(selectorTable).expandY().align(Align.center).row();
 
@@ -118,12 +147,20 @@ public class MenuScreen extends BaseScreen {
         stage.addActor(rootTable);
     }
 
+    private void handleSettings() {
+        Gdx.app.log("Menu", "Go to settings screen");
+        game.setScreen(new SettingsScreen(game));
+        dispose();
+    }
+
     private void handleStart() {
-        Gdx.app.log("Game", "Starting with " + selectedCharacter + " on " + selectedMap);
+        Gdx.app.log("Menu", "Starting game with " + selectedCharacter + " on " + selectedMap);
+        game.setScreen(new GameScreen(game));
+        dispose();
     }
 
     private void handleStatistics() {
-        Gdx.app.log("Game", "Go to Statistics");
+        Gdx.app.log("Menu", "Go to Statistics");
     }
 
     @Override
@@ -160,5 +197,8 @@ public class MenuScreen extends BaseScreen {
     public void dispose() {
         stage.dispose();
         if (userInfoWidget != null) userInfoWidget.dispose();
+        if (settingsTexture != null) {
+            settingsTexture.dispose();
+        }
     }
 }
