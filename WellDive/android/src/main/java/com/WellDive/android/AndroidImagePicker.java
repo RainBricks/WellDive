@@ -39,7 +39,7 @@ public class AndroidImagePicker implements ImagePicker {
                         if (currentCallback != null) currentCallback.onImagePicked(filePath);
                     });
                 } catch (Exception e) {
-                    e.printStackTrace();
+                    System.out.println("AndroidImagePicker: " + e);
                     notifyCancel();
                 }
             } else {
