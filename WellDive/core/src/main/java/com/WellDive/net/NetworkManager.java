@@ -150,7 +150,8 @@ public class NetworkManager {
     }
 
     // Post avatar
-    public static void postAvatar(String email, FileHandle imageFile, final NetworkCallback callback) {
+    public static void postAvatar(String email, String absoluteFilePath, final NetworkCallback callback) {
+        FileHandle imageFile = Gdx.files.absolute(absoluteFilePath);
         Net.HttpRequest request = new Net.HttpRequest(Net.HttpMethods.POST);
         request.setUrl(Constants.POST_AVATAR_URL);
 
