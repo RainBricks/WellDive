@@ -13,7 +13,7 @@ public class Main extends Game {
     private SpriteBatch batch;
     private BitmapFont font;
     private GameAssets assets;
-    private ImagePicker imagePicker;
+    private final ImagePicker imagePicker;
 
     public Main(ImagePicker imagePicker){
         super();

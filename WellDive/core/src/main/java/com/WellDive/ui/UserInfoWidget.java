@@ -25,7 +25,7 @@ import com.badlogic.gdx.utils.Scaling;
 public class UserInfoWidget extends Table implements Disposable {
 
     private Texture avatarTexture;
-    private Image avatarImage;
+    private final Image avatarImage;
 
     public UserInfoWidget(Skin skin) {
         this.align(Align.left);
