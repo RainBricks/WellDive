@@ -1,6 +1,9 @@
 package com.WellDive.screens;
 
 import com.WellDive.Main;
+import com.WellDive.net.NetworkManager;
+import com.WellDive.platform.ImagePickerCallback;
+import com.WellDive.storage.UserDataManager;
 import com.WellDive.ui.UserInfoWidget;
 import com.WellDive.util.Constants;
 import com.badlogic.gdx.Gdx;
@@ -124,7 +127,7 @@ public class SettingsScreen extends BaseScreen {
         volumeSlider.addListener(new ChangeListener() {
             @Override
             public void changed(ChangeEvent event, Actor actor) {
-                Gdx.app.log("Settings", "Volume changed to: " + volumeSlider.getValue());
+                Gdx.app.log("SettingsScreen", "Volume changed to: " + volumeSlider.getValue());
             }
         });
 
@@ -163,12 +166,32 @@ public class SettingsScreen extends BaseScreen {
     }
 
     private void handleChangeAvatar() {
-        Gdx.app.log("Settings", "User clicked Change Avatar.");
-        // TODO:Call android methods
+        Gdx.app.log("SettingsScreen", "User clicked Change Avatar.");
+        this.game.getImagePicker().pickImage(new ImagePickerCallback() {
+            @Override
+            public void onImagePicked(String absoluteFilePath) {
+                NetworkManager.postAvatar(UserDataManager.getEmail(), absoluteFilePath, new NetworkManager.NetworkCallback() {
+                    @Override
+                    public void onSuccess(String response) {
+                        Gdx.app.log("SettingsScreen", "Avatar changed!" + response);
+                    }
+
+                    @Override
+                    public void onFailure(String errorMessage) {
+                        Gdx.app.error("SettingsScreen", "Avatar change failed: " + errorMessage);
+                    }
+                });
+            }
+
+            @Override
+            public void onCanceled() {
+                Gdx.app.log("SettingsScreen", "User cancelled changing avatar");
+            }
+        });
     }
 
     private void handleLogout() {
-        Gdx.app.log("Settings", "Logging out...");
+        Gdx.app.log("SettingsScreen", "Logging out...");
         // TODO: clear data and go back to login
     }
 
