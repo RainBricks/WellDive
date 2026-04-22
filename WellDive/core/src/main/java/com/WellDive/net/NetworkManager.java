@@ -150,7 +150,7 @@ public class NetworkManager {
     }
 
     // Post avatar
-    public static void postAvatar(String email, String absoluteFilePath, final NetworkCallback callback) {
+    public static void postAvatar(String avatarName, String absoluteFilePath, final NetworkCallback callback) {
         FileHandle imageFile = Gdx.files.absolute(absoluteFilePath);
         Net.HttpRequest request = new Net.HttpRequest(Net.HttpMethods.POST);
         request.setUrl(Constants.POST_AVATAR_URL);
@@ -161,17 +161,8 @@ public class NetworkManager {
         try {
             ByteArrayOutputStream outputStream = new ByteArrayOutputStream();
 
-            String extension = "";
-            int dotIndex = imageFile.name().lastIndexOf('.');
-            if (dotIndex > 0) {
-                extension = imageFile.name().substring(dotIndex);
-            }
-
-            String safeEmail = email.replaceAll("[^a-zA-Z0-9]", "_");
-            String uniqueFileName = safeEmail + extension;
-
             String prefix = "--" + boundary + "\r\n" +
-                "Content-Disposition: form-data; name=\"image\"; filename=\"" + uniqueFileName + "\"\r\n" +
+                "Content-Disposition: form-data; name=\"image\"; filename=\"" + avatarName + "\"\r\n" +
                 "Content-Type: application/octet-stream\r\n\r\n";
             outputStream.write(prefix.getBytes(StandardCharsets.UTF_8));
 
@@ -194,6 +185,14 @@ public class NetworkManager {
             public void onSuccess(byte[] responseBytes) {
                 Gdx.app.log("NetworkManager","Successfully uploaded avatar");
                 String strResult = responseBytes != null ? new String(responseBytes, StandardCharsets.UTF_8) : "";
+
+                // Save it locally
+                FileHandle file = Gdx.files.local(Constants.LOCAL_AVATAR_PATH + "/" + avatarName);
+                if (!file.parent().exists()) {
+                    file.parent().mkdirs();
+                }
+                imageFile.copyTo(file);
+
                 if (callback != null) callback.onSuccess(strResult);
             }
 

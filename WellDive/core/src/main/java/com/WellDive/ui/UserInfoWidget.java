@@ -25,6 +25,7 @@ import com.badlogic.gdx.utils.Scaling;
 public class UserInfoWidget extends Table implements Disposable {
 
     private Texture avatarTexture;
+    private Image avatarImage;
 
     public UserInfoWidget(Skin skin) {
         this.align(Align.left);
@@ -36,34 +37,10 @@ public class UserInfoWidget extends Table implements Disposable {
             username = "Guest";
         }
 
-        String avatarName = UserDataManager.getAvatarName();
-
-        // Load avatar
-        if (avatarName != null && !avatarName.isEmpty()) {
-            FileHandle avatarFile = Gdx.files.local(Constants.LOCAL_AVATAR_PATH + "/" + avatarName);
-
-            if (avatarFile.exists()) {
-                try {
-                    // Try to read local file
-                    avatarTexture = new Texture(avatarFile);
-                } catch (Exception e) {
-                    // If image is broken
-                    Gdx.app.error("UserInfoWidget", "Local avatar is broken, using default avatar: " + avatarName);
-
-                    // Delete this broken image
-                    avatarFile.delete();
-
-                    createDefaultAvatar();
-                }
-            } else {
-                createDefaultAvatar();
-            }
-        } else {
-            createDefaultAvatar();
-        }
+        loadAvatarTexture();
 
         // Create components
-        Image avatarImage = new Image(new TextureRegionDrawable(new TextureRegion(avatarTexture)));
+        avatarImage = new Image(new TextureRegionDrawable(new TextureRegion(avatarTexture)));
         avatarImage.setScaling(Scaling.fit);
 
         Label nameLabel = new Label(username, skin);
@@ -78,6 +55,50 @@ public class UserInfoWidget extends Table implements Disposable {
         this.add(nameLabel);
     }
 
+    // Update avatar if user changed avatar
+    public void updateAvatar() {
+
+        Gdx.app.log("UserInfoWidget", "Start update avatar");
+        // Dispose old avatar
+        if (this.avatarTexture != null) {
+            this.avatarTexture.dispose();
+        }
+
+        // Load new one
+        loadAvatarTexture();
+
+        // Replace image
+        this.avatarImage.setDrawable(new TextureRegionDrawable(new TextureRegion(avatarTexture)));
+    }
+
+
+    private void loadAvatarTexture(){
+        String avatarName = UserDataManager.getAvatarName();
+
+        if (avatarName != null && !avatarName.isEmpty()) {
+            FileHandle avatarFile = Gdx.files.local(Constants.LOCAL_AVATAR_PATH + "/" + avatarName);
+
+            if (avatarFile.exists()) {
+                try {
+                    // Try to read local file
+                    avatarTexture = new Texture(avatarFile);
+                } catch (Exception e) {
+                    // If image is broken
+                    Gdx.app.error("UserInfoWidget", "Local avatar is broken, using default avatar");
+
+                    // Delete this broken image
+                    avatarFile.delete();
+
+                    createDefaultAvatar();
+                }
+            } else {
+                createDefaultAvatar();
+            }
+        } else {
+            createDefaultAvatar();
+        }
+    }
+
     // Generate a default avatar
     private void createDefaultAvatar() {
         Pixmap pixmap = new Pixmap(80, 80, Pixmap.Format.RGBA8888);
@@ -86,6 +107,7 @@ public class UserInfoWidget extends Table implements Disposable {
         avatarTexture = new Texture(pixmap);
         pixmap.dispose();
     }
+
 
     @Override
     public void dispose() {

@@ -170,10 +170,11 @@ public class SettingsScreen extends BaseScreen {
         this.game.getImagePicker().pickImage(new ImagePickerCallback() {
             @Override
             public void onImagePicked(String absoluteFilePath) {
-                NetworkManager.postAvatar(UserDataManager.getEmail(), absoluteFilePath, new NetworkManager.NetworkCallback() {
+                NetworkManager.postAvatar(UserDataManager.getAvatarName(), absoluteFilePath, new NetworkManager.NetworkCallback() {
                     @Override
                     public void onSuccess(String response) {
                         Gdx.app.log("SettingsScreen", "Avatar changed!" + response);
+                        userInfoWidget.updateAvatar();
                     }
 
                     @Override
