@@ -213,7 +213,7 @@ public class LoginScreen extends BaseScreen {
 
                             String status = data.getString("status");
                             String userName = data.getString("username");
-                            String avatarName = data.getString("avatarname");
+                            String avatarName = email.replaceAll("[^a-zA-Z0-9]", "_") + ".jpg";
 
                             switch (status)
                             {
