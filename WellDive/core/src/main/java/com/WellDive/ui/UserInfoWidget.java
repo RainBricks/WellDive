@@ -58,7 +58,6 @@ public class UserInfoWidget extends Table implements Disposable {
     // Update avatar if user changed avatar
     public void updateAvatar() {
 
-        Gdx.app.log("UserInfoWidget", "Start update avatar");
         // Dispose old avatar
         if (this.avatarTexture != null) {
             this.avatarTexture.dispose();
