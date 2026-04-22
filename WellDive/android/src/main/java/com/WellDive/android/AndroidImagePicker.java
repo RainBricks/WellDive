@@ -57,6 +57,7 @@ public class AndroidImagePicker implements ImagePicker {
     }
 
     private String compressAndSaveImage(Uri uri) throws Exception {
+        // Read file into memory
         InputStream input = launcher.getContentResolver().openInputStream(uri);
         if (input == null) throw new Exception("Can't open InputStream");
 
@@ -65,21 +66,15 @@ public class AndroidImagePicker implements ImagePicker {
 
         if (originalBitmap == null) throw new Exception("Can't resolve picture");
 
-        int maxDim = 800;
-        int width = originalBitmap.getWidth();
-        int height = originalBitmap.getHeight();
-        Bitmap finalBitmap = originalBitmap;
+        // Don't preserve Ratio, give a fixed ratio instead
+        int targetWidth = 800;
+        int targetHeight = 800;
 
-        if (width > maxDim || height > maxDim) {
-            float ratio = Math.min((float) maxDim / width, (float) maxDim / height);
-            int newWidth = Math.round(width * ratio);
-            int newHeight = Math.round(height * ratio);
+        Bitmap finalBitmap = Bitmap.createScaledBitmap(originalBitmap, targetWidth, targetHeight, true);
 
-            finalBitmap = Bitmap.createScaledBitmap(originalBitmap, newWidth, newHeight, true);
-
-            if (finalBitmap != originalBitmap) {
-                originalBitmap.recycle();
-            }
+        // Release file
+        if (finalBitmap != originalBitmap) {
+            originalBitmap.recycle();
         }
 
         File tempFile = new File(launcher.getCacheDir(), "compressed_avatar_" + System.currentTimeMillis() + ".jpg");
