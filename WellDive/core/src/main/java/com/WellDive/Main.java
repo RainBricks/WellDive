@@ -1,6 +1,7 @@
 package com.WellDive;
 
 import com.WellDive.assets.GameAssets;
+import com.WellDive.platform.ImagePicker;
 import com.WellDive.screens.LoginScreen;
 import com.badlogic.gdx.Game;
 import com.badlogic.gdx.graphics.g2d.BitmapFont;
@@ -12,6 +13,12 @@ public class Main extends Game {
     private SpriteBatch batch;
     private BitmapFont font;
     private GameAssets assets;
+    private ImagePicker imagePicker;
+
+    public Main(ImagePicker imagePicker){
+        super();
+        this.imagePicker = imagePicker;
+    }
 
     @Override
     public void create() {
@@ -35,6 +42,7 @@ public class Main extends Game {
     public GameAssets getAssets() {
         return assets;
     }
+    public ImagePicker getImagePicker() {return imagePicker;}
 
     @Override
     public void dispose() {
