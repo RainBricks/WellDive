@@ -1,6 +1,8 @@
 package com.WellDive.android;
 
 import android.content.Intent;
+import android.graphics.Bitmap;
+import android.graphics.BitmapFactory;
 import android.net.Uri;
 import java.io.File;
 import java.io.FileOutputStream;
@@ -34,7 +36,7 @@ public class AndroidImagePicker implements ImagePicker {
             if (resultCode == AndroidLauncher.RESULT_OK && data != null && data.getData() != null) {
                 Uri uri = data.getData();
                 try {
-                    String filePath = copyUriToCache(uri);
+                    String filePath = compressAndSaveImage(uri);
                     Gdx.app.postRunnable(() -> {
                         if (currentCallback != null) currentCallback.onImagePicked(filePath);
                     });
@@ -54,20 +56,41 @@ public class AndroidImagePicker implements ImagePicker {
         });
     }
 
-    private String copyUriToCache(Uri uri) throws Exception {
-        InputStream inputStream = launcher.getContentResolver().openInputStream(uri);
-        if (inputStream == null) throw new Exception("Can't open InputStream");
+    private String compressAndSaveImage(Uri uri) throws Exception {
+        InputStream input = launcher.getContentResolver().openInputStream(uri);
+        if (input == null) throw new Exception("Can't open InputStream");
 
-        File tempFile = new File(launcher.getCacheDir(), "upload_temp_image_" + System.currentTimeMillis() + ".png");
+        Bitmap originalBitmap = BitmapFactory.decodeStream(input);
+        input.close();
+
+        if (originalBitmap == null) throw new Exception("Can't resolve picture");
+
+        int maxDim = 800;
+        int width = originalBitmap.getWidth();
+        int height = originalBitmap.getHeight();
+        Bitmap finalBitmap = originalBitmap;
+
+        if (width > maxDim || height > maxDim) {
+            float ratio = Math.min((float) maxDim / width, (float) maxDim / height);
+            int newWidth = Math.round(width * ratio);
+            int newHeight = Math.round(height * ratio);
+
+            finalBitmap = Bitmap.createScaledBitmap(originalBitmap, newWidth, newHeight, true);
+
+            if (finalBitmap != originalBitmap) {
+                originalBitmap.recycle();
+            }
+        }
+
+        File tempFile = new File(launcher.getCacheDir(), "compressed_avatar_" + System.currentTimeMillis() + ".jpg");
         FileOutputStream outputStream = new FileOutputStream(tempFile);
 
-        byte[] buffer = new byte[1024];
-        int bytesRead;
-        while ((bytesRead = inputStream.read(buffer)) != -1) {
-            outputStream.write(buffer, 0, bytesRead);
-        }
-        inputStream.close();
+        finalBitmap.compress(Bitmap.CompressFormat.JPEG, 80, outputStream);
+
+        outputStream.flush();
         outputStream.close();
+
+        finalBitmap.recycle();
 
         return tempFile.getAbsolutePath();
     }
