@@ -1,6 +1,5 @@
 package com.WellDive.net;
 
-import com.WellDive.storage.UserDataManager;
 import com.WellDive.util.Constants;
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.utils.Timer;
