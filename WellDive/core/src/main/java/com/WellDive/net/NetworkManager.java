@@ -118,6 +118,18 @@ public class NetworkManager {
         sendGetRequest(Constants.REGISTER_URL + "/" + username + "/" + email + "/" + hashPassword(password), callback);
     }
 
+    // Logout
+    public static void logout(String email, final NetworkCallback callback) {
+        Gdx.app.log("NetworkManager", "Initiating logout request for email: " + email);
+        sendGetRequest(Constants.LOGOUT_URL + "/" + email, callback);
+    }
+
+    // Ping
+    public static void ping(String email, final NetworkCallback callback) {
+        Gdx.app.log("NetworkManager", "Ping for email: " + email);
+        sendGetRequest(Constants.PING_URL + "/" + email, callback);
+    }
+
     // Download avatar
     public static void downloadAvatar(final String avatarName, final NetworkCallback callback) {
         Gdx.app.log("NetworkManager", "Initiating avatar download from: " + Constants.GET_AVATAR_URL + "/" + avatarName);
