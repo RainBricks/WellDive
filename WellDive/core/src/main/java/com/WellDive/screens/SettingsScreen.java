@@ -53,8 +53,8 @@ public class SettingsScreen extends BaseScreen {
         Value btnHeight = Value.percentHeight(0.08f, rootTable);
 
         // Header
-        Value backBtnSize = Value.percentWidth(0.1f, rootTable);       // 返回按钮设为正方形
-        Value headerPlaceholderWidth = Value.percentWidth(0.2f, rootTable); // 占位符，保持标题居中
+        Value backBtnSize = Value.percentWidth(0.1f, rootTable);
+        Value headerPlaceholderWidth = Value.percentWidth(0.2f, rootTable);
 
         // Account
         Value userInfoHeight = Value.percentHeight(0.12f, rootTable);

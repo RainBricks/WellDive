@@ -66,7 +66,7 @@ public class MenuScreen extends BaseScreen {
         );
 
         // Bottom, buttons
-        settingsTexture = new Texture(Gdx.files.internal("images/settings.png"));
+        settingsTexture = new Texture(Gdx.files.internal(Constants.SETTINGS_ICON_PATH));
         TextureRegionDrawable settingsDrawable = new TextureRegionDrawable(new TextureRegion(settingsTexture));
 
         ImageButton settingsBtn = new ImageButton(settingsDrawable);

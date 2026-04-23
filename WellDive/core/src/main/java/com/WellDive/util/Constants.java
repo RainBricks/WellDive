@@ -4,25 +4,21 @@ import com.badlogic.gdx.graphics.Color;
 
 /** Gameplay constants that should stay consistent across screens and systems. */
 public final class Constants {
-    public static final String LOGIN_UI_SKIN_PATH = "ui/commodore-64/uiskin.json";
-    public static final String LOCAL_AVATAR_PATH = "avatars";
+    // URLs
     public static final String LOGIN_URL = "https://studev.groept.be/api/a25pt301/login";
     public static final String REGISTER_URL = "https://studev.groept.be/api/a25pt301/register";
     public static final String PING_URL = "https://studev.groept.be/api/a25pt301/ping";
     public static final String LOGOUT_URL = "https://studev.groept.be/api/a25pt301/logout";
     public static final String POST_AVATAR_URL = "https://a25pt301.studev.groept.be/upload.php";
     public static final String GET_AVATAR_URL = "https://a25pt301.studev.groept.be/images/avatar";
-    public static final float PING_INTERVAL_SECONDS = 30f;
-    public static final float CLEAR_RED = 0.08f;
-    public static final float CLEAR_GREEN = 0.11f;
-    public static final float CLEAR_BLUE = 0.16f;
-
-
 
     // UI asset paths
-    public static final String LEFT_HEART_PATH = "ui/HeartLeft.png";
-    public static final String RIGHT_HEART_PATH = "ui/HeartRight.png";
-    public static final String JUMP_HEART_PATH = "ui/HeartUp.png";
+    public static final String LEFT_HEART_PATH = "images/touchcontrol/HeartLeft.png";
+    public static final String RIGHT_HEART_PATH = "images/touchcontrol/HeartRight.png";
+    public static final String JUMP_HEART_PATH = "images/touchcontrol/HeartUp.png";
+    public static final String SETTINGS_ICON_PATH = "images/settings/settings.png";
+    public static final String LOGIN_UI_SKIN_PATH = "ui/commodore-64/uiskin.json";
+    public static final String LOCAL_AVATAR_PATH = "avatars";
 
     // HUD
     public static final float HUD_FONT_SCALE = 2.7f;
@@ -63,6 +59,13 @@ public final class Constants {
     public static final Color MINIMAP_VIEWPORT_COLOR = new Color(1f, 0.92f, 0.42f, 1f);
     public static final Color MINIMAP_BORDER_COLOR = new Color(0.92f, 0.94f, 0.98f, 1f);
 
+    // Heartbeat interval
+    public static final float PING_INTERVAL_SECONDS = 30f;
+
+    // General
+    public static final float CLEAR_RED = 0.08f;
+    public static final float CLEAR_GREEN = 0.11f;
+    public static final float CLEAR_BLUE = 0.16f;
 
     private Constants() {
     }
