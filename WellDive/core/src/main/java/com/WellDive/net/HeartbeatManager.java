@@ -6,20 +6,20 @@ import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.utils.Timer;
 
 public class HeartbeatManager {
-    private final Timer.Task pingTask;
+    private Timer.Task pingTask;
 
     public HeartbeatManager() {
+    }
+
+    public void start(String email) {
+        Gdx.app.log("HeartbeatManager", "Heartbeat started");
         pingTask = new Timer.Task() {
             @Override
             public void run() {
-                sendPing();
+                sendPing(email);
             }
         };
-    }
-
-    public void start() {
-        Gdx.app.log("HeartbeatManager", "Heartbeat started");
-        Timer.schedule(pingTask, Constants.PING_INTERVAL_SECONDS,Constants.PING_INTERVAL_SECONDS);
+        Timer.schedule(pingTask, 0,Constants.PING_INTERVAL_SECONDS);
     }
 
     public void stop() {
@@ -29,8 +29,8 @@ public class HeartbeatManager {
         }
     }
 
-    private void sendPing() {
-        NetworkManager.ping(UserDataManager.getEmail(),new NetworkManager.NetworkCallback() {
+    private void sendPing(String email) {
+        NetworkManager.ping(email,new NetworkManager.NetworkCallback() {
             @Override
             public void onSuccess(String response) {
                 Gdx.app.log("HeartbeatManager", "Ping successful");

@@ -193,7 +193,25 @@ public class SettingsScreen extends BaseScreen {
 
     private void handleLogout() {
         Gdx.app.log("SettingsScreen", "Logging out...");
-        // TODO: clear data and go back to login
+        NetworkManager.logout(UserDataManager.getEmail(), new NetworkManager.NetworkCallback() {
+            @Override
+            public void onSuccess(String response) {
+                Gdx.app.log("SettingsScreen", "Logged out");
+                // Stop auto heartbeat
+                game.getHeartbeatManager().stop();
+                // Clear info stored locally
+                UserDataManager.clearLoginInfo();
+                // Go back to LoginScreen
+                game.setScreen(new LoginScreen(game));
+                dispose();
+            }
+
+            @Override
+            public void onFailure(String errorMessage) {
+                Gdx.app.error("SettingsScreen", "Failed logging out: " + errorMessage);
+                // TODO: Add a status label here
+            }
+        });
     }
 
     @Override

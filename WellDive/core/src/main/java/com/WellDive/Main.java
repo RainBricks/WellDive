@@ -1,6 +1,7 @@
 package com.WellDive;
 
 import com.WellDive.assets.GameAssets;
+import com.WellDive.net.HeartbeatManager;
 import com.WellDive.platform.ImagePicker;
 import com.WellDive.screens.LoginScreen;
 import com.badlogic.gdx.Game;
@@ -14,10 +15,12 @@ public class Main extends Game {
     private BitmapFont font;
     private GameAssets assets;
     private final ImagePicker imagePicker;
+    private final HeartbeatManager heartbeatManager;
 
     public Main(ImagePicker imagePicker){
         super();
         this.imagePicker = imagePicker;
+        heartbeatManager = new HeartbeatManager();
     }
 
     @Override
@@ -42,7 +45,13 @@ public class Main extends Game {
     public GameAssets getAssets() {
         return assets;
     }
-    public ImagePicker getImagePicker() {return imagePicker;}
+    public ImagePicker getImagePicker() {
+        return imagePicker;
+    }
+
+    public HeartbeatManager getHeartbeatManager() {
+        return heartbeatManager;
+    }
 
     @Override
     public void dispose() {
@@ -50,5 +59,8 @@ public class Main extends Game {
         assets.dispose();
         font.dispose();
         batch.dispose();
+        if(heartbeatManager != null){
+            heartbeatManager.stop();
+        }
     }
 }
