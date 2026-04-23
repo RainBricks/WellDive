@@ -10,6 +10,7 @@ public final class Constants {
     public static final String LOGOUT_URL = "https://studev.groept.be/api/a25pt301/logout";
     public static final String POST_AVATAR_URL = "https://a25pt301.studev.groept.be/upload.php";
     public static final String GET_AVATAR_URL = "https://a25pt301.studev.groept.be/images/avatar";
+    public static final float PING_INTERVAL_SECONDS = 30f;
     public static final float CLEAR_RED = 0.08f;
     public static final float CLEAR_GREEN = 0.11f;
     public static final float CLEAR_BLUE = 0.16f;
