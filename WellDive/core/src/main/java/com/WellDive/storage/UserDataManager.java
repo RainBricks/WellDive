@@ -40,6 +40,30 @@ public class UserDataManager {
         Gdx.app.log("UserDataManager", "Login info successfully saved");
     }
 
+    public static void clearLoginInfo() {
+        Preferences prefs = getPrefs();
+
+        // UserName
+        prefs.remove("userName");
+
+        // Email
+        if (!isSaveUser()) {
+            prefs.remove("email");
+        }
+
+        // Password
+        if (!isSavePass()) {
+            prefs.remove("password");
+        }
+
+        // Avatar
+        prefs.remove("avatarName");
+
+        prefs.flush();
+        Gdx.app.log("UserDataManager", "Login info successfully cleared");
+
+    }
+
     public static String getAvatarName() { return getPrefs().getString("avatarName","");}
     public static String getUserName() { return getPrefs().getString("userName","");}
     public static String getEmail() { return getPrefs().getString("email", ""); }
