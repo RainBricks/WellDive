@@ -23,8 +23,8 @@ public class MapSystem {
     private final MapLayer enemiesLayer;
     private final MapLayer playerLayer;
 
-    public MapSystem() {
-        map = new TmjMapLoader().load(MAP_PATH);
+    public MapSystem(String path) {
+        map = new TmjMapLoader().load(path);
         mapRenderer = new OrthogonalTiledMapRenderer(map);
 
         mapMetrics = readMapMetrics();

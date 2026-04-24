@@ -63,7 +63,7 @@ public class EnemyContactSystem extends IteratingSystem {
 
         TransformComponent et = tm.get(enemyEntity);
         CollisionComponent ec = cm.get(enemyEntity);
-        Rectangle enemyTopBounds = BoundsUtils.getWorldBounds(et.x, et.y, enemy.topLocalBounds);
+        Rectangle enemyTopBounds = BoundsUtils.getWorldBounds(et.x, et.y, ec.namedBounds.get("top"));
         // TODO: Why ec is never used!
 
         // Stomp Logic
@@ -78,7 +78,7 @@ public class EnemyContactSystem extends IteratingSystem {
         // Damage Logic
         if (ph.invincibilityRemaining > 0f) return;
 
-        Rectangle enemyBodyBounds = BoundsUtils.getWorldBounds(et.x, et.y, enemy.bodyLocalBounds);
+        Rectangle enemyBodyBounds = BoundsUtils.getWorldBounds(et.x, et.y, ec.localBounds);
         if (playerBounds.overlaps(enemyBodyBounds)) {
             ph.hp = Math.max(0, ph.hp - 1);
             ph.invincibilityRemaining = PLAYER_INVINCIBILITY_SECONDS;

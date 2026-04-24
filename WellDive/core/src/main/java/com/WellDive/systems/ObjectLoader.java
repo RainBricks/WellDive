@@ -1,11 +1,5 @@
 package com.WellDive.systems;
 
-import static com.WellDive.game.GameConfig.*;
-
-import com.WellDive.ecs.components.*;
-import com.WellDive.game.state.GemState;
-import com.WellDive.game.state.VisualState;
-import com.WellDive.util.BoundsUtils;
 import com.badlogic.gdx.graphics.g2d.TextureRegion;
 import com.badlogic.gdx.maps.MapLayer;
 import com.badlogic.gdx.maps.MapObject;
@@ -15,113 +9,64 @@ import com.badlogic.gdx.utils.Array;
 
 public class ObjectLoader {
 
-    public VisualComponent loadPlayerVisualComponent(MapLayer playerLayer) {
-        VisualComponent visualComponent = new VisualComponent();
-        visualComponent.standRightTemplate = findTileObject(playerLayer, PLAYER_STAND_RIGHT_OBJECT_NAME);
-        visualComponent.standLeftTemplate = findTileObject(playerLayer, PLAYER_STAND_LEFT_OBJECT_NAME);
-        visualComponent.walkRightTemplate = findTileObject(playerLayer, PLAYER_WALK_RIGHT_OBJECT_NAME);
-        visualComponent.walkLeftTemplate = findTileObject(playerLayer, PLAYER_WALK_LEFT_OBJECT_NAME);
-        visualComponent.airTemplate = findTileObject(playerLayer, PLAYER_IN_AIR_OBJECT_NAME);
-
-        return visualComponent;
-    }
-
-    public void initializePlayerState(TiledMapTileMapObject template, HealthComponent hc, ManaComponent mc, PlayerComponent ps, StateComponent sc) {
-        hc.hp = getIntProperty(template, "HP", 10);
-        hc.maxHp = hc.hp;
-        mc.mp = getIntProperty(template, "MP", 10);
-        mc.maxMp = mc.mp;
-        ps.coins = getIntProperty(template, "coins", 0);
-        ps.airAttackUnlocked = false;
-        sc.visualState = VisualState.IDLE;
-    }
-
-    public TiledMapTileMapObject loadBulletTemplate(MapLayer playerLayer) {
-        return findTileObject(playerLayer, BULLET_TEMPLATE_NAME);
-    }
-
-    public Array<GemState> loadGems(MapLayer objectsLayer) {
-        Array<GemState> loadedGems = new Array<>();
-        for (MapObject mapObject : objectsLayer.getObjects()) {
-            if (!(mapObject instanceof TiledMapTileMapObject object)) continue;
-            if (!object.isVisible() || object.getTile() == null) continue;
-            if (notMatchesObject(object, GEM_OBJECT_NAME, "gem")) continue;
-
-            GemState gem = new GemState();
-            gem.tile = object.getTile();
-            gem.x = object.getX();
-            gem.y = object.getY();
-            gem.width = getObjectWidth(object);
-            gem.height = getObjectHeight(object);
-            gem.localBounds = BoundsUtils.getCombinedLocalBounds(gem.tile, gem.width, gem.height);
-            gem.flipHorizontally = object.isFlipHorizontally();
-            gem.flipVertically = object.isFlipVertically();
-            gem.value = getIntProperty(object, "value", 1);
-            loadedGems.add(gem);
-        }
-        return loadedGems;
-    }
-
-    public Array<TiledMapTileMapObject> loadEnemies(String name,MapLayer enemiesLayer) {
-        Array<TiledMapTileMapObject> loadedEnemies = new Array<>();
-        for (MapObject mapObject : enemiesLayer.getObjects()) {
-            if (!(mapObject instanceof TiledMapTileMapObject object)) continue;
-            if (!object.isVisible() || object.getTile() == null) continue;
-            if (notMatchesObject(object, name, "enemy")) continue;
-            loadedEnemies.add(object);
-        }
-        return loadedEnemies;
-    }
-
-    private TiledMapTileMapObject findTileObject(MapLayer layer, String name) {
+    public TiledMapTileMapObject getMapObject(MapLayer layer, String name) {
         for (MapObject mapObject : layer.getObjects()) {
             if (mapObject instanceof TiledMapTileMapObject && name.equals(mapObject.getName())) {
-                if(((TiledMapTileMapObject) mapObject).isFlipHorizontally())
-                    return createFlippedTemplate((TiledMapTileMapObject) mapObject);
                 return (TiledMapTileMapObject) mapObject;
             }
         }
         throw new IllegalStateException("Missing map object: " + name);
     }
 
-    private TiledMapTileMapObject createFlippedTemplate(TiledMapTileMapObject original) {
-        if (original == null) return null;
-        TextureRegion originalRegion = original.getTile().getTextureRegion();
-        TextureRegion flippedRegion = new TextureRegion(originalRegion);
-        flippedRegion.flip(true, false);
-        StaticTiledMapTile flippedTile = new StaticTiledMapTile(flippedRegion);
-        flippedTile.setId(original.getTile().getId());
-        flippedTile.getProperties().putAll(original.getTile().getProperties());
-        TiledMapTileMapObject flippedObject = new TiledMapTileMapObject(flippedTile, true, false);
-        flippedObject.setName(original.getName());
-        flippedObject.setX(original.getX());
-        flippedObject.setY(original.getY());
-        flippedObject.getProperties().putAll(original.getProperties());
-        flippedObject.setFlipHorizontally(true);
-        return flippedObject;
-    }
+    public Array<TiledMapTileMapObject> getObjects(MapLayer layer, String targetName, String targetType) {
+        Array<TiledMapTileMapObject> results = new Array<>();
+        for (MapObject mapObject : layer.getObjects()) {
+            if (!(mapObject instanceof TiledMapTileMapObject object)) continue;
+            if (!object.isVisible() || object.getTile() == null) continue;
 
-    private boolean notMatchesObject(TiledMapTileMapObject object, String expectedName, String expectedType) {
-        String name = object.getName();
-        String type = object.getProperties().get("type", String.class);
-        return !expectedName.equals(name) && !expectedType.equals(type);
+            String name = object.getName();
+            String type = object.getProperties().get("type", String.class);
+
+            if (targetName.equals(name) || targetType.equals(type)) {
+                results.add(object);
+            }
+        }
+        return results;
     }
 
     public float getObjectWidth(TiledMapTileMapObject object) {
-        return getFloat(object, "width", object.getTile().getTextureRegion().getRegionWidth());
+        return getFloatProperty(object, "width", object.getTile().getTextureRegion().getRegionWidth());
     }
 
     public float getObjectHeight(TiledMapTileMapObject object) {
-        return getFloat(object, "height", object.getTile().getTextureRegion().getRegionHeight());
+        return getFloatProperty(object, "height", object.getTile().getTextureRegion().getRegionHeight());
     }
 
-    private int getIntProperty(MapObject object, String propertyName, int fallback) {
+    public int getIntProperty(MapObject object, String propertyName, int fallback) {
         Object value = object.getProperties().get(propertyName);
         return value instanceof Number ? ((Number) value).intValue() : fallback;
     }
 
-    private float getFloat(MapObject object, String key, float fallback) {
+    public float getFloatProperty(MapObject object, String key, float fallback) {
         Object value = object.getProperties().get(key);
         return value instanceof Number ? ((Number) value).floatValue() : fallback;
+    }
+
+    public TiledMapTileMapObject createFlippedTemplate(TiledMapTileMapObject original) {
+        if (original == null) return null;
+        TextureRegion originalRegion = original.getTile().getTextureRegion();
+        TextureRegion flippedRegion = new TextureRegion(originalRegion);
+        flippedRegion.flip(true, false);
+
+        StaticTiledMapTile flippedTile = new StaticTiledMapTile(flippedRegion);
+        flippedTile.setId(original.getTile().getId());
+        flippedTile.getProperties().putAll(original.getTile().getProperties());
+
+        TiledMapTileMapObject flippedObject = new TiledMapTileMapObject(flippedTile, true, false);
+        flippedObject.setName(original.getName() + "_Left");
+        flippedObject.setX(original.getX());
+        flippedObject.setY(original.getY());
+        flippedObject.getProperties().putAll(original.getProperties());
+        return flippedObject;
     }
 }

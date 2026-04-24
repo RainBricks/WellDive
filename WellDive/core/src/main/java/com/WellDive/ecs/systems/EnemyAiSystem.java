@@ -52,7 +52,7 @@ public class EnemyAiSystem extends IteratingSystem {
         float proposedX = transform.x + velocity.vx * deltaTime;
 
         // 1. Check for wall collision or ledge
-        if (shouldTurnAround(transform, enemy, proposedX)) {
+        if (shouldTurnAround(transform, collision, proposedX)) {
             transform.facingLeft = !transform.facingLeft;
             velocity.vx = 0; // Stop momentarily when turning
             Gdx.app.debug(TAG, "Enemy turned around at x=" + transform.x);
@@ -62,9 +62,9 @@ public class EnemyAiSystem extends IteratingSystem {
     /**
      * Determines if the enemy should turn around due to hitting a wall or reaching a ledge.
      */
-    private boolean shouldTurnAround(TransformComponent transform, EnemyComponent enemy, float proposedX) {
+    private boolean shouldTurnAround(TransformComponent transform, CollisionComponent collision, float proposedX) {
         // Use the enemy's body bounds for precise terrain detection
-        Rectangle bodyBounds = BoundsUtils.getWorldBounds(proposedX, transform.y, enemy.bodyLocalBounds);
+        Rectangle bodyBounds = BoundsUtils.getWorldBounds(proposedX, transform.y, collision.localBounds);
 
         // Wall check
         if (collisionSystem.collidesWithTerrain(bodyBounds)) {

@@ -84,9 +84,8 @@ public class BulletCollisionSystem extends IteratingSystem {
 
                 TransformComponent etc = tm.get(enemyEntity);
                 CollisionComponent ecc = cm.get(enemyEntity);
-                Rectangle enemyHitBounds = BoundsUtils.getWorldBounds(etc.x, etc.y, enemy.hitLocalBounds);
+                Rectangle enemyHitBounds = BoundsUtils.getWorldBounds(etc.x, etc.y, ecc.namedBounds.get("hit"));
 
-                // TODO: ecc above should not exist! But why!
                 if (bulletPathBounds.overlaps(enemyHitBounds)) {
                     enemy.alive = false;
                     awardCoins(5);

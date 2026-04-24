@@ -9,9 +9,4 @@ import com.badlogic.gdx.math.Rectangle;
 public class EnemyComponent implements Component {
     public float moveSpeed;
     public boolean alive = true;
-
-    // Collision bounds for different parts of the enemy
-    public Rectangle bodyLocalBounds;
-    public Rectangle topLocalBounds;
-    public Rectangle hitLocalBounds;
-}// TODO: These Rectangles should not exist here
+}
