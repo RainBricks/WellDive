@@ -126,12 +126,6 @@ public class MapSystem {
         if (layer != null) {
             return layer;
         }
-
-        layer = map.getLayers().get(FALLBACK_PLAYER_LAYER_NAME);
-        if (layer != null) {
-            return layer;
-        }
-
         throw new IllegalStateException("Missing player layer: " + PLAYER_LAYER_NAME);
     }
 

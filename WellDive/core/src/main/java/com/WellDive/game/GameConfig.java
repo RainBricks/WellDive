@@ -13,7 +13,6 @@ public final class GameConfig {
     public static final String OBJECTS_LAYER_NAME = "objects";
     public static final String ENEMIES_LAYER_NAME = "enemies";
     public static final String PLAYER_LAYER_NAME = "player";
-    public static final String FALLBACK_PLAYER_LAYER_NAME = "characters";
     public static final String PLAYER_STAND_RIGHT_OBJECT_NAME = "foxyStandRight";
     public static final String PLAYER_STAND_LEFT_OBJECT_NAME = "foxyStandLeft";
     public static final String PLAYER_WALK_LEFT_OBJECT_NAME = "foxyWalkLeft";

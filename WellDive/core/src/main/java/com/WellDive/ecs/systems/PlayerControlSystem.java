@@ -25,9 +25,9 @@ public class PlayerControlSystem extends IteratingSystem {
     private final TouchControl touchControl;
     private final CollisionSystem collisionSystem;
 
-    private TiledMapTileMapObject bulletTemplate;
-    private float bulletSpeed;
-    private float bulletMaxDist;
+    private final TiledMapTileMapObject bulletTemplate;
+    private final float bulletSpeed;
+    private final float bulletMaxDist;
 
     public PlayerControlSystem(TouchControl touchControl, CollisionSystem collisionSystem,
                                TiledMapTileMapObject bulletTemplate, float bulletSpeed, float bulletMaxDist) {
@@ -47,7 +47,7 @@ public class PlayerControlSystem extends IteratingSystem {
         PlayerStatsComponent stats = sm.get(entity);
         CollisionComponent collision = cm.get(entity);
 
-        // 1. Horizontal Input
+        // Horizontal Input
         float horizontalDirection = 0f;
         if (touchControl.isMoveLeftPressed()) horizontalDirection -= 1f;
         if (touchControl.isMoveRightPressed()) horizontalDirection += 1f;
@@ -63,13 +63,13 @@ public class PlayerControlSystem extends IteratingSystem {
             stats.visualState = transform.facingLeft ? PlayerVisualState.STAND_LEFT : PlayerVisualState.STAND_RIGHT;
         }
 
-        // 2. Grounded Check
+        // Grounded Check
         boolean grounded = isGrounded(transform, collision);
         if (!grounded) {
             stats.visualState = PlayerVisualState.AIR;
         }
 
-        // 3. Jump and Shooting Logic
+        // Jump and Shooting Logic
         if (grounded && touchControl.isJumpJustPressed()) {
             velocity.vy = jump.jumpLaunchSpeed;
             stats.airShotUnlocked = false;
@@ -80,7 +80,7 @@ public class PlayerControlSystem extends IteratingSystem {
             }
         }
 
-        // 4. Reset air shot when letting go of button
+        // Reset air shot when letting go of button
         if (!grounded && !touchControl.isJumpPressed()) {
             stats.airShotUnlocked = true;
         }
@@ -139,11 +139,11 @@ public class PlayerControlSystem extends IteratingSystem {
 
         getEngine().addEntity(bullet);
 
-        // 1. ADD UPWARD RECOIL TO PLAYER
+        // ADD UPWARD RECOIL TO PLAYER
         // After firing down, the player gets pushed up
         playerVelocity.vy = PLAYER_RECOIL_UPWARD_FORCE;
 
-        // 2. Update stats
+        // Update stats
         stats.mp--;
         stats.fireCooldownRemaining = FIRE_INTERVAL_SECONDS;
 

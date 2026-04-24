@@ -89,13 +89,13 @@ public class RenderSystem extends IteratingSystem {
     private TiledMapTileMapObject getTemplate(VisualComponent visual, PlayerStatsComponent stats) {
         if (stats == null) return visual.standRightTemplate;
 
-        switch (stats.visualState) {
-            case WALK_LEFT: return visual.walkLeftTemplate;
-            case WALK_RIGHT: return visual.walkRightTemplate;
-            case STAND_LEFT: return visual.standLeftTemplate;
-            case AIR: return visual.airTemplate;
-            default: return visual.standRightTemplate;
-        }
+        return switch (stats.visualState) {
+            case WALK_LEFT -> visual.walkLeftTemplate;
+            case WALK_RIGHT -> visual.walkRightTemplate;
+            case STAND_LEFT -> visual.standLeftTemplate;
+            case AIR -> visual.airTemplate;
+            default -> visual.standRightTemplate;
+        };
     }
 
     private boolean getFlip(TiledMapTileMapObject template, PlayerStatsComponent stats, boolean facingLeft) {
