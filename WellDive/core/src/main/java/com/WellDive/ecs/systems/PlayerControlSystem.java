@@ -1,7 +1,7 @@
 package com.WellDive.ecs.systems;
 
 import com.WellDive.ecs.components.*;
-import com.WellDive.game.state.PlayerVisualState;
+import com.WellDive.game.state.VisualState;
 import com.WellDive.ui.TouchControl;
 import com.WellDive.systems.CollisionSystem;
 import com.WellDive.util.BoundsUtils;
@@ -17,7 +17,9 @@ public class PlayerControlSystem extends IteratingSystem {
     private final ComponentMapper<TransformComponent> tm = ComponentMapper.getFor(TransformComponent.class);
     private final ComponentMapper<VelocityComponent> vm = ComponentMapper.getFor(VelocityComponent.class);
     private final ComponentMapper<JumpComponent> jm = ComponentMapper.getFor(JumpComponent.class);
-    private final ComponentMapper<PlayerComponent> sm = ComponentMapper.getFor(PlayerComponent.class);
+    private final ComponentMapper<ManaComponent> mm = ComponentMapper.getFor(ManaComponent.class);
+    private final ComponentMapper<PlayerComponent> pm = ComponentMapper.getFor(PlayerComponent.class);
+    private final ComponentMapper<StateComponent> sm = ComponentMapper.getFor(StateComponent.class);
     private final ComponentMapper<CollisionComponent> cm = ComponentMapper.getFor(CollisionComponent.class);
     private final ComponentMapper<WeaponComponent> wm = ComponentMapper.getFor(WeaponComponent.class);
 
@@ -25,7 +27,16 @@ public class PlayerControlSystem extends IteratingSystem {
     private final CollisionSystem collisionSystem;
 
     public PlayerControlSystem(TouchControl touchControl, CollisionSystem collisionSystem) {
-        super(Family.all(TransformComponent.class, VelocityComponent.class, JumpComponent.class, PlayerComponent.class, WeaponComponent.class).get());
+        super(Family.all(
+            PlayerComponent.class,
+            TransformComponent.class,
+            VelocityComponent.class,
+            JumpComponent.class,
+            ManaComponent.class,
+            PlayerComponent.class,
+            StateComponent.class,
+            WeaponComponent.class
+        ).get());
         this.touchControl = touchControl;
         this.collisionSystem = collisionSystem;
     }
@@ -35,73 +46,63 @@ public class PlayerControlSystem extends IteratingSystem {
         TransformComponent transform = tm.get(entity);
         VelocityComponent velocity = vm.get(entity);
         JumpComponent jump = jm.get(entity);
-        PlayerComponent stats = sm.get(entity);
+        ManaComponent mana = mm.get(entity);
+        PlayerComponent stats = pm.get(entity);
+        StateComponent state = sm.get(entity);
         CollisionComponent collision = cm.get(entity);
         WeaponComponent weapon = wm.get(entity);
 
-        // Handle horizontal input
+        // Horizontal Input & Logical Direction
         float horizontalDirection = 0f;
         if (touchControl.isMoveLeftPressed()) horizontalDirection -= 1f;
         if (touchControl.isMoveRightPressed()) horizontalDirection += 1f;
         velocity.vx = horizontalDirection * PLAYER_MOVE_SPEED;
 
-        // Only if there is input
         if (horizontalDirection != 0f) {
             transform.facingLeft = (horizontalDirection < 0);
         }
 
+        // Grounded Check & Logical Action State
         boolean grounded = isGrounded(transform, collision);
         boolean jumpJustPressed = touchControl.isJumpJustPressed();
         boolean jumpPressed = touchControl.isJumpPressed();
 
+        // On the ground
         if (grounded) {
-            // We are on the ground
-
-            // Reset state
             jump.isJumping = false;
             jump.jumpHoldRemaining = 0f;
-            stats.mp = stats.maxMp;
+            mana.mp = mana.maxMp;
             stats.airAttackUnlocked = false;
 
-            // Start a jump
+            // Pressed jump key
             if (jumpJustPressed) {
                 velocity.vy = jump.jumpLaunchSpeed;
                 jump.isJumping = true;
             }
-        } else {
-            // We are on the sky
 
-            // If we are in jumping state
+            // Set WALK or IDLE action
+            state.visualState = (horizontalDirection != 0f) ? VisualState.WALK : VisualState.IDLE;
+        } else {// In the air
+            state.visualState = VisualState.AIR;
+
+            // Jump maintain logic
             if (jump.isJumping) {
-                if (velocity.vy <= 0f) {
-                    jump.isJumping = false; // If we got the top or just started falling, quit jumping state
-                } else if (!jumpPressed) {
-                    velocity.vy = 0f; // If we released jump key, stop ascending, quit jumping state
+                if (velocity.vy <= 0f || !jumpPressed) {
                     jump.isJumping = false;
+                    if (!jumpPressed && velocity.vy > 0) velocity.vy = 0f;
                 }
             }
 
-            // If we're not jumping and released jump key, unlock airAttack
+            // Air attack logic
             if (!jump.isJumping && !jumpPressed) {
                 stats.airAttackUnlocked = true;
             }
 
-            // If we "Clicked" the jump key, airAttack is unlocked, and we are not jumping, do a shot
+            // If ressed jump key in the air, perform an attack
             if (jumpJustPressed && stats.airAttackUnlocked && !jump.isJumping) {
                 weapon.wantsToAttack = true;
                 stats.airAttackUnlocked = false;
             }
-        }
-
-        // Update visual state
-        if (!grounded) {
-            stats.visualState = PlayerVisualState.AIR;
-        } else if (horizontalDirection < 0) {
-            stats.visualState = PlayerVisualState.WALK_LEFT;
-        } else if (horizontalDirection > 0) {
-            stats.visualState = PlayerVisualState.WALK_RIGHT;
-        } else {
-            stats.visualState = transform.facingLeft ? PlayerVisualState.STAND_LEFT : PlayerVisualState.STAND_RIGHT;
         }
     }
 

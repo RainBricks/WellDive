@@ -1,10 +1,6 @@
 package com.WellDive.ecs.systems;
 
-import com.WellDive.ecs.components.CollisionComponent;
-import com.WellDive.ecs.components.EnemyComponent;
-import com.WellDive.ecs.components.PlayerComponent;
-import com.WellDive.ecs.components.TransformComponent;
-import com.WellDive.ecs.components.VelocityComponent;
+import com.WellDive.ecs.components.*;
 import com.WellDive.util.BoundsUtils;
 import com.badlogic.ashley.core.ComponentMapper;
 import com.badlogic.ashley.core.Entity;
@@ -12,19 +8,19 @@ import com.badlogic.ashley.core.Family;
 import com.badlogic.ashley.systems.IteratingSystem;
 import com.badlogic.gdx.math.Rectangle;
 
-import static com.WellDive.game.GameConfig.GROUND_SENSOR_HEIGHT;
-import static com.WellDive.game.GameConfig.GROUND_SENSOR_INSET;
-import static com.WellDive.game.GameConfig.PLAYER_INVINCIBILITY_SECONDS;
-import static com.WellDive.game.GameConfig.PLAYER_STOMP_BOUNCE_FACTOR;
+import static com.WellDive.game.GameConfig.*;
 
 /**
- * Handles direct contact between the player and enemies, including stomps and touch damage.
+ * Handles direct contact between the player and enemies.
  */
 public class EnemyContactSystem extends IteratingSystem {
     private final ComponentMapper<EnemyComponent> em = ComponentMapper.getFor(EnemyComponent.class);
     private final ComponentMapper<TransformComponent> tm = ComponentMapper.getFor(TransformComponent.class);
     private final ComponentMapper<CollisionComponent> cm = ComponentMapper.getFor(CollisionComponent.class);
     private final ComponentMapper<VelocityComponent> vm = ComponentMapper.getFor(VelocityComponent.class);
+
+    // Player granular components
+    private final ComponentMapper<HealthComponent> hm = ComponentMapper.getFor(HealthComponent.class);
     private final ComponentMapper<PlayerComponent> pm = ComponentMapper.getFor(PlayerComponent.class);
 
     private final Entity playerEntity;
@@ -45,25 +41,18 @@ public class EnemyContactSystem extends IteratingSystem {
 
     @Override
     protected void processEntity(Entity enemyEntity, float deltaTime) {
-        if (stompResolvedThisFrame) {
-            return;
-        }
+        if (stompResolvedThisFrame) return;
 
         EnemyComponent enemy = em.get(enemyEntity);
-        if (!enemy.alive) {
-            return;
-        }
+        if (!enemy.alive) return;
 
-        TransformComponent playerTransform = tm.get(playerEntity);
-        CollisionComponent playerCollision = cm.get(playerEntity);
-        VelocityComponent playerVelocity = vm.get(playerEntity);
-        PlayerComponent playerStats = pm.get(playerEntity);
+        TransformComponent pt = tm.get(playerEntity);
+        CollisionComponent pc = cm.get(playerEntity);
+        VelocityComponent pv = vm.get(playerEntity);
+        HealthComponent ph = hm.get(playerEntity);
+        PlayerComponent ps = pm.get(playerEntity);
 
-        Rectangle playerBounds = BoundsUtils.getWorldBounds(
-            playerTransform.x,
-            playerTransform.y,
-            playerCollision.localBounds
-        );
+        Rectangle playerBounds = BoundsUtils.getWorldBounds(pt.x, pt.y, pc.localBounds);
 
         Rectangle stompBounds = new Rectangle(
             playerBounds.x + GROUND_SENSOR_INSET,
@@ -72,36 +61,26 @@ public class EnemyContactSystem extends IteratingSystem {
             GROUND_SENSOR_HEIGHT * 2f
         );
 
-        TransformComponent enemyTransform = tm.get(enemyEntity);
-        CollisionComponent enemyCollision = cm.get(enemyEntity);
+        TransformComponent et = tm.get(enemyEntity);
+        CollisionComponent ec = cm.get(enemyEntity);
+        Rectangle enemyTopBounds = BoundsUtils.getWorldBounds(et.x, et.y, enemy.topLocalBounds);
 
-        Rectangle enemyTopBounds = BoundsUtils.getWorldBounds(
-            enemyTransform.x,
-            enemyTransform.y,
-            enemy.topLocalBounds
-        );
-
-        if (playerVelocity.vy <= 0f && stompBounds.overlaps(enemyTopBounds)) {
+        // Stomp Logic
+        if (pv.vy <= 0f && stompBounds.overlaps(enemyTopBounds)) {
             enemy.alive = false;
-            playerStats.coins += 5;
-            playerVelocity.vy = jumpLaunchSpeed * PLAYER_STOMP_BOUNCE_FACTOR;
+            ps.coins += 5;
+            pv.vy = jumpLaunchSpeed * PLAYER_STOMP_BOUNCE_FACTOR;
             stompResolvedThisFrame = true;
             return;
         }
 
-        if (playerStats.invincibilityRemaining > 0f) {
-            return;
-        }
+        // Damage Logic
+        if (ph.invincibilityRemaining > 0f) return;
 
-        Rectangle enemyBodyBounds = BoundsUtils.getWorldBounds(
-            enemyTransform.x,
-            enemyTransform.y,
-            enemy.bodyLocalBounds
-        );
-
+        Rectangle enemyBodyBounds = BoundsUtils.getWorldBounds(et.x, et.y, enemy.bodyLocalBounds);
         if (playerBounds.overlaps(enemyBodyBounds)) {
-            playerStats.hp = Math.max(0, playerStats.hp - 1);
-            playerStats.invincibilityRemaining = PLAYER_INVINCIBILITY_SECONDS;
+            ph.hp = Math.max(0, ph.hp - 1);
+            ph.invincibilityRemaining = PLAYER_INVINCIBILITY_SECONDS;
         }
     }
 }

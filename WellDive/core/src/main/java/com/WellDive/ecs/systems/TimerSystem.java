@@ -1,7 +1,6 @@
 package com.WellDive.ecs.systems;
 
-import com.WellDive.ecs.components.PlayerComponent;
-import com.WellDive.ecs.components.WeaponComponent;
+import com.WellDive.ecs.components.*;
 import com.badlogic.ashley.core.ComponentMapper;
 import com.badlogic.ashley.core.Entity;
 import com.badlogic.ashley.core.Family;
@@ -11,38 +10,36 @@ import com.badlogic.ashley.systems.IteratingSystem;
  * System responsible for updating all time-based states across different components.
  */
 public class TimerSystem extends IteratingSystem {
-    private final ComponentMapper<PlayerComponent> pm = ComponentMapper.getFor(PlayerComponent.class);
+    private final ComponentMapper<HealthComponent> hm = ComponentMapper.getFor(HealthComponent.class);
     private final ComponentMapper<WeaponComponent> wm = ComponentMapper.getFor(WeaponComponent.class);
+    private final ComponentMapper<StateComponent> sm = ComponentMapper.getFor(StateComponent.class);
 
     public TimerSystem() {
-        // Match entities that have either PlayerComponent OR WeaponComponent
-        super(Family.one(PlayerComponent.class, WeaponComponent.class).get());
+        // Match entities that have any of these time-based components
+        super(Family.one(HealthComponent.class, WeaponComponent.class, StateComponent.class).get());
     }
 
     @Override
     protected void processEntity(Entity entity, float deltaTime) {
-        // Update Player-specific timers
-        if (pm.has(entity)) {
-            PlayerComponent player = pm.get(entity);
-
-            if (player.invincibilityRemaining > 0) {
-                player.invincibilityRemaining -= deltaTime;
-                if (player.invincibilityRemaining < 0) player.invincibilityRemaining = 0;
-            }
-
-            if (player.recoilTimeRemaining > 0) {
-                player.recoilTimeRemaining -= deltaTime;
-                if (player.recoilTimeRemaining < 0) player.recoilTimeRemaining = 0;
+        // Update Health-related timers (like invincibility)
+        if (hm.has(entity)) {
+            HealthComponent health = hm.get(entity);
+            if (health.invincibilityRemaining > 0) {
+                health.invincibilityRemaining -= deltaTime;
+                if (health.invincibilityRemaining < 0) health.invincibilityRemaining = 0;
             }
         }
 
-        // Update Weapon-specific timers (Universal for any entity with a weapon)
+        // Update Weapon-related timers
         if (wm.has(entity)) {
             WeaponComponent weapon = wm.get(entity);
-
             if (weapon.cooldownRemaining > 0) {
                 weapon.cooldownRemaining -= deltaTime;
                 if (weapon.cooldownRemaining < 0) weapon.cooldownRemaining = 0;
+            }
+            if (weapon.recoilTimeRemaining > 0) {
+                weapon.recoilTimeRemaining -= deltaTime;
+                if (weapon.recoilTimeRemaining < 0) weapon.recoilTimeRemaining = 0;
             }
         }
     }

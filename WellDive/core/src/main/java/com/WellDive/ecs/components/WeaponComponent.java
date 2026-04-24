@@ -9,7 +9,7 @@ public class WeaponComponent implements Component {
     // Shared properties
     public float attackInterval;
     public float recoilForce;
-    public float damage;
+    public float recoilTimeRemaining;
 
     // Shared state
     public float cooldownRemaining;

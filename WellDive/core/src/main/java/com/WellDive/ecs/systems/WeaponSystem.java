@@ -23,6 +23,7 @@ public class WeaponSystem extends IteratingSystem {
     private final ComponentMapper<VelocityComponent> vm = ComponentMapper.getFor(VelocityComponent.class);
     private final ComponentMapper<CollisionComponent> cm = ComponentMapper.getFor(CollisionComponent.class);
     private final ComponentMapper<PlayerComponent> pm = ComponentMapper.getFor(PlayerComponent.class);
+    private final ComponentMapper<ManaComponent> mm = ComponentMapper.getFor(ManaComponent.class);
 
     public WeaponSystem() {
         super(Family.all(WeaponComponent.class, TransformComponent.class, VelocityComponent.class, CollisionComponent.class).get());
@@ -32,10 +33,12 @@ public class WeaponSystem extends IteratingSystem {
     protected void processEntity(Entity entity, float deltaTime) {
         WeaponComponent weapon = wm.get(entity);
         PlayerComponent player = pm.get(entity);
+        ManaComponent playerMana = mm.get(entity);
+
 
         // Handle Attack Request
         if (weapon.wantsToAttack) {
-            if (weapon.cooldownRemaining <= 0 && (player == null || player.mp > 0)) {
+            if (weapon.cooldownRemaining <= 0 && (playerMana == null || playerMana.mp > 0)) {
 
                 // Route based on specific weapon components
                 if (fm.has(entity)) {
@@ -45,7 +48,7 @@ public class WeaponSystem extends IteratingSystem {
                 }
 
                 weapon.cooldownRemaining = weapon.attackInterval;
-                if (player != null) player.mp--;
+                if (playerMana != null) playerMana.mp--;
             }
             // Reset trigger
             weapon.wantsToAttack = false;

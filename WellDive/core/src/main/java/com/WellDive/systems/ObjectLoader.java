@@ -2,10 +2,10 @@ package com.WellDive.systems;
 
 import static com.WellDive.game.GameConfig.*;
 
-import com.WellDive.ecs.components.PlayerComponent;
+import com.WellDive.ecs.components.*;
 import com.WellDive.game.state.AntState;
 import com.WellDive.game.state.GemState;
-import com.WellDive.game.state.PlayerVisualState;
+import com.WellDive.game.state.VisualState;
 import com.WellDive.game.template.BulletTemplates;
 import com.WellDive.game.template.PlayerTemplates;
 import com.WellDive.util.BoundsUtils;
@@ -30,12 +30,14 @@ public class ObjectLoader {
         return new PlayerTemplates(standRight, standLeft, walkLeft, walkRight, inAir);
     }
 
-    public void initializePlayerState(TiledMapTileMapObject standRightTemplate, PlayerComponent playerStats) {
-        playerStats.hp = getIntProperty(standRightTemplate, "HP", 0);
-        playerStats.mp = getIntProperty(standRightTemplate, "MP", 0);
-        playerStats.maxMp = playerStats.mp;
-        playerStats.coins = getIntProperty(standRightTemplate, "coins", 0);
-        playerStats.visualState = PlayerVisualState.STAND_RIGHT;
+    public void initializePlayerState(TiledMapTileMapObject template, HealthComponent hc, ManaComponent mc, PlayerComponent ps, StateComponent sc) {
+        hc.hp = getIntProperty(template, "HP", 10);
+        hc.maxHp = hc.hp;
+        mc.mp = getIntProperty(template, "MP", 10);
+        mc.maxMp = mc.mp;
+        ps.coins = getIntProperty(template, "coins", 0);
+        ps.airAttackUnlocked = false;
+        sc.visualState = VisualState.IDLE;
     }
 
     public BulletTemplates loadBulletTemplate(MapLayer playerLayer) {
@@ -50,20 +52,11 @@ public class ObjectLoader {
 
     public Array<GemState> loadGems(MapLayer objectsLayer) {
         Array<GemState> loadedGems = new Array<>();
-
         for (MapObject mapObject : objectsLayer.getObjects()) {
-            if (!(mapObject instanceof TiledMapTileMapObject)) {
-                continue;
-            }
-
+            if (!(mapObject instanceof TiledMapTileMapObject)) continue;
             TiledMapTileMapObject object = (TiledMapTileMapObject) mapObject;
-            if (!object.isVisible() || object.getTile() == null) {
-                continue;
-            }
-
-            if (!matchesObject(object, GEM_OBJECT_NAME, "gem")) {
-                continue;
-            }
+            if (!object.isVisible() || object.getTile() == null) continue;
+            if (!matchesObject(object, GEM_OBJECT_NAME, "gem")) continue;
 
             GemState gem = new GemState();
             gem.tile = object.getTile();
@@ -75,29 +68,18 @@ public class ObjectLoader {
             gem.flipHorizontally = object.isFlipHorizontally();
             gem.flipVertically = object.isFlipVertically();
             gem.value = getIntProperty(object, "value", 1);
-
             loadedGems.add(gem);
         }
-
         return loadedGems;
     }
 
     public Array<AntState> loadAnts(MapLayer enemiesLayer) {
         Array<AntState> loadedAnts = new Array<>();
-
         for (MapObject mapObject : enemiesLayer.getObjects()) {
-            if (!(mapObject instanceof TiledMapTileMapObject)) {
-                continue;
-            }
-
+            if (!(mapObject instanceof TiledMapTileMapObject)) continue;
             TiledMapTileMapObject object = (TiledMapTileMapObject) mapObject;
-            if (!object.isVisible() || object.getTile() == null) {
-                continue;
-            }
-
-            if (!matchesObject(object, ANT_OBJECT_NAME, "enemy")) {
-                continue;
-            }
+            if (!object.isVisible() || object.getTile() == null) continue;
+            if (!matchesObject(object, ANT_OBJECT_NAME, "enemy")) continue;
 
             AntState ant = new AntState();
             ant.tile = object.getTile();
@@ -123,10 +105,8 @@ public class ObjectLoader {
 
             ant.hitLocalBounds = BoundsUtils.union(ant.bodyLocalBounds, ant.topLocalBounds);
             ant.facingLeft = object.isFlipHorizontally();
-
             loadedAnts.add(ant);
         }
-
         return loadedAnts;
     }
 
@@ -141,29 +121,20 @@ public class ObjectLoader {
         throw new IllegalStateException("Missing map object: " + name);
     }
 
-
-    // Flip object
     private TiledMapTileMapObject createFlippedTemplate(TiledMapTileMapObject original) {
         if (original == null) return null;
-
         TextureRegion originalRegion = original.getTile().getTextureRegion();
-
         TextureRegion flippedRegion = new TextureRegion(originalRegion);
         flippedRegion.flip(true, false);
-
         StaticTiledMapTile flippedTile = new StaticTiledMapTile(flippedRegion);
         flippedTile.setId(original.getTile().getId());
         flippedTile.getProperties().putAll(original.getTile().getProperties());
-
         TiledMapTileMapObject flippedObject = new TiledMapTileMapObject(flippedTile, true, false);
-
         flippedObject.setName(original.getName());
         flippedObject.setX(original.getX());
         flippedObject.setY(original.getY());
         flippedObject.getProperties().putAll(original.getProperties());
-
         flippedObject.setFlipHorizontally(true);
-
         return flippedObject;
     }
 

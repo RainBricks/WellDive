@@ -1,7 +1,7 @@
 package com.WellDive.ecs.systems;
 
 import com.WellDive.ecs.components.*;
-import com.WellDive.game.state.PlayerVisualState;
+import com.WellDive.game.state.VisualState;
 import com.badlogic.ashley.core.ComponentMapper;
 import com.badlogic.ashley.core.Entity;
 import com.badlogic.ashley.core.Family;
@@ -18,8 +18,9 @@ import static com.WellDive.game.GameConfig.INVINCIBILITY_BLINK_RATE;
 public class RenderSystem extends IteratingSystem {
     private final ComponentMapper<TransformComponent> tm = ComponentMapper.getFor(TransformComponent.class);
     private final ComponentMapper<VisualComponent> vm = ComponentMapper.getFor(VisualComponent.class);
-    private final ComponentMapper<PlayerComponent> sm = ComponentMapper.getFor(PlayerComponent.class);
+    private final ComponentMapper<StateComponent> sm = ComponentMapper.getFor(StateComponent.class);
     private final ComponentMapper<CollisionComponent> cm = ComponentMapper.getFor(CollisionComponent.class);
+    private final ComponentMapper<HealthComponent> hm = ComponentMapper.getFor(HealthComponent.class);
 
     private final SpriteBatch batch;
 
@@ -52,14 +53,17 @@ public class RenderSystem extends IteratingSystem {
     protected void processEntity(Entity entity, float deltaTime) {
         TransformComponent transform = tm.get(entity);
         VisualComponent visual = vm.get(entity);
-        PlayerComponent stats = sm.get(entity);
+        StateComponent state = sm.get(entity);
         CollisionComponent collision = cm.get(entity);
+        HealthComponent health = hm.get(entity);
 
-        if (stats != null && shouldHidePlayerForBlink(stats.invincibilityRemaining)) {
+        // Handle Invincibility Blinking
+        if (health != null && shouldHideForBlink(health.invincibilityRemaining)) {
             return;
         }
 
-        TiledMapTileMapObject template = getTemplate(visual, stats);
+        // Select Template based on action state and direction
+        TiledMapTileMapObject template = getActiveTemplate(visual, state, transform.facingLeft);
         if (template == null) return;
 
         float drawX = transform.x;
@@ -75,20 +79,20 @@ public class RenderSystem extends IteratingSystem {
         );
     }
 
-    private boolean shouldHidePlayerForBlink(float invincibilityRemaining) {
+    private boolean shouldHideForBlink(float invincibilityRemaining) {
         return invincibilityRemaining > 0f
             && ((int) (invincibilityRemaining * INVINCIBILITY_BLINK_RATE) % 2 == 0);
     }
 
-    private TiledMapTileMapObject getTemplate(VisualComponent visual, PlayerComponent stats) {
-        if (stats == null) return visual.standRightTemplate;
+    private TiledMapTileMapObject getActiveTemplate(VisualComponent visual, StateComponent state, boolean facingLeft) {
+        if (state == null) return visual.standRightTemplate;
 
-        return switch (stats.visualState) {
-            case WALK_LEFT -> visual.walkLeftTemplate;
-            case WALK_RIGHT -> visual.walkRightTemplate;
-            case STAND_LEFT -> visual.standLeftTemplate;
+        VisualState action = state.visualState;
+
+        return switch (action) {
+            case WALK -> facingLeft ? visual.walkLeftTemplate : visual.walkRightTemplate;
             case AIR -> visual.airTemplate;
-            default -> visual.standRightTemplate;
+            default -> facingLeft ? visual.standLeftTemplate : visual.standRightTemplate;
         };
     }
 }

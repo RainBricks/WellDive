@@ -1,15 +1,11 @@
 package com.WellDive.ecs.components;
 
-import com.WellDive.game.state.PlayerVisualState;
 import com.badlogic.ashley.core.Component;
 
+/**
+ * Component to identify the player entity.
+ */
 public class PlayerComponent implements Component {
-    public int hp;
-    public int mp;
-    public int maxMp;
     public int coins;
-    public float invincibilityRemaining;
-    public float recoilTimeRemaining;
     public boolean airAttackUnlocked;
-    public PlayerVisualState visualState = PlayerVisualState.STAND_RIGHT;
 }

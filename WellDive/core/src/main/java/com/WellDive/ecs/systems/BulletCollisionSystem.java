@@ -22,7 +22,9 @@ public class BulletCollisionSystem extends IteratingSystem {
     private final ComponentMapper<BulletComponent> bm = ComponentMapper.getFor(BulletComponent.class);
     private final ComponentMapper<CollisionComponent> cm = ComponentMapper.getFor(CollisionComponent.class);
     private final ComponentMapper<VelocityComponent> vm = ComponentMapper.getFor(VelocityComponent.class);
-    private final ComponentMapper<PlayerComponent> psm = ComponentMapper.getFor(PlayerComponent.class);
+
+    // Updated PlayerStats mapper
+    private final ComponentMapper<PlayerComponent> pm = ComponentMapper.getFor(PlayerComponent.class);
 
     private final CollisionSystem collisionSystem;
     private final Family enemyFamily;
@@ -44,38 +46,30 @@ public class BulletCollisionSystem extends IteratingSystem {
         CollisionComponent collision = cm.get(bulletEntity);
         VelocityComponent velocity = vm.get(bulletEntity);
 
-        // 1. Update distance
+        // Update distance
         float vx = velocity.vx;
         float vy = velocity.vy;
         float stepDist = (float) Math.sqrt(vx * vx + vy * vy) * deltaTime;
         bullet.distanceTravelled += stepDist;
 
-        // 2. Tracking and Path Computation
         if (bullet.firstFrame) {
             bullet.lastX = transform.x;
             bullet.lastY = transform.y;
             bullet.firstFrame = false;
         }
 
-        // We use a bounds that covers the current position AND the previous position
         float minX = Math.min(transform.x, bullet.lastX);
         float minY = Math.min(transform.y, bullet.lastY);
         float maxX = Math.max(transform.x + collision.width, bullet.lastX + collision.width);
         float maxY = Math.max(transform.y + collision.height, bullet.lastY + collision.height);
 
         bulletPathBounds.set(minX, minY, maxX - minX, maxY - minY);
+        bulletPathBounds.x -= 1f; bulletPathBounds.y -= 1f;
+        bulletPathBounds.width += 2f; bulletPathBounds.height += 2f;
 
-        // Add a small 2px padding to the check area to ensure we catch nearby tiles
-        bulletPathBounds.x -= 1f;
-        bulletPathBounds.y -= 1f;
-        bulletPathBounds.width += 2f;
-        bulletPathBounds.height += 2f;
-
-        // Update tracking for next frame
         bullet.lastX = transform.x;
         bullet.lastY = transform.y;
 
-        // 3. Range check
         if (bullet.distanceTravelled >= bullet.maxDistance) {
             getEngine().removeEntity(bulletEntity);
             return;
@@ -90,6 +84,7 @@ public class BulletCollisionSystem extends IteratingSystem {
                 if (!enemy.alive) continue;
 
                 TransformComponent etc = tm.get(enemyEntity);
+                CollisionComponent ecc = cm.get(enemyEntity);
                 Rectangle enemyHitBounds = BoundsUtils.getWorldBounds(etc.x, etc.y, enemy.hitLocalBounds);
 
                 if (bulletPathBounds.overlaps(enemyHitBounds)) {
@@ -106,22 +101,20 @@ public class BulletCollisionSystem extends IteratingSystem {
         if (breakableHit != null && breakableHit.cellX >= 0) {
             collisionSystem.getBreakableLayer().setCell(breakableHit.cellX, breakableHit.cellY, null);
             getEngine().removeEntity(bulletEntity);
-            Gdx.app.log(TAG, "Bullet destroyed breakable tile");
             return;
         }
 
         // 6. Solid Terrain check
         if (collisionSystem.collidesWithTerrain(bulletPathBounds)) {
             getEngine().removeEntity(bulletEntity);
-            Gdx.app.log(TAG, "Bullet hit solid wall");
         }
     }
 
     private void awardCoins(int amount) {
         ImmutableArray<Entity> players = getEngine().getEntitiesFor(playerFamily);
         if (players.size() > 0) {
-            PlayerComponent stats = psm.get(players.get(0));
-            stats.coins += amount;
+            PlayerComponent ps = pm.get(players.get(0));
+            ps.coins += amount;
         }
     }
 }

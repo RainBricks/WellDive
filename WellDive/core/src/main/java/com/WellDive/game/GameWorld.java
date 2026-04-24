@@ -31,7 +31,11 @@ public class GameWorld {
     private final CameraSystem cameraSystem;
 
     private final Entity playerEntity;
-    private final PlayerComponent playerStats;
+
+    // Explicit references to granular components for UI/External access
+    private final HealthComponent playerHealth;
+    private final ManaComponent playerMana;
+    private final PlayerComponent player;
     private final CollisionComponent playerCollision;
 
     private final RenderSystem renderSystem;
@@ -39,7 +43,7 @@ public class GameWorld {
     private final Array<Rectangle> minimapAntBounds = new Array<>();
 
     public GameWorld(TouchControl touchControl, SpriteBatch batch) {
-        Gdx.app.log(TAG, "Initializing GameWorld");
+        Gdx.app.log(TAG, "Initializing GameWorld (Granular ECS Mode)");
         this.engine = new Engine();
         this.mapSystem = new MapSystem();
 
@@ -53,7 +57,7 @@ public class GameWorld {
 
         ObjectLoader objectLoader = new ObjectLoader();
 
-        // Initialize Systems
+        // 1. Systems Registration
         engine.addSystem(new PlayerControlSystem(touchControl, collisionSystem));
         engine.addSystem(new WeaponSystem());
         engine.addSystem(new EnemyAiSystem(collisionSystem));
@@ -64,24 +68,28 @@ public class GameWorld {
         renderSystem = new RenderSystem(batch);
         engine.addSystem(renderSystem);
 
-        // Create Player
+        // 2. Create Granular Player
         playerEntity = createPlayer(objectLoader, mapMetrics);
-        playerStats = playerEntity.getComponent(PlayerComponent.class);
+
+        // Cache references AFTER creation
+        playerHealth = playerEntity.getComponent(HealthComponent.class);
+        playerMana = playerEntity.getComponent(ManaComponent.class);
+        player = playerEntity.getComponent(PlayerComponent.class);
         playerCollision = playerEntity.getComponent(CollisionComponent.class);
 
+        // 3. Dependent Systems
         engine.addSystem(new EnemyContactSystem(playerEntity, mapMetrics.jumpLaunchSpeed));
         engine.addSystem(new CollectionSystem(playerEntity));
 
         engine.addEntity(playerEntity);
-        Gdx.app.log(TAG, "Player entity created");
+        Gdx.app.log(TAG, "Player successfully initialized with granular components");
 
-        // Create Enemies (Ants) from map
+        // 4. Map Population
         Array<AntState> loadedAnts = objectLoader.loadAnts(mapSystem.getEnemiesLayer());
         for (AntState ant : loadedAnts) {
             engine.addEntity(createEnemy(ant, mapMetrics.antMoveSpeed));
         }
 
-        // Create Collectibles (Gems) from Map
         Array<GemState> loadedGems = objectLoader.loadGems(mapSystem.getObjectsLayer());
         for (GemState gem : loadedGems) {
             engine.addEntity(createGem(gem));
@@ -99,14 +107,24 @@ public class GameWorld {
 
         Entity entity = engine.createEntity();
 
-        PlayerComponent stats = new PlayerComponent();
-        objectLoader.initializePlayerState(startTemplate, stats);
-        stats.hp = 10;
-        entity.add(stats);
+        // Separate logical components
+        HealthComponent hc = new HealthComponent();
+        ManaComponent mc = new ManaComponent();
+        PlayerComponent pc = new PlayerComponent();
+        StateComponent sc = new StateComponent();
+
+        objectLoader.initializePlayerState(startTemplate, hc, mc, pc, sc);
+
+        entity.add(new PlayerComponent()); // Tag
+        entity.add(hc);
+        entity.add(mc);
+        entity.add(pc);
+        entity.add(sc);
 
         TransformComponent tc = new TransformComponent();
         tc.x = startTemplate.getX();
         tc.y = startTemplate.getY();
+        tc.facingLeft = false;
         entity.add(tc);
 
         entity.add(new VelocityComponent());
@@ -120,7 +138,6 @@ public class GameWorld {
         jc.jumpHoldRemaining = 0f;
         jc.jumpHoldSpeed = mapMetrics.tileHeight * JUMP_HOLD_SPEED_TILES;
         entity.add(jc);
-
 
         CollisionComponent cc = new CollisionComponent();
         cc.width = pWidth;
@@ -136,14 +153,11 @@ public class GameWorld {
         vc.airTemplate = templates.airTemplate;
         entity.add(vc);
 
-        // Add Weapon and Firearm Components correctly
         WeaponComponent wc = new WeaponComponent();
         wc.attackInterval = FIRE_INTERVAL_SECONDS;
         wc.recoilForce = PLAYER_RECOIL_UPWARD_FORCE;
         entity.add(wc);
 
-        // Add Firearm Component
-        // TODO: Extend to support multiple weapons
         FirearmComponent fc = new FirearmComponent();
         BulletTemplates bulletTemplates = objectLoader.loadBulletTemplate(mapSystem.getPlayerLayer());
         fc.bulletTemplate = new TiledMapTileMapObject(bulletTemplates.tile, false, false);
@@ -235,7 +249,6 @@ public class GameWorld {
         Rectangle playerBounds = getPlayerBounds();
         cameraSystem.update(camera, playerBounds, WORLD_CAMERA_ZOOM);
         mapSystem.render(camera);
-
         renderSystem.render(camera);
     }
 
@@ -243,7 +256,10 @@ public class GameWorld {
         mapSystem.dispose();
     }
 
-    public PlayerComponent getPlayerStats() { return playerStats; }
+    // Getters
+    public HealthComponent getPlayerHealth() { return playerHealth; }
+    public ManaComponent getPlayerMana() { return playerMana; }
+    public PlayerComponent getPlayer() { return player; }
     public MapSystem getMapSystem() { return mapSystem; }
 
     public Rectangle getPlayerBounds() {
@@ -256,7 +272,6 @@ public class GameWorld {
         for (Entity gemEntity : engine.getEntitiesFor(Family.all(CollectibleComponent.class, TransformComponent.class).get())) {
             CollectibleComponent gem = gemEntity.getComponent(CollectibleComponent.class);
             TransformComponent tc = gemEntity.getComponent(TransformComponent.class);
-            CollisionComponent cc = gemEntity.getComponent(CollisionComponent.class);
             if (!gem.collected) {
                 minimapGemBounds.add(BoundsUtils.getWorldBounds(tc.x, tc.y, gem.localBounds));
             }
@@ -269,7 +284,6 @@ public class GameWorld {
         for (Entity enemyEntity : engine.getEntitiesFor(Family.all(EnemyComponent.class, TransformComponent.class).get())) {
             EnemyComponent enemy = enemyEntity.getComponent(EnemyComponent.class);
             TransformComponent tc = enemyEntity.getComponent(TransformComponent.class);
-            CollisionComponent cc = enemyEntity.getComponent(CollisionComponent.class);
             if (enemy.alive) {
                 minimapAntBounds.add(BoundsUtils.getWorldBounds(tc.x, tc.y, enemy.bodyLocalBounds));
             }

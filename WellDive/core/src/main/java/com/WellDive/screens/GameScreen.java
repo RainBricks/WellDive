@@ -25,7 +25,7 @@ public class GameScreen extends BaseScreen {
     }
 
     private boolean shouldRestart() {
-        return world.getPlayerStats().hp <= 0;
+        return world.getPlayerHealth().hp <= 0;
     }
 
     @Override
@@ -86,9 +86,9 @@ public class GameScreen extends BaseScreen {
             game.getBatch(),
             uiCamera.viewportWidth,
             uiCamera.viewportHeight,
-            world.getPlayerStats().hp,
-            world.getPlayerStats().mp,
-            world.getPlayerStats().coins
+            world.getPlayerHealth().hp,
+            world.getPlayerMana().mp,
+            world.getPlayer().coins
         );
         touchControl.draw(game.getBatch());
         game.getBatch().end();

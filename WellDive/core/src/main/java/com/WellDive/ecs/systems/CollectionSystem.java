@@ -21,9 +21,9 @@ public class CollectionSystem extends IteratingSystem {
     private final ComponentMapper<TransformComponent> tm = ComponentMapper.getFor(TransformComponent.class);
     private final ComponentMapper<CollectibleComponent> colm = ComponentMapper.getFor(CollectibleComponent.class);
     private final ComponentMapper<CollisionComponent> clm = ComponentMapper.getFor(CollisionComponent.class);
+    private final ComponentMapper<PlayerComponent> pm = ComponentMapper.getFor(PlayerComponent.class);
 
     private final Entity playerEntity;
-    private final ComponentMapper<PlayerComponent> sm = ComponentMapper.getFor(PlayerComponent.class);
 
     public CollectionSystem(Entity playerEntity) {
         super(Family.all(CollectibleComponent.class, TransformComponent.class, CollisionComponent.class).get());
@@ -38,7 +38,7 @@ public class CollectionSystem extends IteratingSystem {
 
         TransformComponent playerTransform = tm.get(playerEntity);
         CollisionComponent playerCollision = clm.get(playerEntity);
-        PlayerComponent playerStats = sm.get(playerEntity);
+        PlayerComponent player = pm.get(playerEntity);
 
         // Calculate player bounds
         Rectangle playerBounds = BoundsUtils.getWorldBounds(
@@ -60,9 +60,9 @@ public class CollectionSystem extends IteratingSystem {
         if (playerBounds.overlaps(collectBounds)) {
             Gdx.app.log(TAG, "Item collected! Value: " + collectible.value);
             collectible.collected = true;
-            playerStats.coins += collectible.value;
-
-            // Mark for removal from engine (handled in GameWorld update or by adding a removal system)
+            if (player != null) {
+                player.coins += collectible.value;
+            }
         }
     }
 }
