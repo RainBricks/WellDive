@@ -35,8 +35,6 @@ public class GameWorld {
     private final CollisionComponent playerCollision;
 
     private final RenderSystem renderSystem;
-
-    private final float jumpLaunchSpeed;
     private final Array<Rectangle> minimapGemBounds = new Array<>();
     private final Array<Rectangle> minimapAntBounds = new Array<>();
 
@@ -46,7 +44,6 @@ public class GameWorld {
         this.mapSystem = new MapSystem();
 
         MapMetrics mapMetrics = mapSystem.getMapMetrics();
-        this.jumpLaunchSpeed = mapMetrics.jumpLaunchSpeed;
 
         CollisionSystem collisionSystem = new CollisionSystem(
             mapMetrics.tileWidth, mapMetrics.tileHeight,
@@ -72,7 +69,7 @@ public class GameWorld {
         playerStats = playerEntity.getComponent(PlayerComponent.class);
         playerCollision = playerEntity.getComponent(CollisionComponent.class);
 
-        // Collection system needs player reference
+        engine.addSystem(new EnemyContactSystem(playerEntity, mapMetrics.jumpLaunchSpeed));
         engine.addSystem(new CollectionSystem(playerEntity));
 
         engine.addEntity(playerEntity);
@@ -214,7 +211,6 @@ public class GameWorld {
 
     public void update(float delta) {
         engine.update(delta);
-        resolveAntInteractions();
         cleanupEntities();
     }
 
@@ -237,42 +233,6 @@ public class GameWorld {
         mapSystem.render(camera);
 
         renderSystem.render(camera);
-    }
-
-    private void resolveAntInteractions() {
-        VelocityComponent pvc = playerEntity.getComponent(VelocityComponent.class);
-        Rectangle playerBounds = getPlayerBounds();
-
-        Rectangle stompBounds = new Rectangle(
-            playerBounds.x + GROUND_SENSOR_INSET,
-            playerBounds.y - GROUND_SENSOR_HEIGHT,
-            Math.max(1f, playerBounds.width - GROUND_SENSOR_INSET * 2f),
-            GROUND_SENSOR_HEIGHT * 2f
-        );
-
-        for (Entity enemyEntity : engine.getEntitiesFor(Family.all(EnemyComponent.class, TransformComponent.class).get())) {
-            EnemyComponent enemy = enemyEntity.getComponent(EnemyComponent.class);
-            TransformComponent etc = enemyEntity.getComponent(TransformComponent.class);
-            CollisionComponent ecc = enemyEntity.getComponent(CollisionComponent.class);
-
-            if (!enemy.alive) continue;
-
-            Rectangle antTopBounds = BoundsUtils.getWorldBounds(etc.x, etc.y, ecc.width, enemy.topLocalBounds, etc.facingLeft);
-            if (pvc.vy <= 0f && stompBounds.overlaps(antTopBounds)) {
-                enemy.alive = false;
-                playerStats.coins += 5;
-                pvc.vy = jumpLaunchSpeed * PLAYER_STOMP_BOUNCE_FACTOR;
-                return;
-            }
-
-            if (playerStats.invincibilityRemaining <= 0f) {
-                Rectangle antBodyBounds = BoundsUtils.getWorldBounds(etc.x, etc.y, ecc.width, enemy.bodyLocalBounds, etc.facingLeft);
-                if (playerBounds.overlaps(antBodyBounds)) {
-                    playerStats.hp = Math.max(0, playerStats.hp - 1);
-                    playerStats.invincibilityRemaining = PLAYER_INVINCIBILITY_SECONDS;
-                }
-            }
-        }
     }
 
     public void dispose() {
