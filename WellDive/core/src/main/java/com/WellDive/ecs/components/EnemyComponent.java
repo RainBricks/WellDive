@@ -14,4 +14,4 @@ public class EnemyComponent implements Component {
     public Rectangle bodyLocalBounds;
     public Rectangle topLocalBounds;
     public Rectangle hitLocalBounds;
-}
+}// TODO: These Rectangles should not exist here
