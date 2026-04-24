@@ -64,6 +64,7 @@ public class EnemyContactSystem extends IteratingSystem {
         TransformComponent et = tm.get(enemyEntity);
         CollisionComponent ec = cm.get(enemyEntity);
         Rectangle enemyTopBounds = BoundsUtils.getWorldBounds(et.x, et.y, enemy.topLocalBounds);
+        // TODO: Why ec is never used!
 
         // Stomp Logic
         if (pv.vy <= 0f && stompBounds.overlaps(enemyTopBounds)) {

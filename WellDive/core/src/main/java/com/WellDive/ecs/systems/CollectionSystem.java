@@ -50,6 +50,7 @@ public class CollectionSystem extends IteratingSystem {
         // Calculate collectible bounds
         TransformComponent collectTransform = tm.get(collectibleEntity);
         CollisionComponent collectCollision = clm.get(collectibleEntity);
+        // TODO: Why this is never used!
 
         Rectangle collectBounds = BoundsUtils.getWorldBounds(
             collectTransform.x,

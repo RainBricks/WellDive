@@ -9,7 +9,6 @@ import com.badlogic.ashley.core.Entity;
 import com.badlogic.ashley.core.Family;
 import com.badlogic.ashley.systems.IteratingSystem;
 import com.badlogic.ashley.utils.ImmutableArray;
-import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.math.Rectangle;
 
 /**
@@ -87,6 +86,7 @@ public class BulletCollisionSystem extends IteratingSystem {
                 CollisionComponent ecc = cm.get(enemyEntity);
                 Rectangle enemyHitBounds = BoundsUtils.getWorldBounds(etc.x, etc.y, enemy.hitLocalBounds);
 
+                // TODO: ecc above should not exist! But why!
                 if (bulletPathBounds.overlaps(enemyHitBounds)) {
                     enemy.alive = false;
                     awardCoins(5);

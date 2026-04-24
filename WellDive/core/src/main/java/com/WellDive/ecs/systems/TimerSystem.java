@@ -12,7 +12,6 @@ import com.badlogic.ashley.systems.IteratingSystem;
 public class TimerSystem extends IteratingSystem {
     private final ComponentMapper<HealthComponent> hm = ComponentMapper.getFor(HealthComponent.class);
     private final ComponentMapper<WeaponComponent> wm = ComponentMapper.getFor(WeaponComponent.class);
-    private final ComponentMapper<StateComponent> sm = ComponentMapper.getFor(StateComponent.class);
 
     public TimerSystem() {
         // Match entities that have any of these time-based components
