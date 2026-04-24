@@ -8,4 +8,9 @@ public class JumpComponent implements Component {
     public float jumpMaxHeight;
     public float jumpLaunchSpeed;
     public float jumpThrustAcceleration;
+
+    public float maxJumpHoldTime;
+    public float jumpHoldRemaining;
+    public float jumpHoldSpeed;
 }
+

@@ -23,13 +23,16 @@ public final class GameConfig {
     public static final String ANT_OBJECT_NAME = "ant";
 
     // Gameplay tuning
+    public static final float MAX_JUMP_HOLD_SECONDS = 0.5f;
+    public static final float JUMP_HOLD_SPEED_TILES = 5f;
+    public static final float MAX_JUMP_RISE_SECONDS = 0.5f;
     public static final float PLAYER_MOVE_SPEED = 180f;
     public static final float ANT_MOVE_SPEED_TILES = 2f;
     public static final float JUMP_HEIGHT_TILES = 3f;
     public static final float GRAVITY_ACCELERATION_TILES = 24f;
     public static final float JUMP_LAUNCH_SPEED_TILES = 9f;
     public static final float JUMP_THRUST_ACCELERATION_TILES = 36f;
-    public static final float MAX_FALL_SPEED_TILES = 9f;
+    public static final float MAX_FALL_SPEED_TILES = 900f;
     public static final float BULLET_SPEED_TILES = 12f;
     public static final float BULLET_MAX_DISTANCE_TILES = 5f;
     public static final float FIRE_INTERVAL_SECONDS = 0.12f;

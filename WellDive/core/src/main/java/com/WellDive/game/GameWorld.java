@@ -123,9 +123,13 @@ public class GameWorld {
 
         JumpComponent jc = new JumpComponent();
         jc.jumpMaxHeight = mapMetrics.jumpMaxHeight;
-        jc.jumpLaunchSpeed = mapMetrics.jumpLaunchSpeed;
+        jc.jumpLaunchSpeed = mapMetrics.gravityAcceleration * MAX_JUMP_RISE_SECONDS;
         jc.jumpThrustAcceleration = mapMetrics.jumpThrustAcceleration;
+        jc.maxJumpHoldTime = MAX_JUMP_HOLD_SECONDS;
+        jc.jumpHoldRemaining = 0f;
+        jc.jumpHoldSpeed = mapMetrics.tileHeight * JUMP_HOLD_SPEED_TILES;
         entity.add(jc);
+
 
         CollisionComponent cc = new CollisionComponent();
         cc.width = pWidth;

@@ -69,26 +69,36 @@ public class PlayerControlSystem extends IteratingSystem {
             stats.visualState = PlayerVisualState.AIR;
         }
 
-        // Jump and Shooting Logic
+        if (grounded) {
+            jump.isJumping = false;
+            jump.jumpHoldRemaining = 0f;
+            stats.mp = stats.maxMp;
+            stats.airShotUnlocked = false;
+        }
+
         if (grounded && touchControl.isJumpJustPressed()) {
             velocity.vy = jump.jumpLaunchSpeed;
+            jump.isJumping = true;
             stats.airShotUnlocked = false;
-        } else if (!grounded && touchControl.isJumpJustPressed() && stats.airShotUnlocked) {
-            // Air shot (Fire bullet downwards)
+        } else if (!grounded && touchControl.isJumpJustPressed() && stats.airShotUnlocked && !jump.isJumping) {
             if (tryFireBullet(transform, collision, velocity, stats)) {
                 stats.airShotUnlocked = false;
             }
         }
 
-        // Reset air shot when letting go of button
-        if (!grounded && !touchControl.isJumpPressed()) {
+        if (jump.isJumping && !touchControl.isJumpPressed() && velocity.vy > 0f) {
+            velocity.vy = 0f; // 松手就立刻结束上升
+            jump.isJumping = false;
+        }
+
+        if (velocity.vy <= 0f) {
+            jump.isJumping = false; // 已经到顶或开始下落
+        }
+
+        if (!grounded && !touchControl.isJumpPressed() && !jump.isJumping) {
             stats.airShotUnlocked = true;
         }
 
-        if (grounded) {
-            stats.mp = stats.maxMp;
-            stats.airShotUnlocked = false;
-        }
 
         // Redundant timer logic was removed from here. Handled by TimerSystem.
     }
