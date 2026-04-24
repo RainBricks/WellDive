@@ -160,7 +160,7 @@ public class GameWorld {
 
         FirearmComponent fc = new FirearmComponent();
         BulletTemplates bulletTemplates = objectLoader.loadBulletTemplate(mapSystem.getPlayerLayer());
-        fc.bulletTemplate = new TiledMapTileMapObject(bulletTemplates.tile, false, false);
+        fc.bulletTemplate = bulletTemplates.tile;
         fc.bulletSpeed = mapMetrics.bulletSpeed;
         fc.bulletMaxDist = mapMetrics.bulletMaxDistance;
         entity.add(fc);
