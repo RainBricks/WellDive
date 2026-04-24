@@ -41,13 +41,7 @@ public class ObjectLoader {
     }
 
     public BulletTemplates loadBulletTemplate(MapLayer playerLayer) {
-        TiledMapTileMapObject bulletTemplateObject = findTileObject(playerLayer, BULLET_TEMPLATE_NAME);
-        TiledMapTile tile = bulletTemplateObject.getTile();
-        float width = getObjectWidth(bulletTemplateObject);
-        float height = getObjectHeight(bulletTemplateObject);
-        Rectangle localBounds = BoundsUtils.getCombinedLocalBounds(tile, width, height);
-
-        return new BulletTemplates(tile, width, height, localBounds);
+        return new BulletTemplates(findTileObject(playerLayer, BULLET_TEMPLATE_NAME));
     }
 
     public Array<GemState> loadGems(MapLayer objectsLayer) {
