@@ -3,7 +3,6 @@ package com.WellDive.game;
 import com.WellDive.ecs.components.*;
 import com.WellDive.ecs.systems.*;
 import com.WellDive.game.map.MapMetrics;
-import com.WellDive.game.state.AntState;
 import com.WellDive.game.state.GemState;
 import com.WellDive.systems.*;
 import com.WellDive.ui.TouchControl;
@@ -55,7 +54,7 @@ public class GameWorld {
 
         ObjectLoader objectLoader = new ObjectLoader();
 
-        // 1. Systems Registration
+        // Systems Registration
         engine.addSystem(new PlayerControlSystem(touchControl, collisionSystem));
         engine.addSystem(new WeaponSystem());
         engine.addSystem(new EnemyAiSystem(collisionSystem));
@@ -66,28 +65,29 @@ public class GameWorld {
         renderSystem = new RenderSystem(batch);
         engine.addSystem(renderSystem);
 
-        // 2. Create Granular Player
+        // Create Player
         playerEntity = createPlayer(objectLoader, mapMetrics);
 
-        // Cache references AFTER creation
+        // Store player components
         playerHealth = playerEntity.getComponent(HealthComponent.class);
         playerMana = playerEntity.getComponent(ManaComponent.class);
         player = playerEntity.getComponent(PlayerComponent.class);
         playerCollision = playerEntity.getComponent(CollisionComponent.class);
 
-        // 3. Dependent Systems
+        // Dependent Systems
         engine.addSystem(new EnemyContactSystem(playerEntity, mapMetrics.jumpLaunchSpeed));
         engine.addSystem(new CollectionSystem(playerEntity));
 
         engine.addEntity(playerEntity);
         Gdx.app.log(TAG, "Player successfully initialized with granular components");
 
-        // 4. Map Population
-        Array<AntState> loadedAnts = objectLoader.loadAnts(mapSystem.getEnemiesLayer());
-        for (AntState ant : loadedAnts) {
-            engine.addEntity(createEnemy(ant, mapMetrics.antMoveSpeed));
+        // Map Population
+        Array<TiledMapTileMapObject> loadedAnts = objectLoader.loadEnemies(ANT_OBJECT_NAME,mapSystem.getEnemiesLayer());
+        for (TiledMapTileMapObject ant : loadedAnts) {
+            engine.addEntity(createEnemy(objectLoader, mapMetrics.antMoveSpeed, ant));
         }
 
+        // TODO: Change this logic, we don't need GemState
         Array<GemState> loadedGems = objectLoader.loadGems(mapSystem.getObjectsLayer());
         for (GemState gem : loadedGems) {
             engine.addEntity(createGem(gem));
@@ -151,8 +151,7 @@ public class GameWorld {
         entity.add(wc);
 
         FirearmComponent fc = new FirearmComponent();
-        VisualComponent visualComponent = objectLoader.loadBulletVisualComponent(mapSystem.getPlayerLayer());
-        fc.bulletTemplate = visualComponent.standRightTemplate;
+        fc.bulletTemplate = objectLoader.loadBulletTemplate(mapSystem.getPlayerLayer());
         fc.bulletSpeed = mapMetrics.bulletSpeed;
         fc.bulletMaxDist = mapMetrics.bulletMaxDistance;
         entity.add(fc);
@@ -160,33 +159,33 @@ public class GameWorld {
         return entity;
     }
 
-    private Entity createEnemy(AntState ant, float moveSpeed) {
+    private Entity createEnemy(ObjectLoader objectLoader, float moveSpeed, TiledMapTileMapObject enemyTemplate) {
         Entity entity = engine.createEntity();
+
+        CollisionComponent cc = new CollisionComponent();
+        cc.width = objectLoader.getObjectWidth(enemyTemplate);
+        cc.height = objectLoader.getObjectHeight(enemyTemplate);
+        cc.localBounds = BoundsUtils.getNamedLocalBounds(enemyTemplate.getTile(), cc.width, cc.height, "bottom");
+        entity.add(cc);
 
         EnemyComponent enemy = new EnemyComponent();
         enemy.moveSpeed = moveSpeed;
-        enemy.bodyLocalBounds = ant.bodyLocalBounds;
-        enemy.topLocalBounds = ant.topLocalBounds;
-        enemy.hitLocalBounds = ant.hitLocalBounds;
+        enemy.bodyLocalBounds = BoundsUtils.getCombinedLocalBounds(enemyTemplate.getTile(), cc.width, cc.height);
+        enemy.topLocalBounds = BoundsUtils.getNamedLocalBounds(enemyTemplate.getTile(), cc.width, cc.height, "top");
+        enemy.hitLocalBounds = BoundsUtils.union(enemy.bodyLocalBounds, enemy.topLocalBounds);
         entity.add(enemy);
 
         TransformComponent tc = new TransformComponent();
-        tc.x = ant.x;
-        tc.y = ant.y;
-        tc.facingLeft = ant.facingLeft;
+        tc.x = enemyTemplate.getX();
+        tc.y = enemyTemplate.getY();
+        tc.facingLeft = enemyTemplate.isFlipHorizontally();
         entity.add(tc);
 
         entity.add(new VelocityComponent());
         entity.add(new GravityComponent());
 
-        CollisionComponent cc = new CollisionComponent();
-        cc.width = ant.width;
-        cc.height = ant.height;
-        cc.localBounds = ant.bodyLocalBounds;
-        entity.add(cc);
-
         VisualComponent vc = new VisualComponent();
-        vc.standRightTemplate = new TiledMapTileMapObject(ant.tile, false, false);
+        vc.standRightTemplate = new TiledMapTileMapObject(enemyTemplate.getTile(), false, false);
         entity.add(vc);
 
         return entity;

@@ -4,7 +4,6 @@ import static com.WellDive.game.GameConfig.*;
 
 import com.WellDive.ecs.components.*;
 import com.WellDive.game.state.GemState;
-import com.WellDive.game.state.AntState;
 import com.WellDive.game.state.VisualState;
 import com.WellDive.util.BoundsUtils;
 import com.badlogic.gdx.graphics.g2d.TextureRegion;
@@ -12,7 +11,6 @@ import com.badlogic.gdx.maps.MapLayer;
 import com.badlogic.gdx.maps.MapObject;
 import com.badlogic.gdx.maps.tiled.objects.TiledMapTileMapObject;
 import com.badlogic.gdx.maps.tiled.tiles.StaticTiledMapTile;
-import com.badlogic.gdx.math.Rectangle;
 import com.badlogic.gdx.utils.Array;
 
 public class ObjectLoader {
@@ -38,10 +36,8 @@ public class ObjectLoader {
         sc.visualState = VisualState.IDLE;
     }
 
-    public VisualComponent loadBulletVisualComponent(MapLayer playerLayer) {
-        VisualComponent vc = new VisualComponent();
-        vc.standRightTemplate = findTileObject(playerLayer, BULLET_TEMPLATE_NAME);
-        return vc;
+    public TiledMapTileMapObject loadBulletTemplate(MapLayer playerLayer) {
+        return findTileObject(playerLayer, BULLET_TEMPLATE_NAME);
     }
 
     public Array<GemState> loadGems(MapLayer objectsLayer) {
@@ -66,40 +62,15 @@ public class ObjectLoader {
         return loadedGems;
     }
 
-    public Array<AntState> loadAnts(MapLayer enemiesLayer) {
-        Array<AntState> loadedAnts = new Array<>();
+    public Array<TiledMapTileMapObject> loadEnemies(String name,MapLayer enemiesLayer) {
+        Array<TiledMapTileMapObject> loadedEnemies = new Array<>();
         for (MapObject mapObject : enemiesLayer.getObjects()) {
             if (!(mapObject instanceof TiledMapTileMapObject object)) continue;
             if (!object.isVisible() || object.getTile() == null) continue;
-            if (notMatchesObject(object, ANT_OBJECT_NAME, "enemy")) continue;
-
-            AntState ant = new AntState();
-            ant.tile = object.getTile();
-            ant.x = object.getX();
-            ant.y = object.getY();
-            ant.width = getObjectWidth(object);
-            ant.height = getObjectHeight(object);
-
-            ant.bodyLocalBounds = BoundsUtils.getNamedLocalBounds(ant.tile, ant.width, ant.height, "bottom");
-            if (ant.bodyLocalBounds == null) {
-                ant.bodyLocalBounds = BoundsUtils.getCombinedLocalBounds(ant.tile, ant.width, ant.height);
-            }
-
-            ant.topLocalBounds = BoundsUtils.getNamedLocalBounds(ant.tile, ant.width, ant.height, "top");
-            if (ant.topLocalBounds == null) {
-                ant.topLocalBounds = new Rectangle(
-                    ant.bodyLocalBounds.x,
-                    ant.bodyLocalBounds.y + ant.bodyLocalBounds.height * 0.55f,
-                    ant.bodyLocalBounds.width,
-                    ant.bodyLocalBounds.height * 0.45f
-                );
-            }
-
-            ant.hitLocalBounds = BoundsUtils.union(ant.bodyLocalBounds, ant.topLocalBounds);
-            ant.facingLeft = object.isFlipHorizontally();
-            loadedAnts.add(ant);
+            if (notMatchesObject(object, name, "enemy")) continue;
+            loadedEnemies.add(object);
         }
-        return loadedAnts;
+        return loadedEnemies;
     }
 
     private TiledMapTileMapObject findTileObject(MapLayer layer, String name) {
