@@ -125,8 +125,9 @@ public class GameWorld {
         for (Entity gemEntity : engine.getEntitiesFor(Family.all(CollectibleComponent.class, TransformComponent.class).get())) {
             CollectibleComponent gem = gemEntity.getComponent(CollectibleComponent.class);
             TransformComponent tc = gemEntity.getComponent(TransformComponent.class);
+            CollisionComponent cc = gemEntity.getComponent(CollisionComponent.class);
             if (!gem.collected) {
-                minimapGemBounds.add(BoundsUtils.getWorldBounds(tc.x, tc.y, gem.localBounds));
+                minimapGemBounds.add(BoundsUtils.getWorldBounds(tc.x, tc.y, cc.localBounds));
             }
         }
         return minimapGemBounds;

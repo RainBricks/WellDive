@@ -153,7 +153,6 @@ public class EntityFactory {
 
         CollectibleComponent collectible = new CollectibleComponent();
         collectible.value = objectLoader.getIntProperty(gemTemplate, "value", 1);
-        collectible.localBounds = cc.localBounds;
         gem.add(collectible);
 
         TransformComponent tc = new TransformComponent();

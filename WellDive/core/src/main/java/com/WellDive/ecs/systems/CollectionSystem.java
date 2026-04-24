@@ -55,7 +55,7 @@ public class CollectionSystem extends IteratingSystem {
         Rectangle collectBounds = BoundsUtils.getWorldBounds(
             collectTransform.x,
             collectTransform.y,
-            collectible.localBounds
+            collectCollision.localBounds
         );
 
         if (playerBounds.overlaps(collectBounds)) {
