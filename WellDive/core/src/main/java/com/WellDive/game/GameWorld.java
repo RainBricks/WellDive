@@ -5,7 +5,6 @@ import com.WellDive.ecs.systems.*;
 import com.WellDive.game.map.MapMetrics;
 import com.WellDive.game.state.AntState;
 import com.WellDive.game.state.GemState;
-import com.WellDive.game.template.BulletTemplates;
 import com.WellDive.systems.*;
 import com.WellDive.ui.TouchControl;
 import com.WellDive.util.BoundsUtils;
@@ -152,8 +151,8 @@ public class GameWorld {
         entity.add(wc);
 
         FirearmComponent fc = new FirearmComponent();
-        BulletTemplates bulletTemplates = objectLoader.loadBulletTemplate(mapSystem.getPlayerLayer());
-        fc.bulletTemplate = bulletTemplates.tile;
+        VisualComponent visualComponent = objectLoader.loadBulletVisualComponent(mapSystem.getPlayerLayer());
+        fc.bulletTemplate = visualComponent.standRightTemplate;
         fc.bulletSpeed = mapMetrics.bulletSpeed;
         fc.bulletMaxDist = mapMetrics.bulletMaxDistance;
         entity.add(fc);

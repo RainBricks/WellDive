@@ -6,7 +6,6 @@ import com.WellDive.ecs.components.*;
 import com.WellDive.game.state.GemState;
 import com.WellDive.game.state.AntState;
 import com.WellDive.game.state.VisualState;
-import com.WellDive.game.template.BulletTemplates;
 import com.WellDive.util.BoundsUtils;
 import com.badlogic.gdx.graphics.g2d.TextureRegion;
 import com.badlogic.gdx.maps.MapLayer;
@@ -39,8 +38,10 @@ public class ObjectLoader {
         sc.visualState = VisualState.IDLE;
     }
 
-    public BulletTemplates loadBulletTemplate(MapLayer playerLayer) {
-        return new BulletTemplates(findTileObject(playerLayer, BULLET_TEMPLATE_NAME));
+    public VisualComponent loadBulletVisualComponent(MapLayer playerLayer) {
+        VisualComponent vc = new VisualComponent();
+        vc.standRightTemplate = findTileObject(playerLayer, BULLET_TEMPLATE_NAME);
+        return vc;
     }
 
     public Array<GemState> loadGems(MapLayer objectsLayer) {
