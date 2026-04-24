@@ -90,9 +90,7 @@ public class PlayerControlSystem extends IteratingSystem {
             stats.airShotUnlocked = false;
         }
 
-        if (stats.fireCooldownRemaining > 0) {
-            stats.fireCooldownRemaining -= deltaTime;
-        }
+        // Redundant timer logic was removed from here. Handled by TimerSystem.
     }
 
     private boolean isGrounded(TransformComponent transform, CollisionComponent collision) {
@@ -140,7 +138,6 @@ public class PlayerControlSystem extends IteratingSystem {
         getEngine().addEntity(bullet);
 
         // ADD UPWARD RECOIL TO PLAYER
-        // After firing down, the player gets pushed up
         playerVelocity.vy = PLAYER_RECOIL_UPWARD_FORCE;
 
         // Update stats
