@@ -2,9 +2,9 @@ package com.WellDive.systems;
 
 import static com.WellDive.game.GameConfig.*;
 
+import com.WellDive.ecs.components.PlayerStatsComponent;
 import com.WellDive.game.state.AntState;
 import com.WellDive.game.state.GemState;
-import com.WellDive.game.state.PlayerState;
 import com.WellDive.game.state.PlayerVisualState;
 import com.WellDive.game.template.BulletTemplates;
 import com.WellDive.game.template.PlayerTemplates;
@@ -28,14 +28,13 @@ public class ObjectLoader {
         return new PlayerTemplates(standRight, standLeft, walkLeft, walkRight, inAir);
     }
 
-    public int initializePlayerState(TiledMapTileMapObject standRightTemplate, PlayerState playerState) {
-        playerState.x = standRightTemplate.getX();
-        playerState.y = standRightTemplate.getY();
-        playerState.hp = getIntProperty(standRightTemplate, "HP", 0);
-        playerState.mp = getIntProperty(standRightTemplate, "MP", 0);
-        playerState.coins = getIntProperty(standRightTemplate, "coins", 0);
-        playerState.visualState = PlayerVisualState.STAND_RIGHT;
-        return playerState.mp;
+    public int initializePlayerState(TiledMapTileMapObject standRightTemplate, PlayerStatsComponent playerStats) {
+        playerStats.hp = getIntProperty(standRightTemplate, "HP", 0);
+        playerStats.mp = getIntProperty(standRightTemplate, "MP", 0);
+        playerStats.maxMp = playerStats.mp;
+        playerStats.coins = getIntProperty(standRightTemplate, "coins", 0);
+        playerStats.visualState = PlayerVisualState.STAND_RIGHT;
+        return playerStats.mp;
     }
 
     public BulletTemplates loadBulletTemplate(MapLayer playerLayer) {

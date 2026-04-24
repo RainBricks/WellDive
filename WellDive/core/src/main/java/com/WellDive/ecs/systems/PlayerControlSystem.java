@@ -1,0 +1,153 @@
+package com.WellDive.ecs.systems;
+
+import com.WellDive.ecs.components.*;
+import com.WellDive.game.state.PlayerVisualState;
+import com.WellDive.ui.TouchControl;
+import com.WellDive.systems.CollisionSystem;
+import com.WellDive.util.BoundsUtils;
+import com.badlogic.ashley.core.ComponentMapper;
+import com.badlogic.ashley.core.Entity;
+import com.badlogic.ashley.core.Family;
+import com.badlogic.ashley.systems.IteratingSystem;
+import com.badlogic.gdx.Gdx;
+import com.badlogic.gdx.maps.tiled.objects.TiledMapTileMapObject;
+import com.badlogic.gdx.math.Rectangle;
+
+import static com.WellDive.game.GameConfig.*;
+
+public class PlayerControlSystem extends IteratingSystem {
+    private final ComponentMapper<TransformComponent> tm = ComponentMapper.getFor(TransformComponent.class);
+    private final ComponentMapper<VelocityComponent> vm = ComponentMapper.getFor(VelocityComponent.class);
+    private final ComponentMapper<JumpComponent> jm = ComponentMapper.getFor(JumpComponent.class);
+    private final ComponentMapper<PlayerStatsComponent> sm = ComponentMapper.getFor(PlayerStatsComponent.class);
+    private final ComponentMapper<CollisionComponent> cm = ComponentMapper.getFor(CollisionComponent.class);
+
+    private final TouchControl touchControl;
+    private final CollisionSystem collisionSystem;
+
+    private TiledMapTileMapObject bulletTemplate;
+    private float bulletSpeed;
+    private float bulletMaxDist;
+
+    public PlayerControlSystem(TouchControl touchControl, CollisionSystem collisionSystem,
+                               TiledMapTileMapObject bulletTemplate, float bulletSpeed, float bulletMaxDist) {
+        super(Family.all(PlayerComponent.class, TransformComponent.class, VelocityComponent.class, JumpComponent.class, PlayerStatsComponent.class).get());
+        this.touchControl = touchControl;
+        this.collisionSystem = collisionSystem;
+        this.bulletTemplate = bulletTemplate;
+        this.bulletSpeed = bulletSpeed;
+        this.bulletMaxDist = bulletMaxDist;
+    }
+
+    @Override
+    protected void processEntity(Entity entity, float deltaTime) {
+        TransformComponent transform = tm.get(entity);
+        VelocityComponent velocity = vm.get(entity);
+        JumpComponent jump = jm.get(entity);
+        PlayerStatsComponent stats = sm.get(entity);
+        CollisionComponent collision = cm.get(entity);
+
+        // 1. Horizontal Input
+        float horizontalDirection = 0f;
+        if (touchControl.isMoveLeftPressed()) horizontalDirection -= 1f;
+        if (touchControl.isMoveRightPressed()) horizontalDirection += 1f;
+        velocity.vx = horizontalDirection * PLAYER_MOVE_SPEED;
+
+        if (horizontalDirection < 0) {
+            transform.facingLeft = true;
+            stats.visualState = PlayerVisualState.WALK_LEFT;
+        } else if (horizontalDirection > 0) {
+            transform.facingLeft = false;
+            stats.visualState = PlayerVisualState.WALK_RIGHT;
+        } else {
+            stats.visualState = transform.facingLeft ? PlayerVisualState.STAND_LEFT : PlayerVisualState.STAND_RIGHT;
+        }
+
+        // 2. Grounded Check
+        boolean grounded = isGrounded(transform, collision);
+        if (!grounded) {
+            stats.visualState = PlayerVisualState.AIR;
+        }
+
+        // 3. Jump and Shooting Logic
+        if (grounded && touchControl.isJumpJustPressed()) {
+            velocity.vy = jump.jumpLaunchSpeed;
+            stats.airShotUnlocked = false;
+        } else if (!grounded && touchControl.isJumpJustPressed() && stats.airShotUnlocked) {
+            // Air shot (Fire bullet downwards)
+            if (tryFireBullet(transform, collision, velocity, stats)) {
+                stats.airShotUnlocked = false;
+            }
+        }
+
+        // 4. Reset air shot when letting go of button
+        if (!grounded && !touchControl.isJumpPressed()) {
+            stats.airShotUnlocked = true;
+        }
+
+        if (grounded) {
+            stats.mp = stats.maxMp;
+            stats.airShotUnlocked = false;
+        }
+
+        if (stats.fireCooldownRemaining > 0) {
+            stats.fireCooldownRemaining -= deltaTime;
+        }
+    }
+
+    private boolean isGrounded(TransformComponent transform, CollisionComponent collision) {
+        Rectangle bounds = BoundsUtils.getWorldBounds(transform.x, transform.y, collision.width, collision.localBounds, transform.facingLeft);
+        Rectangle sensor = new Rectangle(
+            bounds.x + GROUND_SENSOR_INSET,
+            bounds.y - GROUND_SENSOR_HEIGHT,
+            Math.max(1f, bounds.width - GROUND_SENSOR_INSET * 2f),
+            GROUND_SENSOR_HEIGHT
+        );
+        return collisionSystem.collidesWithTerrain(sensor);
+    }
+
+    private boolean tryFireBullet(TransformComponent transform, CollisionComponent collision, VelocityComponent playerVelocity, PlayerStatsComponent stats) {
+        if (stats.mp <= 0 || stats.fireCooldownRemaining > 0f) return false;
+
+        // Create Bullet Entity
+        Entity bullet = getEngine().createEntity();
+        BulletComponent bc = new BulletComponent();
+        bc.maxDistance = bulletMaxDist;
+        bc.fromPlayer = true;
+        bullet.add(bc);
+
+        TransformComponent btc = new TransformComponent();
+        Rectangle pBounds = BoundsUtils.getWorldBounds(transform.x, transform.y, collision.width, collision.localBounds, transform.facingLeft);
+
+        btc.x = pBounds.x + pBounds.width * 0.5f - bulletTemplate.getTile().getTextureRegion().getRegionWidth() * 0.5f;
+        btc.y = pBounds.y - bulletTemplate.getTile().getTextureRegion().getRegionHeight() - BULLET_SPAWN_OFFSET;
+        bullet.add(btc);
+
+        VelocityComponent bvc = new VelocityComponent();
+        bvc.vy = -bulletSpeed;
+        bullet.add(bvc);
+
+        CollisionComponent bcc = new CollisionComponent();
+        bcc.width = bulletTemplate.getTile().getTextureRegion().getRegionWidth();
+        bcc.height = bulletTemplate.getTile().getTextureRegion().getRegionHeight();
+        bcc.localBounds = BoundsUtils.getCombinedLocalBounds(bulletTemplate.getTile(), bcc.width, bcc.height);
+        bullet.add(bcc);
+
+        VisualComponent bvic = new VisualComponent();
+        bvic.standRightTemplate = bulletTemplate;
+        bullet.add(bvic);
+
+        getEngine().addEntity(bullet);
+
+        // 1. ADD UPWARD RECOIL TO PLAYER
+        // After firing down, the player gets pushed up
+        playerVelocity.vy = PLAYER_RECOIL_UPWARD_FORCE;
+
+        // 2. Update stats
+        stats.mp--;
+        stats.fireCooldownRemaining = FIRE_INTERVAL_SECONDS;
+
+        Gdx.app.log("PlayerControlSystem", "Bullet fired! Recoil applied.");
+        return true;
+    }
+}

@@ -29,6 +29,14 @@ public class CollisionSystem {
         this.unbreakableLayer = unbreakableLayer;
     }
 
+    public TiledMapTileLayer getBreakableLayer() {
+        return breakableLayer;
+    }
+
+    public TiledMapTileLayer getUnbreakableLayer() {
+        return unbreakableLayer;
+    }
+
     public boolean collidesWithTerrain(Rectangle bounds) {
         if (bounds.x < 0f || bounds.y < 0f
             || bounds.x + bounds.width > mapPixelWidth

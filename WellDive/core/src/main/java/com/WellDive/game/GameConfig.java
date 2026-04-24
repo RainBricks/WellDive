@@ -36,6 +36,9 @@ public final class GameConfig {
     public static final float FIRE_INTERVAL_SECONDS = 0.12f;
     public static final float FIRE_RECOIL_DURATION = 0.5f;
     public static final float PLAYER_INVINCIBILITY_SECONDS = 3f;
+    public static final float PLAYER_RECOIL_UPWARD_FORCE = 250f; // Force applied when firing downwards
+
+    // Rendering
 
     // Motion / collision / gameplay helpers
     public static final float MOTION_STEP = 1f;
@@ -48,6 +51,7 @@ public final class GameConfig {
     public static final float BULLET_SPAWN_OFFSET = 2f;
     public static final float PLAYER_STOMP_BOUNCE_FACTOR = 0.45f;
     public static final float INVINCIBILITY_BLINK_RATE = 12f;
+
     // Limits
     public static final int MAX_ACTIVE_BULLETS = 6;
     private GameConfig() {
