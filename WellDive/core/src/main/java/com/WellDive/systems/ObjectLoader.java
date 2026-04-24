@@ -3,8 +3,8 @@ package com.WellDive.systems;
 import static com.WellDive.game.GameConfig.*;
 
 import com.WellDive.ecs.components.*;
-import com.WellDive.game.state.AntState;
-import com.WellDive.game.state.GemState;
+import com.WellDive.ecs.components.AntState;
+import com.WellDive.ecs.components.GemState;
 import com.WellDive.game.state.VisualState;
 import com.WellDive.game.template.BulletTemplates;
 import com.WellDive.game.template.PlayerTemplates;
@@ -53,10 +53,9 @@ public class ObjectLoader {
     public Array<GemState> loadGems(MapLayer objectsLayer) {
         Array<GemState> loadedGems = new Array<>();
         for (MapObject mapObject : objectsLayer.getObjects()) {
-            if (!(mapObject instanceof TiledMapTileMapObject)) continue;
-            TiledMapTileMapObject object = (TiledMapTileMapObject) mapObject;
+            if (!(mapObject instanceof TiledMapTileMapObject object)) continue;
             if (!object.isVisible() || object.getTile() == null) continue;
-            if (!matchesObject(object, GEM_OBJECT_NAME, "gem")) continue;
+            if (notMatchesObject(object, GEM_OBJECT_NAME, "gem")) continue;
 
             GemState gem = new GemState();
             gem.tile = object.getTile();
@@ -76,10 +75,9 @@ public class ObjectLoader {
     public Array<AntState> loadAnts(MapLayer enemiesLayer) {
         Array<AntState> loadedAnts = new Array<>();
         for (MapObject mapObject : enemiesLayer.getObjects()) {
-            if (!(mapObject instanceof TiledMapTileMapObject)) continue;
-            TiledMapTileMapObject object = (TiledMapTileMapObject) mapObject;
+            if (!(mapObject instanceof TiledMapTileMapObject object)) continue;
             if (!object.isVisible() || object.getTile() == null) continue;
-            if (!matchesObject(object, ANT_OBJECT_NAME, "enemy")) continue;
+            if (notMatchesObject(object, ANT_OBJECT_NAME, "enemy")) continue;
 
             AntState ant = new AntState();
             ant.tile = object.getTile();
@@ -138,10 +136,10 @@ public class ObjectLoader {
         return flippedObject;
     }
 
-    private boolean matchesObject(TiledMapTileMapObject object, String expectedName, String expectedType) {
+    private boolean notMatchesObject(TiledMapTileMapObject object, String expectedName, String expectedType) {
         String name = object.getName();
         String type = object.getProperties().get("type", String.class);
-        return expectedName.equals(name) || expectedType.equals(type);
+        return !expectedName.equals(name) && !expectedType.equals(type);
     }
 
     public float getObjectWidth(TiledMapTileMapObject object) {
