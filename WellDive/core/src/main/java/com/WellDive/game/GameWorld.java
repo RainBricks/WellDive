@@ -61,6 +61,7 @@ public class GameWorld {
         engine.addSystem(new TimerSystem());
         engine.addSystem(new PhysicsSystem(collisionSystem, mapMetrics.gravityAcceleration, mapMetrics.maxFallSpeed));
         engine.addSystem(new BulletCollisionSystem(collisionSystem));
+        engine.addSystem(new EnemyDeathSystem());
 
         renderSystem = new RenderSystem(batch);
         engine.addSystem(renderSystem);
@@ -187,6 +188,11 @@ public class GameWorld {
         VisualComponent vc = new VisualComponent();
         vc.standRightTemplate = new TiledMapTileMapObject(enemyTemplate.getTile(), false, false);
         entity.add(vc);
+
+        HealthComponent hc = new HealthComponent();
+        hc.hp = 1;
+        hc.maxHp = 1;
+        entity.add(hc);
 
         return entity;
     }
