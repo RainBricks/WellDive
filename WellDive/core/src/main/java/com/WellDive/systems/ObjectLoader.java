@@ -3,8 +3,8 @@ package com.WellDive.systems;
 import static com.WellDive.game.GameConfig.*;
 
 import com.WellDive.ecs.components.*;
-import com.WellDive.ecs.components.AntState;
-import com.WellDive.ecs.components.GemState;
+import com.WellDive.game.state.GemState;
+import com.WellDive.game.state.AntState;
 import com.WellDive.game.state.VisualState;
 import com.WellDive.game.template.BulletTemplates;
 import com.WellDive.game.template.PlayerTemplates;
