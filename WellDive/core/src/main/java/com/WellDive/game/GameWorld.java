@@ -6,7 +6,6 @@ import com.WellDive.game.map.MapMetrics;
 import com.WellDive.game.state.AntState;
 import com.WellDive.game.state.GemState;
 import com.WellDive.game.template.BulletTemplates;
-import com.WellDive.game.template.PlayerTemplates;
 import com.WellDive.systems.*;
 import com.WellDive.ui.TouchControl;
 import com.WellDive.util.BoundsUtils;
