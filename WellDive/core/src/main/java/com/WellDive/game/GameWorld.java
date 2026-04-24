@@ -70,15 +70,11 @@ public class GameWorld {
 
         // Create enemies
         Array<TiledMapTileMapObject> loadedAnts = objectLoader.getObjects(mapSystem.getEnemiesLayer(), ANT_OBJECT_NAME, "enemy");
-        for (TiledMapTileMapObject ant : loadedAnts) {
-            entityFactory.createAnt(ant);// Entities are added inside factory
-        }
+        loadedAnts.forEach(entityFactory::createAnt);
 
         // Create gems
         Array<TiledMapTileMapObject> loadedGems = objectLoader.getObjects(mapSystem.getObjectsLayer(), GEM_OBJECT_NAME, "gem");
-        for (TiledMapTileMapObject gem : loadedGems) {
-            entityFactory.createGem(gem);
-        }
+        loadedGems.forEach(entityFactory::createGem);
 
         mapSystem.hideObjectLayers();
         cameraSystem = new CameraSystem(mapMetrics.mapPixelWidth, mapMetrics.mapPixelHeight);
