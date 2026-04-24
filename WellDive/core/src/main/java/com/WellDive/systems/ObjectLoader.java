@@ -157,7 +157,7 @@ public class ObjectLoader {
 
         TiledMapTileMapObject flippedObject = new TiledMapTileMapObject(flippedTile, true, false);
 
-        flippedObject.setName(original.getName() + "_Left");
+        flippedObject.setName(original.getName());
         flippedObject.setX(original.getX());
         flippedObject.setY(original.getY());
         flippedObject.getProperties().putAll(original.getProperties());
