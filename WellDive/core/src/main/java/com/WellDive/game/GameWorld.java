@@ -100,12 +100,15 @@ public class GameWorld {
     }
 
     private Entity createPlayer(ObjectLoader objectLoader, MapMetrics mapMetrics) {
-        PlayerTemplates templates = objectLoader.loadPlayerTemplates(mapSystem.getPlayerLayer());
-        TiledMapTileMapObject startTemplate = templates.standRightTemplate;
+        VisualComponent vc = objectLoader.loadPlayerVisualComponent(mapSystem.getPlayerLayer());
+        TiledMapTileMapObject startTemplate = vc.standRightTemplate;
         float pWidth = objectLoader.getObjectWidth(startTemplate);
         float pHeight = objectLoader.getObjectHeight(startTemplate);
 
         Entity entity = engine.createEntity();
+
+        // Add the visual component given by objectLoader
+        entity.add(vc);
 
         // Separate logical components
         HealthComponent hc = new HealthComponent();
@@ -115,7 +118,6 @@ public class GameWorld {
 
         objectLoader.initializePlayerState(startTemplate, hc, mc, pc, sc);
 
-        entity.add(new PlayerComponent()); // Tag
         entity.add(hc);
         entity.add(mc);
         entity.add(pc);
@@ -144,14 +146,6 @@ public class GameWorld {
         cc.height = pHeight;
         cc.localBounds = BoundsUtils.getCombinedLocalBounds(startTemplate.getTile(), pWidth, pHeight);
         entity.add(cc);
-
-        VisualComponent vc = new VisualComponent();
-        vc.standRightTemplate = templates.standRightTemplate;
-        vc.standLeftTemplate = templates.standLeftTemplate;
-        vc.walkLeftTemplate = templates.walkLeftTemplate;
-        vc.walkRightTemplate = templates.walkRightTemplate;
-        vc.airTemplate = templates.airTemplate;
-        entity.add(vc);
 
         WeaponComponent wc = new WeaponComponent();
         wc.attackInterval = FIRE_INTERVAL_SECONDS;

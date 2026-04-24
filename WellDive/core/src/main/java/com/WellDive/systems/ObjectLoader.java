@@ -20,14 +20,15 @@ import com.badlogic.gdx.utils.Array;
 
 public class ObjectLoader {
 
-    public PlayerTemplates loadPlayerTemplates(MapLayer playerLayer) {
-        TiledMapTileMapObject standRight = findTileObject(playerLayer, PLAYER_STAND_RIGHT_OBJECT_NAME);
-        TiledMapTileMapObject standLeft = findTileObject(playerLayer, PLAYER_STAND_LEFT_OBJECT_NAME);
-        TiledMapTileMapObject walkRight = findTileObject(playerLayer, PLAYER_WALK_RIGHT_OBJECT_NAME);
-        TiledMapTileMapObject walkLeft = findTileObject(playerLayer, PLAYER_WALK_LEFT_OBJECT_NAME);
-        TiledMapTileMapObject inAir = findTileObject(playerLayer, PLAYER_IN_AIR_OBJECT_NAME);
+    public VisualComponent loadPlayerVisualComponent(MapLayer playerLayer) {
+        VisualComponent visualComponent = new VisualComponent();
+        visualComponent.standRightTemplate = findTileObject(playerLayer, PLAYER_STAND_RIGHT_OBJECT_NAME);
+        visualComponent.standLeftTemplate = findTileObject(playerLayer, PLAYER_STAND_LEFT_OBJECT_NAME);
+        visualComponent.walkRightTemplate = findTileObject(playerLayer, PLAYER_WALK_RIGHT_OBJECT_NAME);
+        visualComponent.walkLeftTemplate = findTileObject(playerLayer, PLAYER_WALK_LEFT_OBJECT_NAME);
+        visualComponent.airTemplate = findTileObject(playerLayer, PLAYER_IN_AIR_OBJECT_NAME);
 
-        return new PlayerTemplates(standRight, standLeft, walkLeft, walkRight, inAir);
+        return visualComponent;
     }
 
     public void initializePlayerState(TiledMapTileMapObject template, HealthComponent hc, ManaComponent mc, PlayerComponent ps, StateComponent sc) {
