@@ -55,25 +55,19 @@ public class GameWorld {
         );
 
         ObjectLoader objectLoader = new ObjectLoader();
-        BulletTemplates bulletTemplates = objectLoader.loadBulletTemplate(mapSystem.getPlayerLayer());
-        TiledMapTileMapObject bulletTemplateObj = new TiledMapTileMapObject(bulletTemplates.tile, false, false);
 
-        // 1. Initialize Systems
-        engine.addSystem(new PlayerControlSystem(touchControl, collisionSystem,
-                                                 bulletTemplateObj, mapMetrics.bulletSpeed, mapMetrics.bulletMaxDistance));
+        // Initialize Systems
+        engine.addSystem(new PlayerControlSystem(touchControl, collisionSystem));
+        engine.addSystem(new WeaponSystem());
         engine.addSystem(new EnemyAiSystem(collisionSystem));
-
-        // Add TimerSystem to handle cooldowns and invincibility
         engine.addSystem(new TimerSystem());
-
-        // Pass gravity and maxFallSpeed to PhysicsSystem
         engine.addSystem(new PhysicsSystem(collisionSystem, mapMetrics.gravityAcceleration, mapMetrics.maxFallSpeed));
         engine.addSystem(new BulletCollisionSystem(collisionSystem));
 
         renderSystem = new RenderSystem(batch);
         engine.addSystem(renderSystem);
 
-        // 2. Create Player
+        // Create Player
         playerEntity = createPlayer(objectLoader, mapMetrics);
         playerStats = playerEntity.getComponent(PlayerComponent.class);
         playerCollision = playerEntity.getComponent(CollisionComponent.class);
@@ -84,13 +78,13 @@ public class GameWorld {
         engine.addEntity(playerEntity);
         Gdx.app.log(TAG, "Player entity created");
 
-        // 3. Create Enemies (Ants) from map
+        // Create Enemies (Ants) from map
         Array<AntState> loadedAnts = objectLoader.loadAnts(mapSystem.getEnemiesLayer());
         for (AntState ant : loadedAnts) {
             engine.addEntity(createEnemy(ant, mapMetrics.antMoveSpeed));
         }
 
-        // 4. Create Collectibles (Gems) from Map
+        // Create Collectibles (Gems) from Map
         Array<GemState> loadedGems = objectLoader.loadGems(mapSystem.getObjectsLayer());
         for (GemState gem : loadedGems) {
             engine.addEntity(createGem(gem));
@@ -140,6 +134,21 @@ public class GameWorld {
         vc.walkRightTemplate = templates.walkRightTemplate;
         vc.airTemplate = templates.airTemplate;
         entity.add(vc);
+
+        // Add Weapon and Firearm Components correctly
+        WeaponComponent wc = new WeaponComponent();
+        wc.attackInterval = FIRE_INTERVAL_SECONDS;
+        wc.recoilForce = PLAYER_RECOIL_UPWARD_FORCE;
+        entity.add(wc);
+
+        // Add Firearm Component
+        // TODO: Extend to support multiple weapons
+        FirearmComponent fc = new FirearmComponent();
+        BulletTemplates bulletTemplates = objectLoader.loadBulletTemplate(mapSystem.getPlayerLayer());
+        fc.bulletTemplate = new TiledMapTileMapObject(bulletTemplates.tile, false, false);
+        fc.bulletSpeed = mapMetrics.bulletSpeed;
+        fc.bulletMaxDist = mapMetrics.bulletMaxDistance;
+        entity.add(fc);
 
         return entity;
     }
@@ -204,24 +213,17 @@ public class GameWorld {
     }
 
     public void update(float delta) {
-        // Clean up: REMOVED manual timer decrement logic from here
-        // as it is now handled by TimerSystem in the engine.
-
-        // Core ECS Update
         engine.update(delta);
-
         resolveAntInteractions();
         cleanupEntities();
     }
 
     private void cleanupEntities() {
-        // Cleanup dead enemies
         for (Entity enemyEntity : engine.getEntitiesFor(Family.all(EnemyComponent.class).get())) {
             if (!enemyEntity.getComponent(EnemyComponent.class).alive) {
                 engine.removeEntity(enemyEntity);
             }
         }
-        // Cleanup collected gems
         for (Entity gemEntity : engine.getEntitiesFor(Family.all(CollectibleComponent.class).get())) {
             if (gemEntity.getComponent(CollectibleComponent.class).collected) {
                 engine.removeEntity(gemEntity);
@@ -255,7 +257,6 @@ public class GameWorld {
 
             if (!enemy.alive) continue;
 
-            // Try Stomp
             Rectangle antTopBounds = BoundsUtils.getWorldBounds(etc.x, etc.y, ecc.width, enemy.topLocalBounds, etc.facingLeft);
             if (pvc.vy <= 0f && stompBounds.overlaps(antTopBounds)) {
                 enemy.alive = false;
@@ -264,7 +265,6 @@ public class GameWorld {
                 return;
             }
 
-            // Damage player
             if (playerStats.invincibilityRemaining <= 0f) {
                 Rectangle antBodyBounds = BoundsUtils.getWorldBounds(etc.x, etc.y, ecc.width, enemy.bodyLocalBounds, etc.facingLeft);
                 if (playerBounds.overlaps(antBodyBounds)) {
