@@ -58,7 +58,7 @@ public class WeaponSystem extends IteratingSystem {
         VelocityComponent sv = vm.get(shooter);
 
         // Calculate spawn position
-        Rectangle pBounds = BoundsUtils.getWorldBounds(st.x, st.y, sc.width, sc.localBounds, st.facingLeft);
+        Rectangle pBounds = BoundsUtils.getWorldBounds(st.x, st.y, sc.localBounds);
         float bulletWidth = firearm.bulletTemplate.getTile().getTextureRegion().getRegionWidth();
         float bulletHeight = firearm.bulletTemplate.getTile().getTextureRegion().getRegionHeight();
 

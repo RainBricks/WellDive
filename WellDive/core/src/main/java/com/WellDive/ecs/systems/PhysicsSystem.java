@@ -60,9 +60,7 @@ public class PhysicsSystem extends IteratingSystem {
             Rectangle nextBounds = BoundsUtils.getWorldBounds(
                 transform.x + step,
                 transform.y,
-                collision.width,
-                collision.localBounds,
-                transform.facingLeft
+                collision.localBounds
             );
 
             if (collisionSystem.collidesWithTerrain(nextBounds)) {
@@ -83,9 +81,7 @@ public class PhysicsSystem extends IteratingSystem {
             Rectangle nextBounds = BoundsUtils.getWorldBounds(
                 transform.x,
                 transform.y + step,
-                collision.width,
-                collision.localBounds,
-                transform.facingLeft
+                collision.localBounds
             );
 
             if (collisionSystem.collidesWithTerrain(nextBounds)) {

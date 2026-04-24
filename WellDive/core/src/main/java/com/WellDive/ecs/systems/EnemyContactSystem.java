@@ -62,9 +62,7 @@ public class EnemyContactSystem extends IteratingSystem {
         Rectangle playerBounds = BoundsUtils.getWorldBounds(
             playerTransform.x,
             playerTransform.y,
-            playerCollision.width,
-            playerCollision.localBounds,
-            playerTransform.facingLeft
+            playerCollision.localBounds
         );
 
         Rectangle stompBounds = new Rectangle(
@@ -80,9 +78,7 @@ public class EnemyContactSystem extends IteratingSystem {
         Rectangle enemyTopBounds = BoundsUtils.getWorldBounds(
             enemyTransform.x,
             enemyTransform.y,
-            enemyCollision.width,
-            enemy.topLocalBounds,
-            enemyTransform.facingLeft
+            enemy.topLocalBounds
         );
 
         if (playerVelocity.vy <= 0f && stompBounds.overlaps(enemyTopBounds)) {
@@ -100,9 +96,7 @@ public class EnemyContactSystem extends IteratingSystem {
         Rectangle enemyBodyBounds = BoundsUtils.getWorldBounds(
             enemyTransform.x,
             enemyTransform.y,
-            enemyCollision.width,
-            enemy.bodyLocalBounds,
-            enemyTransform.facingLeft
+            enemy.bodyLocalBounds
         );
 
         if (playerBounds.overlaps(enemyBodyBounds)) {

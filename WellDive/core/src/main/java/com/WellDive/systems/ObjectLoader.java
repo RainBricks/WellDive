@@ -9,10 +9,12 @@ import com.WellDive.game.state.PlayerVisualState;
 import com.WellDive.game.template.BulletTemplates;
 import com.WellDive.game.template.PlayerTemplates;
 import com.WellDive.util.BoundsUtils;
+import com.badlogic.gdx.graphics.g2d.TextureRegion;
 import com.badlogic.gdx.maps.MapLayer;
 import com.badlogic.gdx.maps.MapObject;
 import com.badlogic.gdx.maps.tiled.TiledMapTile;
 import com.badlogic.gdx.maps.tiled.objects.TiledMapTileMapObject;
+import com.badlogic.gdx.maps.tiled.tiles.StaticTiledMapTile;
 import com.badlogic.gdx.math.Rectangle;
 import com.badlogic.gdx.utils.Array;
 
@@ -20,21 +22,20 @@ public class ObjectLoader {
 
     public PlayerTemplates loadPlayerTemplates(MapLayer playerLayer) {
         TiledMapTileMapObject standRight = findTileObject(playerLayer, PLAYER_STAND_RIGHT_OBJECT_NAME);
-        TiledMapTileMapObject standLeft = findOptionalTileObject(playerLayer, PLAYER_STAND_LEFT_OBJECT_NAME, standRight);
-        TiledMapTileMapObject walkLeft = findOptionalTileObject(playerLayer, PLAYER_WALK_LEFT_OBJECT_NAME, standLeft);
-        TiledMapTileMapObject walkRight = findOptionalTileObject(playerLayer, PLAYER_WALK_RIGHT_OBJECT_NAME, standRight);
-        TiledMapTileMapObject inAir = findOptionalTileObject(playerLayer, PLAYER_IN_AIR_OBJECT_NAME, standRight);
+        TiledMapTileMapObject standLeft = findTileObject(playerLayer, PLAYER_STAND_LEFT_OBJECT_NAME);
+        TiledMapTileMapObject walkRight = findTileObject(playerLayer, PLAYER_WALK_RIGHT_OBJECT_NAME);
+        TiledMapTileMapObject walkLeft = findTileObject(playerLayer, PLAYER_WALK_LEFT_OBJECT_NAME);
+        TiledMapTileMapObject inAir = findTileObject(playerLayer, PLAYER_IN_AIR_OBJECT_NAME);
 
         return new PlayerTemplates(standRight, standLeft, walkLeft, walkRight, inAir);
     }
 
-    public int initializePlayerState(TiledMapTileMapObject standRightTemplate, PlayerComponent playerStats) {
+    public void initializePlayerState(TiledMapTileMapObject standRightTemplate, PlayerComponent playerStats) {
         playerStats.hp = getIntProperty(standRightTemplate, "HP", 0);
         playerStats.mp = getIntProperty(standRightTemplate, "MP", 0);
         playerStats.maxMp = playerStats.mp;
         playerStats.coins = getIntProperty(standRightTemplate, "coins", 0);
         playerStats.visualState = PlayerVisualState.STAND_RIGHT;
-        return playerStats.mp;
     }
 
     public BulletTemplates loadBulletTemplate(MapLayer playerLayer) {
@@ -132,19 +133,38 @@ public class ObjectLoader {
     private TiledMapTileMapObject findTileObject(MapLayer layer, String name) {
         for (MapObject mapObject : layer.getObjects()) {
             if (mapObject instanceof TiledMapTileMapObject && name.equals(mapObject.getName())) {
+                if(((TiledMapTileMapObject) mapObject).isFlipHorizontally())
+                    return createFlippedTemplate((TiledMapTileMapObject) mapObject);
                 return (TiledMapTileMapObject) mapObject;
             }
         }
         throw new IllegalStateException("Missing map object: " + name);
     }
 
-    private TiledMapTileMapObject findOptionalTileObject(MapLayer layer, String name, TiledMapTileMapObject fallback) {
-        for (MapObject mapObject : layer.getObjects()) {
-            if (mapObject instanceof TiledMapTileMapObject && name.equals(mapObject.getName())) {
-                return (TiledMapTileMapObject) mapObject;
-            }
-        }
-        return fallback;
+
+    // Flip object
+    private TiledMapTileMapObject createFlippedTemplate(TiledMapTileMapObject original) {
+        if (original == null) return null;
+
+        TextureRegion originalRegion = original.getTile().getTextureRegion();
+
+        TextureRegion flippedRegion = new TextureRegion(originalRegion);
+        flippedRegion.flip(true, false);
+
+        StaticTiledMapTile flippedTile = new StaticTiledMapTile(flippedRegion);
+        flippedTile.setId(original.getTile().getId());
+        flippedTile.getProperties().putAll(original.getTile().getProperties());
+
+        TiledMapTileMapObject flippedObject = new TiledMapTileMapObject(flippedTile, true, false);
+
+        flippedObject.setName(original.getName() + "_Left");
+        flippedObject.setX(original.getX());
+        flippedObject.setY(original.getY());
+        flippedObject.getProperties().putAll(original.getProperties());
+
+        flippedObject.setFlipHorizontally(true);
+
+        return flippedObject;
     }
 
     private boolean matchesObject(TiledMapTileMapObject object, String expectedName, String expectedType) {

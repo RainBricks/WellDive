@@ -248,7 +248,7 @@ public class GameWorld {
 
     public Rectangle getPlayerBounds() {
         TransformComponent tc = playerEntity.getComponent(TransformComponent.class);
-        return BoundsUtils.getWorldBounds(tc.x, tc.y, playerCollision.width, playerCollision.localBounds, tc.facingLeft);
+        return BoundsUtils.getWorldBounds(tc.x, tc.y, playerCollision.localBounds);
     }
 
     public Array<Rectangle> getMinimapGemBounds() {
@@ -258,7 +258,7 @@ public class GameWorld {
             TransformComponent tc = gemEntity.getComponent(TransformComponent.class);
             CollisionComponent cc = gemEntity.getComponent(CollisionComponent.class);
             if (!gem.collected) {
-                minimapGemBounds.add(BoundsUtils.getWorldBounds(tc.x, tc.y, cc.width, gem.localBounds, tc.facingLeft));
+                minimapGemBounds.add(BoundsUtils.getWorldBounds(tc.x, tc.y, gem.localBounds));
             }
         }
         return minimapGemBounds;
@@ -271,7 +271,7 @@ public class GameWorld {
             TransformComponent tc = enemyEntity.getComponent(TransformComponent.class);
             CollisionComponent cc = enemyEntity.getComponent(CollisionComponent.class);
             if (enemy.alive) {
-                minimapAntBounds.add(BoundsUtils.getWorldBounds(tc.x, tc.y, cc.width, enemy.bodyLocalBounds, tc.facingLeft));
+                minimapAntBounds.add(BoundsUtils.getWorldBounds(tc.x, tc.y, enemy.bodyLocalBounds));
             }
         }
         return minimapAntBounds;

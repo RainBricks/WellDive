@@ -11,6 +11,6 @@ public class PlayerComponent implements Component {
     public float invincibilityRemaining;
     public float fireCooldownRemaining;
     public float recoilTimeRemaining;
-    public boolean airShotUnlocked;
+    public boolean airAttackUnlocked;
     public PlayerVisualState visualState = PlayerVisualState.STAND_RIGHT;
 }

@@ -44,9 +44,7 @@ public class CollectionSystem extends IteratingSystem {
         Rectangle playerBounds = BoundsUtils.getWorldBounds(
             playerTransform.x,
             playerTransform.y,
-            playerCollision.width,
-            playerCollision.localBounds,
-            playerTransform.facingLeft
+            playerCollision.localBounds
         );
 
         // Calculate collectible bounds
@@ -56,9 +54,7 @@ public class CollectionSystem extends IteratingSystem {
         Rectangle collectBounds = BoundsUtils.getWorldBounds(
             collectTransform.x,
             collectTransform.y,
-            collectCollision.width,
-            collectible.localBounds,
-            collectTransform.facingLeft
+            collectible.localBounds
         );
 
         if (playerBounds.overlaps(collectBounds)) {

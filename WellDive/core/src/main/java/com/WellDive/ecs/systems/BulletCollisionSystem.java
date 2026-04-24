@@ -90,8 +90,7 @@ public class BulletCollisionSystem extends IteratingSystem {
                 if (!enemy.alive) continue;
 
                 TransformComponent etc = tm.get(enemyEntity);
-                CollisionComponent ecc = cm.get(enemyEntity);
-                Rectangle enemyHitBounds = BoundsUtils.getWorldBounds(etc.x, etc.y, ecc.width, enemy.hitLocalBounds, etc.facingLeft);
+                Rectangle enemyHitBounds = BoundsUtils.getWorldBounds(etc.x, etc.y, enemy.hitLocalBounds);
 
                 if (bulletPathBounds.overlaps(enemyHitBounds)) {
                     enemy.alive = false;

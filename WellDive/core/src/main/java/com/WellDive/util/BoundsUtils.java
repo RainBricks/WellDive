@@ -41,20 +41,20 @@ public final class BoundsUtils {
         return combine(localBounds);
     }
 
+    /**
+     * Calculates the world-space bounds of an object.
+     * Note: Directional flipping is assumed to be handled at the data/template level
+     * (e.g., ObjectLoader providing pre-flipped tiles and local bounds).
+     */
     public static Rectangle getWorldBounds(
         float objectX,
         float objectY,
-        float objectWidth,
-        Rectangle localBounds,
-        boolean flipHorizontally
+        Rectangle localBounds
     ) {
-        float worldX = objectX + localBounds.x;
-        if (flipHorizontally) {
-            worldX = objectX + objectWidth - localBounds.x - localBounds.width;
-        }
-
+        // Since templates for different states (left/right) already have their
+        // respective localBounds calculated, we don't need additional mirroring here.
         return new Rectangle(
-            worldX,
+            objectX + localBounds.x,
             objectY + localBounds.y,
             localBounds.width,
             localBounds.height

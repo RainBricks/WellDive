@@ -66,12 +66,6 @@ public class RenderSystem extends IteratingSystem {
         float drawWidth = collision.width;
         float drawHeight = collision.height;
 
-        boolean flip = getFlip(template, stats, transform.facingLeft);
-        if (flip) {
-            drawX += drawWidth;
-            drawWidth = -drawWidth;
-        }
-
         batch.draw(
             template.getTile().getTextureRegion(),
             drawX,
@@ -96,11 +90,5 @@ public class RenderSystem extends IteratingSystem {
             case AIR -> visual.airTemplate;
             default -> visual.standRightTemplate;
         };
-    }
-
-    private boolean getFlip(TiledMapTileMapObject template, PlayerComponent stats, boolean facingLeft) {
-        if (stats == null) return false;
-        if (stats.visualState == PlayerVisualState.AIR) return facingLeft;
-        return template.isFlipHorizontally();
     }
 }
