@@ -3,7 +3,6 @@ package com.WellDive.game;
 import com.WellDive.ecs.components.*;
 import com.WellDive.ecs.systems.*;
 import com.WellDive.game.map.MapMetrics;
-import com.WellDive.game.map.TileHit;
 import com.WellDive.game.state.AntState;
 import com.WellDive.game.state.GemState;
 import com.WellDive.game.template.BulletTemplates;
@@ -17,7 +16,6 @@ import com.badlogic.ashley.core.Family;
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.graphics.OrthographicCamera;
 import com.badlogic.gdx.graphics.g2d.SpriteBatch;
-import com.badlogic.gdx.maps.MapLayer;
 import com.badlogic.gdx.maps.tiled.objects.TiledMapTileMapObject;
 import com.badlogic.gdx.math.Rectangle;
 import com.badlogic.gdx.utils.Array;
@@ -33,7 +31,7 @@ public class GameWorld {
     private final CameraSystem cameraSystem;
 
     private final Entity playerEntity;
-    private final PlayerStatsComponent playerStats;
+    private final PlayerComponent playerStats;
     private final CollisionComponent playerCollision;
 
     private final RenderSystem renderSystem;
@@ -77,7 +75,7 @@ public class GameWorld {
 
         // 2. Create Player
         playerEntity = createPlayer(objectLoader, mapMetrics);
-        playerStats = playerEntity.getComponent(PlayerStatsComponent.class);
+        playerStats = playerEntity.getComponent(PlayerComponent.class);
         playerCollision = playerEntity.getComponent(CollisionComponent.class);
 
         // Collection system needs player reference
@@ -109,9 +107,8 @@ public class GameWorld {
         float pHeight = objectLoader.getObjectHeight(startTemplate);
 
         Entity entity = engine.createEntity();
-        entity.add(new PlayerComponent());
 
-        PlayerStatsComponent stats = new PlayerStatsComponent();
+        PlayerComponent stats = new PlayerComponent();
         objectLoader.initializePlayerState(startTemplate, stats);
         stats.hp = 10;
         entity.add(stats);
@@ -282,7 +279,7 @@ public class GameWorld {
         mapSystem.dispose();
     }
 
-    public PlayerStatsComponent getPlayerStats() { return playerStats; }
+    public PlayerComponent getPlayerStats() { return playerStats; }
     public MapSystem getMapSystem() { return mapSystem; }
 
     public Rectangle getPlayerBounds() {

@@ -18,7 +18,7 @@ import static com.WellDive.game.GameConfig.INVINCIBILITY_BLINK_RATE;
 public class RenderSystem extends IteratingSystem {
     private final ComponentMapper<TransformComponent> tm = ComponentMapper.getFor(TransformComponent.class);
     private final ComponentMapper<VisualComponent> vm = ComponentMapper.getFor(VisualComponent.class);
-    private final ComponentMapper<PlayerStatsComponent> sm = ComponentMapper.getFor(PlayerStatsComponent.class);
+    private final ComponentMapper<PlayerComponent> sm = ComponentMapper.getFor(PlayerComponent.class);
     private final ComponentMapper<CollisionComponent> cm = ComponentMapper.getFor(CollisionComponent.class);
 
     private final SpriteBatch batch;
@@ -52,7 +52,7 @@ public class RenderSystem extends IteratingSystem {
     protected void processEntity(Entity entity, float deltaTime) {
         TransformComponent transform = tm.get(entity);
         VisualComponent visual = vm.get(entity);
-        PlayerStatsComponent stats = sm.get(entity);
+        PlayerComponent stats = sm.get(entity);
         CollisionComponent collision = cm.get(entity);
 
         if (stats != null && shouldHidePlayerForBlink(stats.invincibilityRemaining)) {
@@ -86,7 +86,7 @@ public class RenderSystem extends IteratingSystem {
             && ((int) (invincibilityRemaining * INVINCIBILITY_BLINK_RATE) % 2 == 0);
     }
 
-    private TiledMapTileMapObject getTemplate(VisualComponent visual, PlayerStatsComponent stats) {
+    private TiledMapTileMapObject getTemplate(VisualComponent visual, PlayerComponent stats) {
         if (stats == null) return visual.standRightTemplate;
 
         return switch (stats.visualState) {
@@ -98,7 +98,7 @@ public class RenderSystem extends IteratingSystem {
         };
     }
 
-    private boolean getFlip(TiledMapTileMapObject template, PlayerStatsComponent stats, boolean facingLeft) {
+    private boolean getFlip(TiledMapTileMapObject template, PlayerComponent stats, boolean facingLeft) {
         if (stats == null) return false;
         if (stats.visualState == PlayerVisualState.AIR) return facingLeft;
         return template.isFlipHorizontally();

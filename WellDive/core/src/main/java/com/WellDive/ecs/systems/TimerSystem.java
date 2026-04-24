@@ -1,24 +1,24 @@
 package com.WellDive.ecs.systems;
 
-import com.WellDive.ecs.components.PlayerStatsComponent;
+import com.WellDive.ecs.components.PlayerComponent;
 import com.badlogic.ashley.core.ComponentMapper;
 import com.badlogic.ashley.core.Entity;
 import com.badlogic.ashley.core.Family;
 import com.badlogic.ashley.systems.IteratingSystem;
 
 /**
- * System responsible for updating time-based states in PlayerStatsComponent.
+ * System responsible for updating time-based states in PlayerComponent.
  */
 public class TimerSystem extends IteratingSystem {
-    private final ComponentMapper<PlayerStatsComponent> sm = ComponentMapper.getFor(PlayerStatsComponent.class);
+    private final ComponentMapper<PlayerComponent> sm = ComponentMapper.getFor(PlayerComponent.class);
 
     public TimerSystem() {
-        super(Family.all(PlayerStatsComponent.class).get());
+        super(Family.all(PlayerComponent.class).get());
     }
 
     @Override
     protected void processEntity(Entity entity, float deltaTime) {
-        PlayerStatsComponent stats = sm.get(entity);
+        PlayerComponent stats = sm.get(entity);
 
         // Update invincibility timer
         if (stats.invincibilityRemaining > 0) {

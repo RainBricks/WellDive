@@ -19,7 +19,7 @@ public class PlayerControlSystem extends IteratingSystem {
     private final ComponentMapper<TransformComponent> tm = ComponentMapper.getFor(TransformComponent.class);
     private final ComponentMapper<VelocityComponent> vm = ComponentMapper.getFor(VelocityComponent.class);
     private final ComponentMapper<JumpComponent> jm = ComponentMapper.getFor(JumpComponent.class);
-    private final ComponentMapper<PlayerStatsComponent> sm = ComponentMapper.getFor(PlayerStatsComponent.class);
+    private final ComponentMapper<PlayerComponent> sm = ComponentMapper.getFor(PlayerComponent.class);
     private final ComponentMapper<CollisionComponent> cm = ComponentMapper.getFor(CollisionComponent.class);
 
     private final TouchControl touchControl;
@@ -31,7 +31,7 @@ public class PlayerControlSystem extends IteratingSystem {
 
     public PlayerControlSystem(TouchControl touchControl, CollisionSystem collisionSystem,
                                TiledMapTileMapObject bulletTemplate, float bulletSpeed, float bulletMaxDist) {
-        super(Family.all(PlayerComponent.class, TransformComponent.class, VelocityComponent.class, JumpComponent.class, PlayerStatsComponent.class).get());
+        super(Family.all(TransformComponent.class, VelocityComponent.class, JumpComponent.class, PlayerComponent.class).get());
         this.touchControl = touchControl;
         this.collisionSystem = collisionSystem;
         this.bulletTemplate = bulletTemplate;
@@ -44,7 +44,7 @@ public class PlayerControlSystem extends IteratingSystem {
         TransformComponent transform = tm.get(entity);
         VelocityComponent velocity = vm.get(entity);
         JumpComponent jump = jm.get(entity);
-        PlayerStatsComponent stats = sm.get(entity);
+        PlayerComponent stats = sm.get(entity);
         CollisionComponent collision = cm.get(entity);
 
         // Horizontal Input
@@ -106,7 +106,7 @@ public class PlayerControlSystem extends IteratingSystem {
         return collisionSystem.collidesWithTerrain(sensor);
     }
 
-    private boolean tryFireBullet(TransformComponent transform, CollisionComponent collision, VelocityComponent playerVelocity, PlayerStatsComponent stats) {
+    private boolean tryFireBullet(TransformComponent transform, CollisionComponent collision, VelocityComponent playerVelocity, PlayerComponent stats) {
         if (stats.mp <= 0 || stats.fireCooldownRemaining > 0f) return false;
 
         // Create Bullet Entity

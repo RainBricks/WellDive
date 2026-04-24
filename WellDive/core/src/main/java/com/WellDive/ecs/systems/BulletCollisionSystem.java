@@ -22,7 +22,7 @@ public class BulletCollisionSystem extends IteratingSystem {
     private final ComponentMapper<BulletComponent> bm = ComponentMapper.getFor(BulletComponent.class);
     private final ComponentMapper<CollisionComponent> cm = ComponentMapper.getFor(CollisionComponent.class);
     private final ComponentMapper<VelocityComponent> vm = ComponentMapper.getFor(VelocityComponent.class);
-    private final ComponentMapper<PlayerStatsComponent> psm = ComponentMapper.getFor(PlayerStatsComponent.class);
+    private final ComponentMapper<PlayerComponent> psm = ComponentMapper.getFor(PlayerComponent.class);
 
     private final CollisionSystem collisionSystem;
     private final Family enemyFamily;
@@ -34,7 +34,7 @@ public class BulletCollisionSystem extends IteratingSystem {
         super(Family.all(BulletComponent.class, TransformComponent.class, CollisionComponent.class, VelocityComponent.class).get());
         this.collisionSystem = collisionSystem;
         this.enemyFamily = Family.all(EnemyComponent.class, TransformComponent.class, CollisionComponent.class).get();
-        this.playerFamily = Family.all(PlayerComponent.class, PlayerStatsComponent.class).get();
+        this.playerFamily = Family.all(PlayerComponent.class).get();
     }
 
     @Override
@@ -121,7 +121,7 @@ public class BulletCollisionSystem extends IteratingSystem {
     private void awardCoins(int amount) {
         ImmutableArray<Entity> players = getEngine().getEntitiesFor(playerFamily);
         if (players.size() > 0) {
-            PlayerStatsComponent stats = psm.get(players.get(0));
+            PlayerComponent stats = psm.get(players.get(0));
             stats.coins += amount;
         }
     }

@@ -2,7 +2,6 @@ package com.WellDive.ecs.systems;
 
 import com.WellDive.ecs.components.CollectibleComponent;
 import com.WellDive.ecs.components.PlayerComponent;
-import com.WellDive.ecs.components.PlayerStatsComponent;
 import com.WellDive.ecs.components.TransformComponent;
 import com.WellDive.ecs.components.CollisionComponent;
 import com.WellDive.util.BoundsUtils;
@@ -24,7 +23,7 @@ public class CollectionSystem extends IteratingSystem {
     private final ComponentMapper<CollisionComponent> clm = ComponentMapper.getFor(CollisionComponent.class);
 
     private final Entity playerEntity;
-    private final ComponentMapper<PlayerStatsComponent> sm = ComponentMapper.getFor(PlayerStatsComponent.class);
+    private final ComponentMapper<PlayerComponent> sm = ComponentMapper.getFor(PlayerComponent.class);
 
     public CollectionSystem(Entity playerEntity) {
         super(Family.all(CollectibleComponent.class, TransformComponent.class, CollisionComponent.class).get());
@@ -39,7 +38,7 @@ public class CollectionSystem extends IteratingSystem {
 
         TransformComponent playerTransform = tm.get(playerEntity);
         CollisionComponent playerCollision = clm.get(playerEntity);
-        PlayerStatsComponent playerStats = sm.get(playerEntity);
+        PlayerComponent playerStats = sm.get(playerEntity);
 
         // Calculate player bounds
         Rectangle playerBounds = BoundsUtils.getWorldBounds(

@@ -2,7 +2,7 @@ package com.WellDive.systems;
 
 import static com.WellDive.game.GameConfig.*;
 
-import com.WellDive.ecs.components.PlayerStatsComponent;
+import com.WellDive.ecs.components.PlayerComponent;
 import com.WellDive.game.state.AntState;
 import com.WellDive.game.state.GemState;
 import com.WellDive.game.state.PlayerVisualState;
@@ -28,7 +28,7 @@ public class ObjectLoader {
         return new PlayerTemplates(standRight, standLeft, walkLeft, walkRight, inAir);
     }
 
-    public int initializePlayerState(TiledMapTileMapObject standRightTemplate, PlayerStatsComponent playerStats) {
+    public int initializePlayerState(TiledMapTileMapObject standRightTemplate, PlayerComponent playerStats) {
         playerStats.hp = getIntProperty(standRightTemplate, "HP", 0);
         playerStats.mp = getIntProperty(standRightTemplate, "MP", 0);
         playerStats.maxMp = playerStats.mp;
