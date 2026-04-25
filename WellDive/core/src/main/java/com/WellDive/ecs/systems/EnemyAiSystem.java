@@ -2,7 +2,6 @@ package com.WellDive.ecs.systems;
 
 import com.WellDive.ecs.components.CollisionComponent;
 import com.WellDive.ecs.components.EnemyComponent;
-import com.WellDive.ecs.components.HitboxComponent;
 import com.WellDive.ecs.components.TransformComponent;
 import com.WellDive.ecs.components.VelocityComponent;
 import com.WellDive.systems.CollisionSystem;

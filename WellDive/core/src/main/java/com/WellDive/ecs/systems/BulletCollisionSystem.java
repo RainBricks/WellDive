@@ -15,7 +15,7 @@ import com.badlogic.gdx.math.Rectangle;
  * System responsible for bullet collisions with enemies and terrain.
  */
 public class BulletCollisionSystem extends IteratingSystem {
-    private static final String TAG = "BulletCollisionSystem";
+    //private static final String TAG = "BulletCollisionSystem";
 
     private final ComponentMapper<TransformComponent> tm = ComponentMapper.getFor(TransformComponent.class);
     private final ComponentMapper<BulletComponent> bm = ComponentMapper.getFor(BulletComponent.class);
