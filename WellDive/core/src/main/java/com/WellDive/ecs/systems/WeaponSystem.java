@@ -1,6 +1,7 @@
 package com.WellDive.ecs.systems;
 
 import com.WellDive.ecs.components.*;
+import com.WellDive.ecs.components.types.BulletOwner;
 import com.WellDive.util.BoundsUtils;
 import com.badlogic.ashley.core.ComponentMapper;
 import com.badlogic.ashley.core.Entity;
@@ -73,7 +74,7 @@ public class WeaponSystem extends IteratingSystem {
 
         BulletComponent bc = new BulletComponent();
         bc.maxDistance = firearm.bulletMaxDist;
-        bc.fromPlayer = (player != null);
+        bc.owner = (player != null) ? BulletOwner.PLAYER : BulletOwner.NORMALENEMY;
         bullet.add(bc);
 
         TransformComponent btc = new TransformComponent();

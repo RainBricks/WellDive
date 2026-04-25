@@ -1,6 +1,7 @@
 package com.WellDive.ecs.systems;
 
 import com.WellDive.ecs.components.*;
+import com.WellDive.ecs.components.types.BulletOwner;
 import com.WellDive.game.map.TileHit;
 import com.WellDive.systems.CollisionSystem;
 import com.WellDive.util.BoundsUtils;
@@ -71,7 +72,7 @@ public class BulletCollisionSystem extends IteratingSystem {
         }
 
         // Use the swept bullet path so fast bullets do not skip through thin hitboxes between frames.
-        if (bullet.fromPlayer) {
+        if (bullet.owner == BulletOwner.PLAYER) {
             ImmutableArray<Entity> enemies = getEngine().getEntitiesFor(enemyFamily);
             for (int i = 0; i < enemies.size(); ++i) {
                 Entity enemyEntity = enemies.get(i);

@@ -1,5 +1,6 @@
 package com.WellDive.ecs.components;
 
+import com.WellDive.ecs.components.types.BulletOwner;
 import com.badlogic.ashley.core.Component;
 
 /**
@@ -8,7 +9,7 @@ import com.badlogic.ashley.core.Component;
 public class BulletComponent implements Component {
     public float distanceTravelled = 0f;
     public float maxDistance;
-    public boolean fromPlayer = true;
+    public BulletOwner owner = BulletOwner.PLAYER;
 
     // Tracking for precise path collision
     public float lastX = -1;
