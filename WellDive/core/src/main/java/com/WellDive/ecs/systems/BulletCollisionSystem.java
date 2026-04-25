@@ -15,28 +15,21 @@ import com.badlogic.gdx.math.Rectangle;
  * System responsible for bullet collisions with enemies and terrain.
  */
 public class BulletCollisionSystem extends IteratingSystem {
-    private static final String TAG = "BulletCollisionSystem";
-
     private final ComponentMapper<TransformComponent> tm = ComponentMapper.getFor(TransformComponent.class);
     private final ComponentMapper<BulletComponent> bm = ComponentMapper.getFor(BulletComponent.class);
     private final ComponentMapper<CollisionComponent> cm = ComponentMapper.getFor(CollisionComponent.class);
     private final ComponentMapper<VelocityComponent> vm = ComponentMapper.getFor(VelocityComponent.class);
     private final ComponentMapper<HealthComponent> hm = ComponentMapper.getFor(HealthComponent.class);
 
-    // Updated PlayerStats mapper
-    private final ComponentMapper<PlayerComponent> pm = ComponentMapper.getFor(PlayerComponent.class);
-
     private final CollisionSystem collisionSystem;
     private final Family enemyFamily;
-    private final Family playerFamily;
 
     private final Rectangle bulletPathBounds = new Rectangle();
 
     public BulletCollisionSystem(CollisionSystem collisionSystem) {
         super(Family.all(BulletComponent.class, TransformComponent.class, CollisionComponent.class, VelocityComponent.class).get());
         this.collisionSystem = collisionSystem;
-        this.enemyFamily = Family.all(EnemyComponent.class, TransformComponent.class, CollisionComponent.class).get();
-        this.playerFamily = Family.all(PlayerComponent.class).get();
+        this.enemyFamily = Family.all(EnemyComponent.class, TransformComponent.class, HitboxComponent.class, HealthComponent.class).get();
     }
 
     @Override
@@ -75,7 +68,7 @@ public class BulletCollisionSystem extends IteratingSystem {
             return;
         }
 
-        // 4. Enemy collision
+        // Use the swept bullet path so fast bullets do not skip through thin hitboxes between frames.
         if (bullet.fromPlayer) {
             ImmutableArray<Entity> enemies = getEngine().getEntitiesFor(enemyFamily);
             for (int i = 0; i < enemies.size(); ++i) {
@@ -84,10 +77,9 @@ public class BulletCollisionSystem extends IteratingSystem {
                 if (!enemy.alive) continue;
 
                 TransformComponent etc = tm.get(enemyEntity);
-                CollisionComponent ecc = cm.get(enemyEntity);
-                Rectangle enemyHitBounds = BoundsUtils.getWorldBounds(etc.x, etc.y, enemy.hitLocalBounds);
+                HitboxComponent hitbox = enemyEntity.getComponent(HitboxComponent.class);
+                Rectangle enemyHitBounds = BoundsUtils.getWorldBounds(etc.x, etc.y, hitbox.hitLocalBounds);
 
-                // TODO: ecc above should not exist! But why!
                 if (bulletPathBounds.overlaps(enemyHitBounds)) {
                     HealthComponent eh = hm.get(enemyEntity);
                     eh.hp -= 1; //could later store a bullet damage in bullet component

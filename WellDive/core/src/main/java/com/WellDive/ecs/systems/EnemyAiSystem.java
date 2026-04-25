@@ -2,6 +2,7 @@ package com.WellDive.ecs.systems;
 
 import com.WellDive.ecs.components.CollisionComponent;
 import com.WellDive.ecs.components.EnemyComponent;
+import com.WellDive.ecs.components.HitboxComponent;
 import com.WellDive.ecs.components.TransformComponent;
 import com.WellDive.ecs.components.VelocityComponent;
 import com.WellDive.systems.CollisionSystem;
@@ -21,16 +22,21 @@ import static com.WellDive.game.GameConfig.ANT_LEDGE_CHECK_WIDTH;
  */
 public class EnemyAiSystem extends IteratingSystem {
     private static final String TAG = "EnemyAiSystem";
-
     private final ComponentMapper<TransformComponent> tm = ComponentMapper.getFor(TransformComponent.class);
     private final ComponentMapper<VelocityComponent> vm = ComponentMapper.getFor(VelocityComponent.class);
     private final ComponentMapper<EnemyComponent> em = ComponentMapper.getFor(EnemyComponent.class);
-    private final ComponentMapper<CollisionComponent> cm = ComponentMapper.getFor(CollisionComponent.class);
-
+    private final ComponentMapper<HitboxComponent> hm = ComponentMapper.getFor(HitboxComponent.class);
     private final CollisionSystem collisionSystem;
 
     public EnemyAiSystem(CollisionSystem collisionSystem) {
-        super(Family.all(EnemyComponent.class, TransformComponent.class, VelocityComponent.class, CollisionComponent.class).get());
+        super(Family.all(
+            EnemyComponent.class,
+            TransformComponent.class,
+            VelocityComponent.class,
+            CollisionComponent.class,
+            HitboxComponent.class
+        ).get());
+
         this.collisionSystem = collisionSystem;
         Gdx.app.log(TAG, "EnemyAiSystem initialized");
     }
@@ -42,7 +48,6 @@ public class EnemyAiSystem extends IteratingSystem {
 
         TransformComponent transform = tm.get(entity);
         VelocityComponent velocity = vm.get(entity);
-        CollisionComponent collision = cm.get(entity);
 
         // Calculate proposed movement based on current direction
         float direction = transform.facingLeft ? -1f : 1f;
@@ -52,7 +57,8 @@ public class EnemyAiSystem extends IteratingSystem {
         float proposedX = transform.x + velocity.vx * deltaTime;
 
         // 1. Check for wall collision or ledge
-        if (shouldTurnAround(transform, enemy, proposedX)) {
+        HitboxComponent hitbox = hm.get(entity);
+        if (shouldTurnAround(transform, hitbox, proposedX)) {
             transform.facingLeft = !transform.facingLeft;
             velocity.vx = 0; // Stop momentarily when turning
             Gdx.app.debug(TAG, "Enemy turned around at x=" + transform.x);
@@ -62,9 +68,9 @@ public class EnemyAiSystem extends IteratingSystem {
     /**
      * Determines if the enemy should turn around due to hitting a wall or reaching a ledge.
      */
-    private boolean shouldTurnAround(TransformComponent transform, EnemyComponent enemy, float proposedX) {
-        // Use the enemy's body bounds for precise terrain detection
-        Rectangle bodyBounds = BoundsUtils.getWorldBounds(proposedX, transform.y, enemy.bodyLocalBounds);
+    private boolean shouldTurnAround(TransformComponent transform, HitboxComponent hitbox, float proposedX) {
+        // AI uses the body hitbox here because it represents the enemy's gameplay footprint.
+        Rectangle bodyBounds = BoundsUtils.getWorldBounds(proposedX, transform.y, hitbox.bodyLocalBounds);
 
         // Wall check
         if (collisionSystem.collidesWithTerrain(bodyBounds)) {

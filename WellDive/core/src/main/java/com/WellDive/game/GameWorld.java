@@ -171,10 +171,15 @@ public class GameWorld {
 
         EnemyComponent enemy = new EnemyComponent();
         enemy.moveSpeed = moveSpeed;
-        enemy.bodyLocalBounds = BoundsUtils.getCombinedLocalBounds(enemyTemplate.getTile(), cc.width, cc.height);
-        enemy.topLocalBounds = BoundsUtils.getNamedLocalBounds(enemyTemplate.getTile(), cc.width, cc.height, "top");
-        enemy.hitLocalBounds = BoundsUtils.union(enemy.bodyLocalBounds, enemy.topLocalBounds);
         entity.add(enemy);
+
+        // CollisionComponent keeps the terrain/physics bounds, while HitboxComponent
+        // stores gameplay areas for contact damage, stomps, and bullet hits.
+        HitboxComponent hitbox = new HitboxComponent();
+        hitbox.bodyLocalBounds = BoundsUtils.getCombinedLocalBounds(enemyTemplate.getTile(), cc.width, cc.height);
+        hitbox.topLocalBounds = BoundsUtils.getNamedLocalBounds(enemyTemplate.getTile(), cc.width, cc.height, "top");
+        hitbox.hitLocalBounds = BoundsUtils.union(hitbox.bodyLocalBounds, hitbox.topLocalBounds);
+        entity.add(hitbox);
 
         TransformComponent tc = new TransformComponent();
         tc.x = enemyTemplate.getX();
@@ -278,11 +283,12 @@ public class GameWorld {
 
     public Array<Rectangle> getMinimapAntBounds() {
         minimapAntBounds.clear();
-        for (Entity enemyEntity : engine.getEntitiesFor(Family.all(EnemyComponent.class, TransformComponent.class).get())) {
+        for (Entity enemyEntity : engine.getEntitiesFor(Family.all(EnemyComponent.class, TransformComponent.class, HitboxComponent.class).get())) {
             EnemyComponent enemy = enemyEntity.getComponent(EnemyComponent.class);
+            HitboxComponent hitbox = enemyEntity.getComponent(HitboxComponent.class);
             TransformComponent tc = enemyEntity.getComponent(TransformComponent.class);
             if (enemy.alive) {
-                minimapAntBounds.add(BoundsUtils.getWorldBounds(tc.x, tc.y, enemy.bodyLocalBounds));
+                minimapAntBounds.add(BoundsUtils.getWorldBounds(tc.x, tc.y, hitbox.bodyLocalBounds));
             }
         }
         return minimapAntBounds;
