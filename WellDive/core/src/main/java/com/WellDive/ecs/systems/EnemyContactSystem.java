@@ -15,20 +15,25 @@ import static com.WellDive.game.GameConfig.*;
  */
 public class EnemyContactSystem extends IteratingSystem {
     private final ComponentMapper<EnemyComponent> em = ComponentMapper.getFor(EnemyComponent.class);
+    private final ComponentMapper<HitboxComponent> hitboxMapper = ComponentMapper.getFor(HitboxComponent.class);
     private final ComponentMapper<TransformComponent> tm = ComponentMapper.getFor(TransformComponent.class);
     private final ComponentMapper<CollisionComponent> cm = ComponentMapper.getFor(CollisionComponent.class);
     private final ComponentMapper<VelocityComponent> vm = ComponentMapper.getFor(VelocityComponent.class);
 
-    // Player granular components
     private final ComponentMapper<HealthComponent> hm = ComponentMapper.getFor(HealthComponent.class);
-    private final ComponentMapper<PlayerComponent> pm = ComponentMapper.getFor(PlayerComponent.class);
 
     private final Entity playerEntity;
     private final float jumpLaunchSpeed;
     private boolean stompResolvedThisFrame;
 
     public EnemyContactSystem(Entity playerEntity, float jumpLaunchSpeed) {
-        super(Family.all(EnemyComponent.class, TransformComponent.class, CollisionComponent.class).get());
+        super(Family.all(
+            EnemyComponent.class,
+            TransformComponent.class,
+            CollisionComponent.class,
+            HitboxComponent.class,
+            HealthComponent.class
+        ).get());
         this.playerEntity = playerEntity;
         this.jumpLaunchSpeed = jumpLaunchSpeed;
     }
@@ -51,7 +56,6 @@ public class EnemyContactSystem extends IteratingSystem {
         CollisionComponent pc = cm.get(playerEntity);
         VelocityComponent pv = vm.get(playerEntity);
         HealthComponent ph = hm.get(playerEntity);
-        PlayerComponent ps = pm.get(playerEntity);
 
         Rectangle playerBounds = BoundsUtils.getWorldBounds(pt.x, pt.y, pc.localBounds);
 
@@ -63,11 +67,12 @@ public class EnemyContactSystem extends IteratingSystem {
         );
 
         TransformComponent et = tm.get(enemyEntity);
-        CollisionComponent ec = cm.get(enemyEntity);
-        Rectangle enemyTopBounds = BoundsUtils.getWorldBounds(et.x, et.y, ec.namedBounds.get("top"));
-        // TODO: Why ec is never used!
+        HitboxComponent hitbox = hitboxMapper.get(enemyEntity);
 
-        // Stomp Logic
+        Rectangle enemyTopBounds = BoundsUtils.getWorldBounds(et.x, et.y, hitbox.topLocalBounds);
+        Rectangle enemyBodyBounds = BoundsUtils.getWorldBounds(et.x, et.y, hitbox.bodyLocalBounds);
+
+        // Stomp checks only the enemy's top hitbox, so side contact still damages the player.
         if (pv.vy <= 0f && stompBounds.overlaps(enemyTopBounds)) {
             eh.hp -= 1; //could later store a stomping damage in player component
             pv.vy = jumpLaunchSpeed * PLAYER_STOMP_BOUNCE_FACTOR;
@@ -78,7 +83,6 @@ public class EnemyContactSystem extends IteratingSystem {
         // Damage Logic
         if (ph.invincibilityRemaining > 0f) return;
 
-        Rectangle enemyBodyBounds = BoundsUtils.getWorldBounds(et.x, et.y, ec.localBounds);
         if (playerBounds.overlaps(enemyBodyBounds)) {
             ph.hp = Math.max(0, ph.hp - enemy.contactDamage);
             ph.invincibilityRemaining = PLAYER_INVINCIBILITY_SECONDS;

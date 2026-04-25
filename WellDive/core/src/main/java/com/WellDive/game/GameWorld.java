@@ -137,12 +137,12 @@ public class GameWorld {
 
     public Array<Rectangle> getMinimapAntBounds() {
         minimapAntBounds.clear();
-        for (Entity enemyEntity : engine.getEntitiesFor(Family.all(EnemyComponent.class, CollisionComponent.class, TransformComponent.class).get())) {
-            EnemyComponent ec = enemyEntity.getComponent(EnemyComponent.class);
-            CollisionComponent cc = enemyEntity.getComponent(CollisionComponent.class);
+        for (Entity enemyEntity : engine.getEntitiesFor(Family.all(EnemyComponent.class, TransformComponent.class, HitboxComponent.class).get())) {
+            EnemyComponent enemy = enemyEntity.getComponent(EnemyComponent.class);
+            HitboxComponent hitbox = enemyEntity.getComponent(HitboxComponent.class);
             TransformComponent tc = enemyEntity.getComponent(TransformComponent.class);
-            if (ec.alive) {
-                minimapAntBounds.add(BoundsUtils.getWorldBounds(tc.x, tc.y, cc.localBounds));
+            if (enemy.alive) {
+                minimapAntBounds.add(BoundsUtils.getWorldBounds(tc.x, tc.y, hitbox.bodyLocalBounds));
             }
         }
         return minimapAntBounds;
