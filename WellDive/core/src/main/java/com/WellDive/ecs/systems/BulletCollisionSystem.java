@@ -21,6 +21,7 @@ public class BulletCollisionSystem extends IteratingSystem {
     private final ComponentMapper<BulletComponent> bm = ComponentMapper.getFor(BulletComponent.class);
     private final ComponentMapper<CollisionComponent> cm = ComponentMapper.getFor(CollisionComponent.class);
     private final ComponentMapper<VelocityComponent> vm = ComponentMapper.getFor(VelocityComponent.class);
+    private final ComponentMapper<HealthComponent> hm = ComponentMapper.getFor(HealthComponent.class);
 
     // Updated PlayerStats mapper
     private final ComponentMapper<PlayerComponent> pm = ComponentMapper.getFor(PlayerComponent.class);
@@ -87,8 +88,8 @@ public class BulletCollisionSystem extends IteratingSystem {
                 Rectangle enemyHitBounds = BoundsUtils.getWorldBounds(etc.x, etc.y, ecc.namedBounds.get("hit"));
 
                 if (bulletPathBounds.overlaps(enemyHitBounds)) {
-                    enemy.alive = false;
-                    awardCoins(5);
+                    HealthComponent eh = hm.get(enemyEntity);
+                    eh.hp -= 1; //could later store a bullet damage in bullet component
                     getEngine().removeEntity(bulletEntity);
                     return;
                 }
@@ -106,14 +107,6 @@ public class BulletCollisionSystem extends IteratingSystem {
         // 6. Solid Terrain check
         if (collisionSystem.collidesWithTerrain(bulletPathBounds)) {
             getEngine().removeEntity(bulletEntity);
-        }
-    }
-
-    private void awardCoins(int amount) {
-        ImmutableArray<Entity> players = getEngine().getEntitiesFor(playerFamily);
-        if (players.size() > 0) {
-            PlayerComponent ps = pm.get(players.get(0));
-            ps.coins += amount;
         }
     }
 }

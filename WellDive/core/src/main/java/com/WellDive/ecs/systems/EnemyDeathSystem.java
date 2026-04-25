@@ -1,0 +1,48 @@
+package com.WellDive.ecs.systems;
+
+import com.WellDive.ecs.components.EnemyComponent;
+import com.WellDive.ecs.components.HealthComponent;
+import com.WellDive.ecs.components.PlayerComponent;
+import com.badlogic.ashley.core.ComponentMapper;
+import com.badlogic.ashley.core.Entity;
+import com.badlogic.ashley.core.Family;
+import com.badlogic.ashley.systems.IteratingSystem;
+import com.badlogic.ashley.utils.ImmutableArray;
+
+public class EnemyDeathSystem extends IteratingSystem {
+    private final ComponentMapper<HealthComponent> hm = ComponentMapper.getFor(HealthComponent.class);
+    private final ComponentMapper<EnemyComponent> em = ComponentMapper.getFor(EnemyComponent.class);
+    private final ComponentMapper<PlayerComponent> pm = ComponentMapper.getFor(PlayerComponent.class);
+    private final Family playerFamily = Family.all(PlayerComponent.class).get();
+    public EnemyDeathSystem() {
+        super(Family.all(HealthComponent.class, EnemyComponent.class).get());
+    }
+
+    @Override
+    protected void processEntity(Entity enemyEntity, float deltaTime) {
+        HealthComponent health = hm.get(enemyEntity);
+        EnemyComponent enemy = em.get(enemyEntity);
+
+        // Clamp HP
+        if (health.hp < 0) {
+            health.hp = 0;
+        }
+        if (health.hp > health.maxHp) {
+            health.hp = health.maxHp;
+        }
+
+        if (enemy.alive && health.hp <= 0) {
+            enemy.alive = false;
+            awardCoins(enemy.coinReward);
+        }
+    }
+
+    private void awardCoins(int amount) {
+        ImmutableArray<Entity> players = getEngine().getEntitiesFor(playerFamily);
+        if (players.size() > 0) {
+            PlayerComponent player = pm.get(players.first());
+            player.coins += amount;
+        }
+    }
+
+}

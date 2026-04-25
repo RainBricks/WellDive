@@ -44,6 +44,7 @@ public class EnemyContactSystem extends IteratingSystem {
         if (stompResolvedThisFrame) return;
 
         EnemyComponent enemy = em.get(enemyEntity);
+        HealthComponent eh = hm.get(enemyEntity);
         if (!enemy.alive) return;
 
         TransformComponent pt = tm.get(playerEntity);
@@ -68,8 +69,7 @@ public class EnemyContactSystem extends IteratingSystem {
 
         // Stomp Logic
         if (pv.vy <= 0f && stompBounds.overlaps(enemyTopBounds)) {
-            enemy.alive = false;
-            ps.coins += 5;
+            eh.hp -= 1; //could later store a stomping damage in player component
             pv.vy = jumpLaunchSpeed * PLAYER_STOMP_BOUNCE_FACTOR;
             stompResolvedThisFrame = true;
             return;
@@ -80,7 +80,7 @@ public class EnemyContactSystem extends IteratingSystem {
 
         Rectangle enemyBodyBounds = BoundsUtils.getWorldBounds(et.x, et.y, ec.localBounds);
         if (playerBounds.overlaps(enemyBodyBounds)) {
-            ph.hp = Math.max(0, ph.hp - 1);
+            ph.hp = Math.max(0, ph.hp - enemy.contactDamage);
             ph.invincibilityRemaining = PLAYER_INVINCIBILITY_SECONDS;
         }
     }
