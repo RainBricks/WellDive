@@ -17,7 +17,7 @@ public class EnemyContactSystem extends IteratingSystem {
     private final ComponentMapper<EnemyComponent> em = ComponentMapper.getFor(EnemyComponent.class);
     private final ComponentMapper<HitboxComponent> hitboxMapper = ComponentMapper.getFor(HitboxComponent.class);
     private final ComponentMapper<TransformComponent> tm = ComponentMapper.getFor(TransformComponent.class);
-    private final ComponentMapper<CollisionComponent> cm = ComponentMapper.getFor(CollisionComponent.class);
+    private final ComponentMapper<HitboxComponent> him = ComponentMapper.getFor(HitboxComponent.class);
     private final ComponentMapper<VelocityComponent> vm = ComponentMapper.getFor(VelocityComponent.class);
 
     private final ComponentMapper<HealthComponent> hm = ComponentMapper.getFor(HealthComponent.class);
@@ -53,11 +53,11 @@ public class EnemyContactSystem extends IteratingSystem {
         if (!enemy.alive) return;
 
         TransformComponent pt = tm.get(playerEntity);
-        CollisionComponent pc = cm.get(playerEntity);
+        HitboxComponent phi = him.get(playerEntity);
         VelocityComponent pv = vm.get(playerEntity);
         HealthComponent ph = hm.get(playerEntity);
 
-        Rectangle playerBounds = BoundsUtils.getWorldBounds(pt.x, pt.y, pc.localBounds);
+        Rectangle playerBounds = BoundsUtils.getWorldBounds(pt.x, pt.y, phi.hitLocalBounds);
 
         Rectangle stompBounds = new Rectangle(
             playerBounds.x + GROUND_SENSOR_INSET,

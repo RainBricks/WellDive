@@ -78,11 +78,17 @@ public class EntityFactory {
         jc.jumpHoldSpeed = mapMetrics.tileHeight * JUMP_HOLD_SPEED_TILES;
         player.add(jc);
 
+        // CollisionComponent for collision control
         CollisionComponent cc = new CollisionComponent();
         cc.width = pWidth;
         cc.height = pHeight;
         cc.localBounds = BoundsUtils.getCombinedLocalBounds(rightTemplate.getTile(), pWidth, pHeight);
         player.add(cc);
+
+        // Hitbox for hit detection
+        HitboxComponent hitbox = new HitboxComponent();
+        hitbox.hitLocalBounds = cc.localBounds;
+        player.add(hitbox);
 
         // Weapon
         WeaponComponent wc = new WeaponComponent();
