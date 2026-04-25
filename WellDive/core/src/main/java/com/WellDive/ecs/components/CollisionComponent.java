@@ -8,5 +8,4 @@ public class CollisionComponent implements Component {
     public float width;
     public float height;
     public Rectangle localBounds;
-    public final ObjectMap<String, Rectangle> namedBounds = new ObjectMap<>();
 }

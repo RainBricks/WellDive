@@ -81,8 +81,6 @@ public class BulletCollisionSystem extends IteratingSystem {
                 TransformComponent etc = tm.get(enemyEntity);
                 HitboxComponent hitbox = enemyEntity.getComponent(HitboxComponent.class);
                 Rectangle enemyHitBounds = BoundsUtils.getWorldBounds(etc.x, etc.y, hitbox.hitLocalBounds);
-                CollisionComponent ecc = cm.get(enemyEntity);
-                Rectangle enemyHitBounds = BoundsUtils.getWorldBounds(etc.x, etc.y, ecc.namedBounds.get("hit"));
 
                 if (bulletPathBounds.overlaps(enemyHitBounds)) {
                     HealthComponent eh = hm.get(enemyEntity);

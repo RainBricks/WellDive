@@ -35,8 +35,7 @@ public class EnemyAiSystem extends IteratingSystem {
             EnemyComponent.class,
             TransformComponent.class,
             VelocityComponent.class,
-            CollisionComponent.class,
-            HitboxComponent.class
+            CollisionComponent.class
         ).get());
 
         this.collisionSystem = collisionSystem;
@@ -59,8 +58,8 @@ public class EnemyAiSystem extends IteratingSystem {
         float proposedX = transform.x + velocity.vx * deltaTime;
 
         // 1. Check for wall collision or ledge
-        HitboxComponent hitbox = hm.get(entity);
-        if (shouldTurnAround(transform, hitbox, proposedX)) {
+        CollisionComponent collision = cm.get(entity);
+        if (shouldTurnAround(transform, collision, proposedX)) {
             transform.facingLeft = !transform.facingLeft;
             velocity.vx = 0; // Stop momentarily when turning
             Gdx.app.debug(TAG, "Enemy turned around at x=" + transform.x);
@@ -70,9 +69,9 @@ public class EnemyAiSystem extends IteratingSystem {
     /**
      * Determines if the enemy should turn around due to hitting a wall or reaching a ledge.
      */
-    private boolean shouldTurnAround(TransformComponent transform, HitboxComponent hitbox, float proposedX) {
+    private boolean shouldTurnAround(TransformComponent transform, CollisionComponent collision, float proposedX) {
         // AI uses the body hitbox here because it represents the enemy's gameplay footprint.
-        Rectangle bodyBounds = BoundsUtils.getWorldBounds(proposedX, transform.y, hitbox.bodyLocalBounds);
+        Rectangle bodyBounds = BoundsUtils.getWorldBounds(proposedX, transform.y, collision.localBounds);
 
         // Wall check
         if (collisionSystem.collidesWithTerrain(bodyBounds)) {

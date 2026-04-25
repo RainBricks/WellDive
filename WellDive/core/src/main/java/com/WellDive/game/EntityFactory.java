@@ -122,9 +122,15 @@ public class EntityFactory {
         }
 
         cc.localBounds = bottom;
-        cc.namedBounds.put("top", top);
-        cc.namedBounds.put("hit", BoundsUtils.union(top, bottom));
         ant.add(cc);
+
+        // CollisionComponent keeps the terrain/physics bounds, while HitboxComponent
+        // stores gameplay areas for contact damage, stomps, and bullet hits.
+        HitboxComponent hitbox = new HitboxComponent();
+        hitbox.bodyLocalBounds = bottom;
+        hitbox.topLocalBounds = top;
+        hitbox.hitLocalBounds = BoundsUtils.union(top, bottom);
+        ant.add(hitbox);
 
         EnemyComponent enemy = new EnemyComponent();
         enemy.moveSpeed = mapSystem.getMapMetrics().antMoveSpeed;
@@ -135,6 +141,11 @@ public class EntityFactory {
         tc.y = enemyTemplate.getY();
         tc.facingLeft = enemyTemplate.isFlipHorizontally();
         ant.add(tc);
+
+        HealthComponent hc = new HealthComponent();
+        hc.hp = 1;
+        hc.maxHp = 1;
+        ant.add(hc);
 
         ant.add(new VelocityComponent());
         ant.add(new GravityComponent());
