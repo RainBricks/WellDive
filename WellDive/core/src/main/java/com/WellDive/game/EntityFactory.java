@@ -153,6 +153,10 @@ public class EntityFactory {
         hc.maxHp = 1;
         ant.add(hc);
 
+        CoinComponent coic = new CoinComponent();
+        coic.value = 5;
+        ant.add(coic);
+
         ant.add(new VelocityComponent());
         ant.add(new GravityComponent());
 
@@ -169,8 +173,11 @@ public class EntityFactory {
         gem.add(cc);
 
         CollectibleComponent collectible = new CollectibleComponent();
-        collectible.value = objectLoader.getIntProperty(gemTemplate, "value", 1);
         gem.add(collectible);
+
+        CoinComponent coic = new CoinComponent();
+        coic.value = 1;
+        gem.add(coic);
 
         TransformComponent tc = new TransformComponent();
         tc.x = gemTemplate.getX();

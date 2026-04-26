@@ -1,5 +1,6 @@
 package com.WellDive.ecs.systems;
 
+import com.WellDive.ecs.components.CoinComponent;
 import com.WellDive.ecs.components.EnemyComponent;
 import com.WellDive.ecs.components.HealthComponent;
 import com.WellDive.ecs.components.PlayerComponent;
@@ -13,6 +14,7 @@ public class EnemyDeathSystem extends IteratingSystem {
     private final ComponentMapper<HealthComponent> hm = ComponentMapper.getFor(HealthComponent.class);
     private final ComponentMapper<EnemyComponent> em = ComponentMapper.getFor(EnemyComponent.class);
     private final ComponentMapper<PlayerComponent> pm = ComponentMapper.getFor(PlayerComponent.class);
+    private final ComponentMapper<CoinComponent> coim = ComponentMapper.getFor(CoinComponent.class);
     private final Family playerFamily = Family.all(PlayerComponent.class).get();
     public EnemyDeathSystem() {
         super(Family.all(HealthComponent.class, EnemyComponent.class).get());
@@ -22,6 +24,7 @@ public class EnemyDeathSystem extends IteratingSystem {
     protected void processEntity(Entity enemyEntity, float deltaTime) {
         HealthComponent health = hm.get(enemyEntity);
         EnemyComponent enemy = em.get(enemyEntity);
+        CoinComponent coin = coim.get(enemyEntity);
 
         // Clamp HP
         if (health.hp < 0) {
@@ -33,7 +36,7 @@ public class EnemyDeathSystem extends IteratingSystem {
 
         if (enemy.alive && health.hp <= 0) {
             enemy.alive = false;
-            awardCoins(enemy.coinReward);
+            awardCoins(coin.value);
         }
     }
 
