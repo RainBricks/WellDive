@@ -2,7 +2,7 @@ package com.WellDive.game.state;
 
 /**
  * Represents the logical animation actions.
- * Direction is handled by TransformComponent.facingLeft.
+ * Direction is handled by TransformComponent.facing.
  */
 public enum VisualState {
     IDLE,

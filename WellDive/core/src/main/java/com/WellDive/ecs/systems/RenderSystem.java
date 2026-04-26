@@ -63,7 +63,7 @@ public class RenderSystem extends IteratingSystem {
         }
 
         // Select Template based on action state and direction
-        TiledMapTileMapObject template = getActiveTemplate(visual, state, transform.facingLeft);
+        TiledMapTileMapObject template = getActiveTemplate(visual, state, transform.isFacingLeft());
         if (template == null) return;
 
         float drawX = transform.x;

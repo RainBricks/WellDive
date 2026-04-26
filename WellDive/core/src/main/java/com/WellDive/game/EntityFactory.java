@@ -64,7 +64,7 @@ public class EntityFactory {
         TransformComponent tc = new TransformComponent();
         tc.x = rightTemplate.getX();
         tc.y = rightTemplate.getY();
-        tc.facingLeft = false;
+        tc.setFacingLeft(false);
         player.add(tc);
 
         player.add(new VelocityComponent());
@@ -145,7 +145,7 @@ public class EntityFactory {
         TransformComponent tc = new TransformComponent();
         tc.x = enemyTemplate.getX();
         tc.y = enemyTemplate.getY();
-        tc.facingLeft = enemyTemplate.isFlipHorizontally();
+        tc.setFacingLeft(enemyTemplate.isFlipHorizontally());
         ant.add(tc);
 
         HealthComponent hc = new HealthComponent();
@@ -175,7 +175,7 @@ public class EntityFactory {
         TransformComponent tc = new TransformComponent();
         tc.x = gemTemplate.getX();
         tc.y = gemTemplate.getY();
-        tc.facingLeft = gemTemplate.isFlipHorizontally();
+        tc.setFacingLeft(gemTemplate.isFlipHorizontally());
         gem.add(tc);
 
         VisualComponent vc = new VisualComponent();
