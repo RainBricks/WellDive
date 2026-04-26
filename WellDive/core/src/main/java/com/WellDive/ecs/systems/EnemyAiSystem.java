@@ -49,7 +49,7 @@ public class EnemyAiSystem extends IteratingSystem {
         VelocityComponent velocity = vm.get(entity);
 
         // Calculate proposed movement based on current direction
-        float direction = transform.facingLeft ? -1f : 1f;
+        float direction = transform.isFacingLeft() ? -1f : 1f;
         velocity.vx = direction * enemy.moveSpeed;
 
         // Proposed X position for the next frame to check for obstacles or ledges
@@ -58,7 +58,7 @@ public class EnemyAiSystem extends IteratingSystem {
         // 1. Check for wall collision or ledge
         CollisionComponent collision = cm.get(entity);
         if (shouldTurnAround(transform, collision, proposedX)) {
-            transform.facingLeft = !transform.facingLeft;
+            transform.turnAround();
             velocity.vx = 0; // Stop momentarily when turning
             Gdx.app.debug(TAG, "Enemy turned around at x=" + transform.x);
         }
@@ -77,7 +77,7 @@ public class EnemyAiSystem extends IteratingSystem {
         }
 
         // Ledge check
-        float probeX = transform.facingLeft ? bodyBounds.x - ANT_LEDGE_CHECK_WIDTH : bodyBounds.x + bodyBounds.width;
+        float probeX = transform.isFacingLeft() ? bodyBounds.x - ANT_LEDGE_CHECK_WIDTH : bodyBounds.x + bodyBounds.width;
         Rectangle ledgeProbe = new Rectangle(
             probeX,
             bodyBounds.y - ANT_LEDGE_CHECK_DEPTH,

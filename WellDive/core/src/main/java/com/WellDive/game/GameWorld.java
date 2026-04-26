@@ -1,5 +1,6 @@
 package com.WellDive.game;
 
+import com.WellDive.assets.GameAssets;
 import com.WellDive.ecs.components.*;
 import com.WellDive.ecs.systems.*;
 import com.WellDive.game.map.MapMetrics;
@@ -30,10 +31,10 @@ public class GameWorld {
     private final Array<Rectangle> minimapGemBounds = new Array<>();
     private final Array<Rectangle> minimapAntBounds = new Array<>();
 
-    public GameWorld(TouchControl touchControl, SpriteBatch batch) {
+    public GameWorld(GameAssets assets, TouchControl touchControl, SpriteBatch batch) {
         Gdx.app.log(TAG, "Initializing GameWorld");
         this.engine = new Engine();
-        this.mapSystem = new MapSystem(MAP_PATH);
+        this.mapSystem = new MapSystem(assets.loadMap(MAP_PATH));
 
         MapMetrics mapMetrics = mapSystem.getMapMetrics();
 

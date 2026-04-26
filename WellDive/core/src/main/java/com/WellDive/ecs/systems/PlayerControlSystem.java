@@ -59,7 +59,7 @@ public class PlayerControlSystem extends IteratingSystem {
         velocity.vx = horizontalDirection * PLAYER_MOVE_SPEED;
 
         if (horizontalDirection != 0f) {
-            transform.facingLeft = (horizontalDirection < 0);
+            transform.setFacingLeft(horizontalDirection < 0);
         }
 
         // Grounded Check & Logical Action State
