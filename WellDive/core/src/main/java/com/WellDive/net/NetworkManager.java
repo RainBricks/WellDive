@@ -130,6 +130,12 @@ public class NetworkManager {
         sendGetRequest(Constants.PING_URL + "/" + email, callback);
     }
 
+    // Get user statistics
+    public static void statistics(String email, final NetworkCallback callback) {
+        Gdx.app.log("NetworkManager", "Fetching statistics for email: " + email);
+        sendGetRequest(Constants.STATISTICS_URL + "/" + email, callback);
+    }
+
     // Download avatar
     public static void downloadAvatar(final String avatarName, final NetworkCallback callback) {
         Gdx.app.log("NetworkManager", "Initiating avatar download from: " + Constants.GET_AVATAR_URL + "/" + avatarName);

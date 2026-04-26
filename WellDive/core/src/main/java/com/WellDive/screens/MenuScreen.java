@@ -161,6 +161,8 @@ public class MenuScreen extends BaseScreen {
 
     private void handleStatistics() {
         Gdx.app.log("Menu", "Go to Statistics");
+        game.setScreen(new StatisticsScreen(game));
+        dispose();
     }
 
     @Override
