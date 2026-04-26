@@ -26,7 +26,9 @@ public class GameOverSystem extends IteratingSystem {
         }
 
         GameOverComponent gameOver = new GameOverComponent();
-        gameOver.finalScore = pm.get(playerEntity).coins;
+        PlayerComponent player = pm.get(playerEntity);
+        gameOver.finalScore = player.coins;
+        gameOver.finalKills = player.kills;
         playerEntity.add(gameOver);
     }
 }

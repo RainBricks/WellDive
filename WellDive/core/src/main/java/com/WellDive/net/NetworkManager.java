@@ -8,9 +8,12 @@ import com.badlogic.gdx.files.FileHandle;
 import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
+import java.io.UnsupportedEncodingException;
 import java.nio.charset.StandardCharsets;
+import java.net.URLEncoder;
 import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
+import java.util.Locale;
 
 /** Handles all HTTP communications for the game. */
 public class NetworkManager {
@@ -41,6 +44,14 @@ public class NetworkManager {
             return hexString.toString();
         } catch (NoSuchAlgorithmException ex) {
             throw new RuntimeException(ex);
+        }
+    }
+
+    private static String encodePathSegment(String value) {
+        try {
+            return URLEncoder.encode(value, "UTF-8").replace("+", "%20");
+        } catch (UnsupportedEncodingException e) {
+            throw new RuntimeException(e);
         }
     }
 
@@ -133,7 +144,26 @@ public class NetworkManager {
     // Get user statistics
     public static void statistics(String email, final NetworkCallback callback) {
         Gdx.app.log("NetworkManager", "Fetching statistics for email: " + email);
-        sendGetRequest(Constants.STATISTICS_URL + "/" + email, callback);
+        sendGetRequest(Constants.STATISTICS_URL + "/" + encodePathSegment(email), callback);
+    }
+
+    // Save score for this run
+    public static void submitLevelRecord(String email, int mapId, double clearTime, int score, final NetworkCallback callback) {
+        Gdx.app.log("NetworkManager", "Submitting level record for email: " + email + ", mapId: " + mapId + ", clearTime: " + clearTime + ", score: " + score);
+        String clearTimeText = String.format(Locale.US, "%.2f", clearTime);
+        sendGetRequest(
+            Constants.SUBMIT_LEVEL_RECORD_URL + "/" + mapId + "/" + clearTimeText + "/" + score + "/" + encodePathSegment(email),
+            callback
+        );
+    }
+
+    // Update aggregated user statistics
+    public static void updateUserStats(String email, int lastLevelId, int kills, final NetworkCallback callback) {
+        Gdx.app.log("NetworkManager", "Updating user stats for email: " + email + ", lastLevelId: " + lastLevelId + ", kills: " + kills);
+        sendGetRequest(
+            Constants.UPDATE_USER_STATS_URL + "/" + lastLevelId + "/" + kills + "/" + encodePathSegment(email),
+            callback
+        );
     }
 
     // Download avatar

@@ -1,8 +1,11 @@
 package com.WellDive.screens;
 
 import com.WellDive.Main;
+import com.WellDive.game.GameConfig;
 import com.WellDive.input.InputHandler;
 import com.WellDive.game.GameWorld;
+import com.WellDive.net.NetworkManager;
+import com.WellDive.storage.UserDataManager;
 import com.WellDive.ui.EndScreenOverlay;
 import com.WellDive.ui.Hud;
 import com.WellDive.ui.TouchControl;
@@ -26,6 +29,7 @@ public class GameScreen extends BaseScreen {
     private final EndScreenOverlay endScreenOverlay;
     private final PauseScreenOverlay pauseScreenOverlay;
     private boolean paused;
+    private boolean runStatisticsSubmitted;
 
     public GameScreen(Main game) {
         super(game);
@@ -94,6 +98,7 @@ public class GameScreen extends BaseScreen {
 
         if (world.isGameOver()) {
             if (!endScreenOverlay.isVisible()) {
+                submitRunStatistics();
                 endScreenOverlay.show(world.getFinalScore());
             }
             endScreenOverlay.act(delta);
@@ -104,6 +109,59 @@ public class GameScreen extends BaseScreen {
     private void updateGameState(float delta) {
         touchControl.update();
         world.update(delta);
+    }
+
+    private void submitRunStatistics() {
+        if (runStatisticsSubmitted) {
+            return;
+        }
+        runStatisticsSubmitted = true;
+
+        try {
+            String email = UserDataManager.getEmail();
+            if (email == null || email.isEmpty()) {
+                Gdx.app.error("GameScreen", "Cannot submit run statistics: missing user email");
+                return;
+            }
+
+            int finalScore = world.getFinalScore();
+            int finalKills = world.getFinalKills();
+            int mapId = GameConfig.MAP_ID;
+            double clearTime = world.getFinalClearTime();
+
+            System.out.println("[DEBUG] Uploading run statistics");
+            System.out.println("[DEBUG] email=" + email);
+            System.out.println("[DEBUG] mapId=" + mapId);
+            System.out.println("[DEBUG] clearTime=" + clearTime);
+            System.out.println("[DEBUG] finalScore=" + finalScore);
+            System.out.println("[DEBUG] finalKills=" + finalKills);
+
+            NetworkManager.submitLevelRecord(email, mapId, clearTime, finalScore, new NetworkManager.NetworkCallback() {
+                @Override
+                public void onSuccess(String response) {
+                    Gdx.app.log("GameScreen", "Level record submitted: " + response);
+                }
+
+                @Override
+                public void onFailure(String errorMessage) {
+                    Gdx.app.error("GameScreen", "Failed to submit level record: " + errorMessage);
+                }
+            });
+
+            NetworkManager.updateUserStats(email, mapId, finalKills, new NetworkManager.NetworkCallback() {
+                @Override
+                public void onSuccess(String response) {
+                    Gdx.app.log("GameScreen", "User stats updated: " + response);
+                }
+
+                @Override
+                public void onFailure(String errorMessage) {
+                    Gdx.app.error("GameScreen", "Failed to update user stats: " + errorMessage);
+                }
+            });
+        } catch (Exception e) {
+            Gdx.app.error("GameScreen", "Unexpected error while submitting run statistics", e);
+        }
     }
 
     @Override

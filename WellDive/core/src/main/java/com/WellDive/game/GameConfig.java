@@ -7,6 +7,7 @@ public final class GameConfig {
     public static final int WORLD_HEIGHT = 480;
 
     // Map / layer / object names
+    public static final int MAP_ID = 1;
     public static final String MAP_PATH = "maps/downwell/downwell.tmj";
     public static final String BREAKABLE_LAYER_NAME = "breakable";
     public static final String UNBREAKABLE_LAYER_NAME = "unbreakable";

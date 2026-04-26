@@ -30,6 +30,7 @@ public class GameWorld {
     private final RenderSystem renderSystem;
     private final Array<Rectangle> minimapGemBounds = new Array<>();
     private final Array<Rectangle> minimapAntBounds = new Array<>();
+    private double runTimeSeconds;
 
     public GameWorld(GameAssets assets, TouchControl touchControl, SpriteBatch batch) {
         Gdx.app.log(TAG, "Initializing GameWorld");
@@ -88,6 +89,7 @@ public class GameWorld {
         if (isGameOver()) {
             return;
         }
+        runTimeSeconds += delta;
         engine.update(delta);
         cleanupEntities();
     }
@@ -125,6 +127,15 @@ public class GameWorld {
     public int getFinalScore() {
         GameOverComponent gameOver = playerEntity.getComponent(GameOverComponent.class);
         return gameOver != null ? gameOver.finalScore : getPlayer().coins;
+    }
+
+    public int getFinalKills() {
+        GameOverComponent gameOver = playerEntity.getComponent(GameOverComponent.class);
+        return gameOver != null ? gameOver.finalKills : getPlayer().kills;
+    }
+
+    public double getFinalClearTime() {
+        return runTimeSeconds;
     }
 
     public Rectangle getPlayerBounds() {

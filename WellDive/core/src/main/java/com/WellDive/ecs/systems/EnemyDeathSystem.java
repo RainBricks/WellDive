@@ -42,6 +42,7 @@ public class EnemyDeathSystem extends IteratingSystem {
         if (players.size() > 0) {
             PlayerComponent player = pm.get(players.first());
             player.coins += amount;
+            player.kills++;
         }
     }
 
