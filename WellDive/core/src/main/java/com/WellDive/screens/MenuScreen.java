@@ -2,13 +2,11 @@ package com.WellDive.screens;
 
 import com.WellDive.Main;
 import com.WellDive.ui.ItemSelectorWidget;
-import com.WellDive.util.Constants;
 import com.WellDive.ui.UserInfoWidget;
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.Input;
 import com.badlogic.gdx.InputAdapter;
 import com.badlogic.gdx.InputMultiplexer;
-import com.badlogic.gdx.assets.AssetManager;
 import com.badlogic.gdx.graphics.Texture;
 import com.badlogic.gdx.graphics.g2d.TextureRegion;
 import com.badlogic.gdx.scenes.scene2d.InputEvent;
@@ -28,14 +26,11 @@ public class MenuScreen extends BaseScreen {
     // Status of selections
     private String selectedCharacter = "Default Char";
     private String selectedMap = "Default Map";
-    private Texture settingsTexture;
 
     public MenuScreen(Main game) {
         super(game);
         this.stage = new Stage(viewport, game.getBatch());
-
-        AssetManager assetManager = game.getAssets().getAssetManager();
-        this.skin = assetManager.get(Constants.LOGIN_UI_SKIN_PATH, Skin.class);
+        this.skin = game.getAssets().getUiSkin();
 
         initUI();
     }
@@ -66,7 +61,7 @@ public class MenuScreen extends BaseScreen {
         );
 
         // Bottom, buttons
-        settingsTexture = new Texture(Gdx.files.internal(Constants.SETTINGS_ICON_PATH));
+        Texture settingsTexture = game.getAssets().getSettingsIcon();
         TextureRegionDrawable settingsDrawable = new TextureRegionDrawable(new TextureRegion(settingsTexture));
 
         ImageButton settingsBtn = new ImageButton(settingsDrawable);
@@ -197,8 +192,5 @@ public class MenuScreen extends BaseScreen {
     public void dispose() {
         stage.dispose();
         if (userInfoWidget != null) userInfoWidget.dispose();
-        if (settingsTexture != null) {
-            settingsTexture.dispose();
-        }
     }
 }

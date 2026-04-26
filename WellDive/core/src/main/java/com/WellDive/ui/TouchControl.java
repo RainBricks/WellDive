@@ -2,6 +2,7 @@ package com.WellDive.ui;
 
 import static com.WellDive.util.Constants.*;
 
+import com.WellDive.assets.GameAssets;
 import com.WellDive.input.PlayerInputState;
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.graphics.Texture;
@@ -9,9 +10,9 @@ import com.badlogic.gdx.graphics.g2d.SpriteBatch;
 import com.badlogic.gdx.math.Rectangle;
 
 public class TouchControl {
-    private final Texture leftButtonTexture = new Texture(Gdx.files.internal(LEFT_HEART_PATH));
-    private final Texture rightButtonTexture = new Texture(Gdx.files.internal(RIGHT_HEART_PATH));
-    private final Texture jumpButtonTexture = new Texture(Gdx.files.internal(JUMP_HEART_PATH));
+    private final Texture leftButtonTexture;
+    private final Texture rightButtonTexture;
+    private final Texture jumpButtonTexture;
 
     private final Rectangle leftButtonBounds = new Rectangle();
     private final Rectangle rightButtonBounds = new Rectangle();
@@ -19,6 +20,12 @@ public class TouchControl {
 
     private final PlayerInputState inputState = new PlayerInputState();
     private boolean jumpPressedLastFrame;
+
+    public TouchControl(GameAssets assets) {
+        leftButtonTexture = assets.getLeftHeartTexture();
+        rightButtonTexture = assets.getRightHeartTexture();
+        jumpButtonTexture = assets.getJumpHeartTexture();
+    }
 
     public void update() {
         inputState.clear();
@@ -89,8 +96,6 @@ public class TouchControl {
     }
 
     public void dispose() {
-        leftButtonTexture.dispose();
-        rightButtonTexture.dispose();
-        jumpButtonTexture.dispose();
+        // Textures are owned and disposed by GameAssets.
     }
 }

@@ -2,12 +2,10 @@ package com.WellDive.screens;
 
 import com.WellDive.Main;
 import com.WellDive.net.NetworkManager;
-import com.WellDive.util.Constants;
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.Input;
 import com.badlogic.gdx.InputAdapter;
 import com.badlogic.gdx.InputMultiplexer;
-import com.badlogic.gdx.assets.AssetManager;
 import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.scenes.scene2d.InputEvent;
 import com.badlogic.gdx.scenes.scene2d.Stage;
@@ -31,9 +29,7 @@ public class RegisterScreen extends BaseScreen {
 
         // Initialize the Stage
         this.stage = new Stage(viewport, game.getBatch());
-
-        AssetManager assetManager = game.getAssets().getAssetManager();
-        this.skin = assetManager.get(Constants.LOGIN_UI_SKIN_PATH, Skin.class);
+        this.skin = game.getAssets().getUiSkin();
 
         // Scale TextFields Font
         TextField.TextFieldStyle textFieldStyle = skin.get(TextField.TextFieldStyle.class);

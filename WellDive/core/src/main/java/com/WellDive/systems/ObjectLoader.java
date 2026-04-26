@@ -3,9 +3,12 @@ package com.WellDive.systems;
 import com.badlogic.gdx.graphics.g2d.TextureRegion;
 import com.badlogic.gdx.maps.MapLayer;
 import com.badlogic.gdx.maps.MapObject;
+import com.badlogic.gdx.maps.tiled.TiledMapTile;
 import com.badlogic.gdx.maps.tiled.objects.TiledMapTileMapObject;
+import com.badlogic.gdx.maps.tiled.tiles.AnimatedTiledMapTile;
 import com.badlogic.gdx.maps.tiled.tiles.StaticTiledMapTile;
 import com.badlogic.gdx.utils.Array;
+import com.badlogic.gdx.utils.IntArray;
 
 public class ObjectLoader {
 
@@ -54,13 +57,8 @@ public class ObjectLoader {
 
     public TiledMapTileMapObject createFlippedTemplate(TiledMapTileMapObject original) {
         if (original == null) return null;
-        TextureRegion originalRegion = original.getTile().getTextureRegion();
-        TextureRegion flippedRegion = new TextureRegion(originalRegion);
-        flippedRegion.flip(true, false);
 
-        StaticTiledMapTile flippedTile = new StaticTiledMapTile(flippedRegion);
-        flippedTile.setId(original.getTile().getId());
-        flippedTile.getProperties().putAll(original.getTile().getProperties());
+        TiledMapTile flippedTile = createFlippedTile(original.getTile());
 
         TiledMapTileMapObject flippedObject = new TiledMapTileMapObject(flippedTile, true, false);
         flippedObject.setName(original.getName() + "_Left");
@@ -68,5 +66,45 @@ public class ObjectLoader {
         flippedObject.setY(original.getY());
         flippedObject.getProperties().putAll(original.getProperties());
         return flippedObject;
+    }
+
+    private TiledMapTile createFlippedTile(TiledMapTile originalTile) {
+        if (originalTile instanceof AnimatedTiledMapTile animatedTile) {
+            StaticTiledMapTile[] originalFrames = animatedTile.getFrameTiles();
+            Array<StaticTiledMapTile> flippedFrames = new Array<>(originalFrames.length);
+
+            // Keep animated templates animated by flipping every frame, not just the current frame.
+            for (StaticTiledMapTile frameTile : originalFrames) {
+                flippedFrames.add(createFlippedStaticTile(frameTile));
+            }
+
+            AnimatedTiledMapTile flippedAnimatedTile = new AnimatedTiledMapTile(
+                new IntArray(animatedTile.getAnimationIntervals()),
+                flippedFrames
+            );
+            copyTileMetadata(originalTile, flippedAnimatedTile);
+            return flippedAnimatedTile;
+        }
+
+        return createFlippedStaticTile(originalTile);
+    }
+
+    private StaticTiledMapTile createFlippedStaticTile(TiledMapTile originalTile) {
+        TextureRegion flippedRegion = new TextureRegion(originalTile.getTextureRegion());
+        flippedRegion.flip(true, false);
+
+        StaticTiledMapTile flippedTile = new StaticTiledMapTile(flippedRegion);
+        copyTileMetadata(originalTile, flippedTile);
+        return flippedTile;
+    }
+
+    private void copyTileMetadata(TiledMapTile source, TiledMapTile target) {
+        target.setId(source.getId());
+        target.setBlendMode(source.getBlendMode());
+        if (!(target instanceof AnimatedTiledMapTile)) {
+            target.setOffsetX(source.getOffsetX());
+            target.setOffsetY(source.getOffsetY());
+        }
+        target.getProperties().putAll(source.getProperties());
     }
 }

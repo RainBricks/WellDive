@@ -5,12 +5,10 @@ import com.WellDive.net.NetworkManager;
 import com.WellDive.platform.ImagePickerCallback;
 import com.WellDive.storage.UserDataManager;
 import com.WellDive.ui.UserInfoWidget;
-import com.WellDive.util.Constants;
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.Input;
 import com.badlogic.gdx.InputAdapter;
 import com.badlogic.gdx.InputMultiplexer;
-import com.badlogic.gdx.assets.AssetManager;
 import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.scenes.scene2d.Actor;
 import com.badlogic.gdx.scenes.scene2d.InputEvent;
@@ -30,9 +28,7 @@ public class SettingsScreen extends BaseScreen {
     public SettingsScreen(Main game) {
         super(game);
         this.stage = new Stage(viewport, game.getBatch());
-
-        AssetManager assetManager = game.getAssets().getAssetManager();
-        this.skin = assetManager.get(Constants.LOGIN_UI_SKIN_PATH, Skin.class);
+        this.skin = game.getAssets().getUiSkin();
 
         initUI();
     }

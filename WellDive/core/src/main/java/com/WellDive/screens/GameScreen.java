@@ -8,18 +8,16 @@ import com.WellDive.ui.Hud;
 import com.WellDive.ui.TouchControl;
 import com.WellDive.ui.MinimapRenderer;
 import com.WellDive.ui.PauseScreenOverlay;
-import com.WellDive.util.Constants;
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.Input;
 import com.badlogic.gdx.InputMultiplexer;
-import com.badlogic.gdx.assets.AssetManager;
 import com.badlogic.gdx.graphics.OrthographicCamera;
 import com.badlogic.gdx.scenes.scene2d.ui.Skin;
 
 public class GameScreen extends BaseScreen {
 
     private final InputHandler inputHandler = new InputHandler();
-    private final TouchControl touchControl = new TouchControl();
+    private final TouchControl touchControl;
     private final Hud hud = new Hud();
     private final OrthographicCamera uiCamera = new OrthographicCamera();
     private final MinimapRenderer minimapRenderer = new MinimapRenderer();
@@ -31,9 +29,9 @@ public class GameScreen extends BaseScreen {
 
     public GameScreen(Main game) {
         super(game);
-        this.world = new GameWorld(touchControl, game.getBatch());
-        AssetManager assetManager = game.getAssets().getAssetManager();
-        Skin skin = assetManager.get(Constants.LOGIN_UI_SKIN_PATH, Skin.class);
+        this.touchControl = new TouchControl(game.getAssets());
+        this.world = new GameWorld(game.getAssets(), touchControl, game.getBatch());
+        Skin skin = game.getAssets().getUiSkin();
         this.endScreenOverlay = new EndScreenOverlay(game.getBatch(), skin, this::restartGame);
         this.pauseScreenOverlay = new PauseScreenOverlay(
             game.getBatch(),

@@ -8,7 +8,6 @@ import com.badlogic.gdx.maps.MapLayer;
 import com.badlogic.gdx.maps.MapProperties;
 import com.badlogic.gdx.maps.tiled.TiledMap;
 import com.badlogic.gdx.maps.tiled.TiledMapTileLayer;
-import com.badlogic.gdx.maps.tiled.TmjMapLoader;
 import com.badlogic.gdx.maps.tiled.renderers.OrthogonalTiledMapRenderer;
 import com.badlogic.gdx.maps.tiled.tiles.AnimatedTiledMapTile;
 
@@ -23,8 +22,8 @@ public class MapSystem {
     private final MapLayer enemiesLayer;
     private final MapLayer playerLayer;
 
-    public MapSystem(String path) {
-        map = new TmjMapLoader().load(path);
+    public MapSystem(TiledMap map) {
+        this.map = map;
         mapRenderer = new OrthogonalTiledMapRenderer(map);
 
         mapMetrics = readMapMetrics();
