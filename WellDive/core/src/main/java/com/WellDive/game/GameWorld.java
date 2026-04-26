@@ -67,6 +67,7 @@ public class GameWorld {
         // Dependent system
         engine.addSystem(new EnemyContactSystem(playerEntity, mapMetrics.jumpLaunchSpeed));
         engine.addSystem(new CollectionSystem(playerEntity));
+        engine.addSystem(new GameOverSystem());
 
         Gdx.app.log(TAG, "Player successfully initialized");
 
@@ -83,6 +84,9 @@ public class GameWorld {
     }
 
     public void update(float delta) {
+        if (isGameOver()) {
+            return;
+        }
         engine.update(delta);
         cleanupEntities();
     }
@@ -116,6 +120,11 @@ public class GameWorld {
     public ManaComponent getPlayerMana() { return playerEntity.getComponent(ManaComponent.class); }
     public PlayerComponent getPlayer() { return playerEntity.getComponent(PlayerComponent.class); }
     public MapSystem getMapSystem() { return mapSystem; }
+    public boolean isGameOver() { return playerEntity.getComponent(GameOverComponent.class) != null; }
+    public int getFinalScore() {
+        GameOverComponent gameOver = playerEntity.getComponent(GameOverComponent.class);
+        return gameOver != null ? gameOver.finalScore : getPlayer().coins;
+    }
 
     public Rectangle getPlayerBounds() {
         TransformComponent tc = playerEntity.getComponent(TransformComponent.class);
