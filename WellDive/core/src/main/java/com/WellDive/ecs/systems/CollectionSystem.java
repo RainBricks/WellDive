@@ -63,6 +63,7 @@ public class CollectionSystem extends IteratingSystem {
             collectible.collected = true;
             if (player != null) {
                 player.coins += collectible.value;
+                player.gemsCollected++;
             }
         }
     }

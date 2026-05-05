@@ -125,8 +125,7 @@ public class GameWorld {
     public MapSystem getMapSystem() { return mapSystem; }
     public boolean isGameOver() { return playerEntity.getComponent(GameOverComponent.class) != null; }
     public int getFinalScore() {
-        GameOverComponent gameOver = playerEntity.getComponent(GameOverComponent.class);
-        return gameOver != null ? gameOver.finalScore : getPlayer().coins;
+        return ScoreCalculator.calculateFinalScore(getPlayer(), runTimeSeconds);
     }
 
     public int getFinalKills() {

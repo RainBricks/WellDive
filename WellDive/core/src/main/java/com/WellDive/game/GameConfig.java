@@ -57,6 +57,16 @@ public final class GameConfig {
 
     // Limits
     public static final int MAX_ACTIVE_BULLETS = 6;
+
+    // Score formula
+    public static final int SCORE_BASE = 5000;
+    public static final int SCORE_GEM = 300;
+    public static final int SCORE_STOMP_KILL = 1200;
+    public static final int SCORE_SHOT_KILL = 800;
+    public static final int SCORE_BLOCK_DESTROYED = 100;
+    public static final int SCORE_MIN_TIME_BONUS = 500;
+    public static final int SCORE_MAX_TIME_BONUS = 5500;
+    public static final float SCORE_TARGET_CLEAR_SECONDS = 90f;
     private GameConfig() {
     }
 }

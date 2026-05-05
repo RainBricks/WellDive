@@ -33,16 +33,21 @@ public class EnemyDeathSystem extends IteratingSystem {
 
         if (enemy.alive && health.hp <= 0) {
             enemy.alive = false;
-            awardCoins(enemy.coinReward);
+            awardKill(enemy);
         }
     }
 
-    private void awardCoins(int amount) {
+    private void awardKill(EnemyComponent enemy) {
         ImmutableArray<Entity> players = getEngine().getEntitiesFor(playerFamily);
         if (players.size() > 0) {
             PlayerComponent player = pm.get(players.first());
-            player.coins += amount;
+            player.coins += enemy.coinReward;
             player.kills++;
+            if (enemy.lastDamageSource == EnemyComponent.DamageSource.STOMP) {
+                player.stompKills++;
+            } else if (enemy.lastDamageSource == EnemyComponent.DamageSource.SHOT) {
+                player.shotKills++;
+            }
         }
     }
 

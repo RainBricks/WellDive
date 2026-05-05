@@ -85,6 +85,7 @@ public class BulletCollisionSystem extends IteratingSystem {
 
                 if (bulletPathBounds.overlaps(enemyHitBounds)) {
                     HealthComponent eh = hm.get(enemyEntity);
+                    enemy.lastDamageSource = EnemyComponent.DamageSource.SHOT;
                     eh.hp -= 1; //could later store a bullet damage in bullet component
                     getEngine().removeEntity(bulletEntity);
                     return;
@@ -96,6 +97,9 @@ public class BulletCollisionSystem extends IteratingSystem {
         TileHit breakableHit = collisionSystem.findTerrainHit(bulletPathBounds, collisionSystem.getBreakableLayer(), false);
         if (breakableHit != null && breakableHit.cellX >= 0) {
             collisionSystem.getBreakableLayer().setCell(breakableHit.cellX, breakableHit.cellY, null);
+            if (bullet.owner == BulletOwner.PLAYER) {
+                recordDestroyedBlock();
+            }
             getEngine().removeEntity(bulletEntity);
             return;
         }
@@ -103,6 +107,14 @@ public class BulletCollisionSystem extends IteratingSystem {
         // 6. Solid Terrain check
         if (collisionSystem.collidesWithTerrain(bulletPathBounds)) {
             getEngine().removeEntity(bulletEntity);
+        }
+    }
+
+    private void recordDestroyedBlock() {
+        ImmutableArray<Entity> players = getEngine().getEntitiesFor(Family.all(PlayerComponent.class).get());
+        if (players.size() > 0) {
+            PlayerComponent player = players.first().getComponent(PlayerComponent.class);
+            player.blocksDestroyed++;
         }
     }
 }
