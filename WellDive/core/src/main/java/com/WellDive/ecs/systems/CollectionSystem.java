@@ -1,5 +1,6 @@
 package com.WellDive.ecs.systems;
 
+import com.WellDive.ecs.components.CoinComponent;
 import com.WellDive.ecs.components.CollectibleComponent;
 import com.WellDive.ecs.components.PlayerComponent;
 import com.WellDive.ecs.components.TransformComponent;
@@ -22,11 +23,12 @@ public class CollectionSystem extends IteratingSystem {
     private final ComponentMapper<CollectibleComponent> colm = ComponentMapper.getFor(CollectibleComponent.class);
     private final ComponentMapper<CollisionComponent> clm = ComponentMapper.getFor(CollisionComponent.class);
     private final ComponentMapper<PlayerComponent> pm = ComponentMapper.getFor(PlayerComponent.class);
+    private final ComponentMapper<CoinComponent> coim = ComponentMapper.getFor(CoinComponent.class);
 
     private final Entity playerEntity;
 
     public CollectionSystem(Entity playerEntity) {
-        super(Family.all(CollectibleComponent.class, TransformComponent.class, CollisionComponent.class).get());
+        super(Family.all(CollectibleComponent.class, TransformComponent.class, CollisionComponent.class, CoinComponent.class).get());
         this.playerEntity = playerEntity;
         Gdx.app.log(TAG, "CollectionSystem initialized");
     }
@@ -39,6 +41,7 @@ public class CollectionSystem extends IteratingSystem {
         TransformComponent playerTransform = tm.get(playerEntity);
         CollisionComponent playerCollision = clm.get(playerEntity);
         PlayerComponent player = pm.get(playerEntity);
+        CoinComponent coin = coim.get(collectibleEntity);
 
         // Calculate player bounds
         Rectangle playerBounds = BoundsUtils.getWorldBounds(
@@ -59,10 +62,10 @@ public class CollectionSystem extends IteratingSystem {
         );
 
         if (playerBounds.overlaps(collectBounds)) {
-            Gdx.app.log(TAG, "Item collected! Value: " + collectible.value);
+            Gdx.app.log(TAG, "Item collected! Value: " + coin.value);
             collectible.collected = true;
             if (player != null) {
-                player.coins += collectible.value;
+                player.coins += coin.value;
             }
         }
     }
