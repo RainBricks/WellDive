@@ -3,33 +3,47 @@ package com.WellDive.screens;
 import com.WellDive.Main;
 import com.WellDive.net.NetworkManager;
 import com.WellDive.storage.UserDataManager;
-import com.WellDive.util.Constants;
+import com.WellDive.ui.UserInfoWidget;
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.Input;
 import com.badlogic.gdx.InputAdapter;
 import com.badlogic.gdx.InputMultiplexer;
 import com.badlogic.gdx.graphics.Color;
+import com.badlogic.gdx.graphics.Texture;
+import com.badlogic.gdx.graphics.g2d.TextureRegion;
 import com.badlogic.gdx.scenes.scene2d.InputEvent;
 import com.badlogic.gdx.scenes.scene2d.Stage;
+import com.badlogic.gdx.scenes.scene2d.ui.ImageButton;
 import com.badlogic.gdx.scenes.scene2d.ui.Label;
 import com.badlogic.gdx.scenes.scene2d.ui.Skin;
 import com.badlogic.gdx.scenes.scene2d.ui.Table;
 import com.badlogic.gdx.scenes.scene2d.ui.TextButton;
 import com.badlogic.gdx.scenes.scene2d.ui.Value;
 import com.badlogic.gdx.scenes.scene2d.utils.ClickListener;
+import com.badlogic.gdx.scenes.scene2d.utils.TextureRegionDrawable;
 import com.badlogic.gdx.utils.Align;
+import com.badlogic.gdx.utils.Array;
 import com.badlogic.gdx.utils.JsonReader;
 import com.badlogic.gdx.utils.JsonValue;
+import com.badlogic.gdx.math.MathUtils;
+import com.badlogic.gdx.utils.Scaling;
 
 public class StatisticsScreen extends BaseScreen {
+    private static final float REFERENCE_WIDTH = 1080f;
+    private static final float REFERENCE_HEIGHT = 1920f;
+
     private final Stage stage;
     private final Skin skin;
+    private final Array<Label> statLabels = new Array<>();
+    private final Array<Label> statValues = new Array<>();
 
     private Label lastLevelValue;
     private Label totalKillsValue;
     private Label highestScoreValue;
-    private Label updatedAtValue;
     private Label statusLabel;
+    private Label titleLabel;
+    private TextButton backBtn;
+    private UserInfoWidget userInfoWidget;
 
     public StatisticsScreen(Main game) {
         super(game);
@@ -51,10 +65,32 @@ public class StatisticsScreen extends BaseScreen {
         Value contentWidth = Value.percentWidth(0.8f, rootTable);
         Value backBtnSize = Value.percentWidth(0.1f, rootTable);
         Value headerPlaceholderWidth = Value.percentWidth(0.2f, rootTable);
+        Value settingsBtnWidth = Value.percentWidth(0.1f, rootTable);
+        Value settingsBtnHeight = Value.percentHeight(0.1f, rootTable);
+        Value infoWidgetWidth = Value.percentWidth(0.45f, rootTable);
+        Value infoWidgetHeight = Value.percentHeight(0.07f, rootTable);
+
+        userInfoWidget = new UserInfoWidget(skin);
+
+        Texture settingsTexture = game.getAssets().getSettingsIcon();
+        TextureRegionDrawable settingsDrawable = new TextureRegionDrawable(new TextureRegion(settingsTexture));
+        ImageButton settingsBtn = new ImageButton(settingsDrawable);
+        settingsBtn.getImage().setScaling(Scaling.fit);
+        settingsBtn.getImageCell().expand().fill();
+        settingsBtn.addListener(new ClickListener() {
+            @Override
+            public void clicked(InputEvent event, float x, float y) {
+                game.setScreen(new SettingsScreen(game));
+                dispose();
+            }
+        });
+
+        Table topTable = new Table();
+        topTable.add(userInfoWidget).expandX().align(Align.left).width(infoWidgetWidth).height(infoWidgetHeight);
+        topTable.add(settingsBtn).align(Align.right).width(settingsBtnWidth).height(settingsBtnHeight).row();
 
         Table headerTable = new Table();
-        TextButton backBtn = new TextButton("<", skin);
-        backBtn.getLabel().setFontScale(2.5f);
+        backBtn = new TextButton("<", skin);
         backBtn.addListener(new ClickListener() {
             @Override
             public void clicked(InputEvent event, float x, float y) {
@@ -62,8 +98,7 @@ public class StatisticsScreen extends BaseScreen {
             }
         });
 
-        Label titleLabel = new Label("STATISTICS", skin);
-        titleLabel.setFontScale(3.5f);
+        titleLabel = new Label("STATISTICS", skin);
         titleLabel.setAlignment(Align.center);
 
         headerTable.add(backBtn).width(backBtnSize).height(backBtnSize).align(Align.left);
@@ -79,8 +114,6 @@ public class StatisticsScreen extends BaseScreen {
         totalKillsValue = createStatValue("...");
         Label highestScoreLabel = createStatLabel("HIGH SCORE");
         highestScoreValue = createStatValue("...");
-        Label updatedAtLabel = createStatLabel("UPDATED AT");
-        updatedAtValue = createStatValue("...");
 
         statsTable.add(lastLevelLabel).align(Align.left).expandX().fillX();
         statsTable.add(lastLevelValue).align(Align.right).row();
@@ -88,32 +121,57 @@ public class StatisticsScreen extends BaseScreen {
         statsTable.add(totalKillsValue).align(Align.right).row();
         statsTable.add(highestScoreLabel).align(Align.left).expandX().fillX();
         statsTable.add(highestScoreValue).align(Align.right).row();
-        statsTable.add(updatedAtLabel).align(Align.left).expandX().fillX();
-        statsTable.add(updatedAtValue).align(Align.right).row();
 
         statusLabel = new Label("LOADING...", skin);
-        statusLabel.setFontScale(2f);
         statusLabel.setColor(Color.WHITE);
         statusLabel.setAlignment(Align.center);
 
+        rootTable.add(topTable).expandX().fillX().pad(padSmall).padTop(padSmall).row();
         rootTable.add(headerTable).expandX().fillX().pad(padSmall).row();
         rootTable.add(statsTable).width(contentWidth).padTop(padLarge).expandY().align(Align.top).row();
         rootTable.add(statusLabel).width(contentWidth).padBottom(padLarge).row();
 
         stage.addActor(rootTable);
+        updateFontScales();
     }
 
     private Label createStatLabel(String text) {
         Label label = new Label(text, skin);
-        label.setFontScale(2.5f);
+        statLabels.add(label);
         return label;
     }
 
     private Label createStatValue(String text) {
         Label label = new Label(text, skin);
-        label.setFontScale(2.5f);
         label.setAlignment(Align.right);
+        statValues.add(label);
         return label;
+    }
+
+    private void updateFontScales() {
+        float scale = getScreenScale();
+
+        if (backBtn != null) {
+            backBtn.getLabel().setFontScale(2.5f * scale);
+        }
+        if (titleLabel != null) {
+            titleLabel.setFontScale(3.5f * scale);
+        }
+        for (Label label : statLabels) {
+            label.setFontScale(2.5f * scale);
+        }
+        for (Label label : statValues) {
+            label.setFontScale(2.5f * scale);
+        }
+        if (statusLabel != null) {
+            statusLabel.setFontScale(2f * scale);
+        }
+    }
+
+    private float getScreenScale() {
+        float widthScale = Math.max(1f, Gdx.graphics.getWidth()) / REFERENCE_WIDTH;
+        float heightScale = Math.max(1f, Gdx.graphics.getHeight()) / REFERENCE_HEIGHT;
+        return MathUtils.clamp(Math.min(widthScale, heightScale), 0.55f, 1f);
     }
 
     private void loadStatistics() {
@@ -129,7 +187,6 @@ public class StatisticsScreen extends BaseScreen {
                     lastLevelValue.setText(getText(data, "last_level_id", "0"));
                     totalKillsValue.setText(getText(data, "total_kills", "0"));
                     highestScoreValue.setText(getText(data, "highest_score", "0"));
-                    updatedAtValue.setText(getText(data, "updated_at", "N/A"));
 
                     statusLabel.setText("");
                 } catch (Exception e) {
@@ -195,6 +252,12 @@ public class StatisticsScreen extends BaseScreen {
     }
 
     @Override
+    public void resize(int width, int height) {
+        super.resize(width, height);
+        updateFontScales();
+    }
+
+    @Override
     public void hide() {
         Gdx.input.setInputProcessor(null);
     }
@@ -202,5 +265,8 @@ public class StatisticsScreen extends BaseScreen {
     @Override
     public void dispose() {
         stage.dispose();
+        if (userInfoWidget != null) {
+            userInfoWidget.dispose();
+        }
     }
 }
