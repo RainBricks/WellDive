@@ -36,7 +36,7 @@ public class GameScreen extends BaseScreen {
         this.touchControl = new TouchControl(game.getAssets());
         this.world = new GameWorld(game.getAssets(), touchControl, game.getBatch());
         Skin skin = game.getAssets().getUiSkin();
-        this.endScreenOverlay = new EndScreenOverlay(game.getBatch(), skin, this::restartGame);
+        this.endScreenOverlay = new EndScreenOverlay(game.getBatch(), skin, this::restartGame, this::returnToMainMenu);
         this.pauseScreenOverlay = new PauseScreenOverlay(
             game.getBatch(),
             skin,
@@ -99,7 +99,7 @@ public class GameScreen extends BaseScreen {
         if (world.isGameOver()) {
             if (!endScreenOverlay.isVisible()) {
                 submitRunStatistics();
-                endScreenOverlay.show(world.getFinalScore());
+                endScreenOverlay.show(world.getFinalScore(), world.isLevelComplete());
             }
             endScreenOverlay.act(delta);
             endScreenOverlay.draw();

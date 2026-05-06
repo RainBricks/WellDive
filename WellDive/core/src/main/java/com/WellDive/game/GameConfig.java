@@ -40,6 +40,8 @@ public final class GameConfig {
     public static final float FIRE_RECOIL_DURATION = 0.5f;
     public static final float PLAYER_INVINCIBILITY_SECONDS = 3f;
     public static final float PLAYER_RECOIL_UPWARD_FORCE = 250f; // Force applied when firing downwards
+    public static final float LEVEL_END_ZONE_WIDTH_TILES = 2f;
+    public static final float LEVEL_END_ZONE_HEIGHT_TILES = 2f;
 
     // Rendering
 
