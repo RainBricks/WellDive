@@ -2,13 +2,12 @@ package com.WellDive.game;
 
 import static com.WellDive.game.GameConfig.*;
 
-import com.WellDive.assets.GameAssets;
 import com.WellDive.ecs.components.*;
 import com.WellDive.game.map.MapMetrics;
 import com.WellDive.game.state.VisualState;
+import com.WellDive.game.template.BowserTemplate;
 import com.WellDive.game.template.PlayerTemplate;
 import com.WellDive.systems.MapSystem;
-import com.WellDive.systems.ObjectLoader;
 import com.WellDive.util.BoundsUtils;
 import com.badlogic.ashley.core.Engine;
 import com.badlogic.ashley.core.Entity;
@@ -150,6 +149,7 @@ public class EntityFactory {
 
         ant.add(new VelocityComponent());
         ant.add(new GravityComponent());
+        ant.add(new RegularAIComponent());
 
         engine.addEntity(ant);
     }
@@ -172,8 +172,7 @@ public class EntityFactory {
         bomb.add(cc);
 
         HitboxComponent hitbox = new HitboxComponent();
-        hitbox.bodyLocalBounds = body1;
-        hitbox.topLocalBounds = body2;
+        hitbox.bodyLocalBounds = cc.localBounds;
         hitbox.hitLocalBounds = cc.localBounds;
         bomb.add(hitbox);
 
@@ -189,6 +188,7 @@ public class EntityFactory {
         bomb.add(tc);
 
         bomb.add(new VelocityComponent());
+        bomb.add(new RegularAIComponent());
 
         engine.addEntity(bomb);
 
@@ -201,7 +201,80 @@ public class EntityFactory {
         vc.standRightTemplate = enemyTemplate;
         fireball.add(vc);
 
+        CollisionComponent cc = new CollisionComponent();
+        cc.width = BoundsUtils.getObjectWidth(enemyTemplate);
+        cc.height = BoundsUtils.getObjectHeight(enemyTemplate);
+        cc.localBounds = BoundsUtils.getCombinedLocalBounds(enemyTemplate.getTile(), cc.width, cc.height);
+        fireball.add(cc);
+
+        HitboxComponent hitbox = new HitboxComponent();
+        hitbox.hitLocalBounds = cc.localBounds;
+        hitbox.bodyLocalBounds = cc.localBounds;
+        fireball.add(hitbox);
+
+        EnemyComponent enemy = new EnemyComponent();
+        enemy.moveSpeed = 0;// It won't be affected by enemyAISystem
+        fireball.add(enemy);
+
+        TransformComponent tc = new TransformComponent();
+        tc.x = enemyTemplate.getX();
+        tc.y = enemyTemplate.getY();
+        tc.setFacingLeft(true);
+        fireball.add(tc);
+
+        fireball.add(new VelocityComponent());
+        fireball.add(new FireballComponent());
+
         engine.addEntity(fireball);
+    }
+
+    public void createBowser(BowserTemplate bowserTemplate) {
+        //if (bowserTemplate == null) return;
+
+        Entity bowser = engine.createEntity();
+
+        VisualComponent vc = new VisualComponent();
+        vc.standRightTemplate = bowserTemplate.stand;
+        vc.attackTemplate = bowserTemplate.attack;
+        bowser.add(vc);
+
+        CollisionComponent cc = new CollisionComponent();
+        cc.width = BoundsUtils.getObjectWidth(bowserTemplate.stand);
+        cc.height = BoundsUtils.getObjectHeight(bowserTemplate.stand);
+        cc.localBounds = BoundsUtils.getCombinedLocalBounds(bowserTemplate.stand.getTile(), cc.width, cc.height);
+        bowser.add(cc);
+
+        HitboxComponent hitbox = new HitboxComponent();
+        hitbox.bodyLocalBounds = cc.localBounds;
+        hitbox.hitLocalBounds = cc.localBounds;
+        bowser.add(hitbox);
+
+        EnemyComponent enemy = new EnemyComponent();
+        enemy.moveSpeed = mapSystem.getMapMetrics().enemyMoveSpeed;
+        bowser.add(enemy);
+
+        TransformComponent tc = new TransformComponent();
+        tc.x = bowserTemplate.stand.getX();
+        tc.y = bowserTemplate.stand.getY();
+        tc.setFacingLeft(bowserTemplate.stand.isFlipHorizontally());
+        bowser.add(tc);
+
+        HealthComponent hc = new HealthComponent();
+        hc.hp = bowserTemplate.hp;
+        hc.maxHp = bowserTemplate.hp;
+        bowser.add(hc);
+
+        CoinComponent coic = new CoinComponent();
+        coic.value = bowserTemplate.coins;;
+        bowser.add(coic);
+
+        bowser.add(new VelocityComponent());
+        bowser.add(new GravityComponent());
+        bowser.add(new BowserComponent());
+
+
+
+        engine.addEntity(bowser);
     }
 
     public void createGem(TiledMapTileMapObject gemTemplate) {

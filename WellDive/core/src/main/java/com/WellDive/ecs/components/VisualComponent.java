@@ -9,4 +9,5 @@ public class VisualComponent implements Component {
     public TiledMapTileMapObject walkLeftTemplate;
     public TiledMapTileMapObject walkRightTemplate;
     public TiledMapTileMapObject airTemplate;
+    public TiledMapTileMapObject attackTemplate;
 }

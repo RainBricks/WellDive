@@ -81,6 +81,9 @@ public class GameWorld {
         // Fireball
         assets.getLoadedFireballs().forEach(entityFactory::createFireball);
 
+        // Bowser
+        entityFactory.createBowser(assets.getLoadedBowser());
+
 
         // Create gems
         assets.getLoadedGems().forEach(entityFactory::createGem);

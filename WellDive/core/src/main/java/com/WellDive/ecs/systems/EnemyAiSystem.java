@@ -3,6 +3,7 @@ package com.WellDive.ecs.systems;
 import com.WellDive.ecs.components.CollisionComponent;
 import com.WellDive.ecs.components.EnemyComponent;
 import com.WellDive.ecs.components.GravityComponent;
+import com.WellDive.ecs.components.RegularAIComponent;
 import com.WellDive.ecs.components.TransformComponent;
 import com.WellDive.ecs.components.VelocityComponent;
 import com.WellDive.systems.CollisionSystem;
@@ -34,7 +35,8 @@ public class EnemyAiSystem extends IteratingSystem {
             EnemyComponent.class,
             TransformComponent.class,
             VelocityComponent.class,
-            CollisionComponent.class
+            CollisionComponent.class,
+            RegularAIComponent.class
         ).get());
 
         this.collisionSystem = collisionSystem;

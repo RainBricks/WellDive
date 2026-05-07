@@ -10,6 +10,7 @@ import static com.WellDive.game.GameConfig.PLAYER_WALK_RIGHT_OBJECT_NAME;
 import com.WellDive.ecs.components.types.PlayerName;
 import com.WellDive.game.GameConfig;
 import com.WellDive.ecs.components.types.MapName;
+import com.WellDive.game.template.BowserTemplate;
 import com.WellDive.game.template.PlayerTemplate;
 import com.WellDive.systems.MapSystem;
 import com.WellDive.systems.ObjectLoader;
@@ -32,6 +33,7 @@ public class GameAssets {
     private Array<TiledMapTileMapObject> loadedAnts;
     private Array<TiledMapTileMapObject> loadedBombs;
     private Array<TiledMapTileMapObject> loadedFireballs;
+    private BowserTemplate loadedBowser;
     private Array<TiledMapTileMapObject> loadedGems;
 
 
@@ -94,6 +96,16 @@ public class GameAssets {
         // Fireball
         loadedFireballs = objectLoader.getObjects(mapSystem.getEnemiesLayer(), "fireball", "enemy");
 
+        // Bowser
+        BowserTemplate bowserTemplate = new BowserTemplate();
+        bowserTemplate.stand = objectLoader.getMapObject(mapSystem.getEnemiesLayer(), "bowserwalk");
+        bowserTemplate.attack = objectLoader.getMapObject(mapSystem.getEnemiesLayer(), "bowserattack");
+        bowserTemplate.hp = BoundsUtils.getIntProperty(bowserTemplate.stand, "HP", 10);
+        bowserTemplate.mp = BoundsUtils.getIntProperty(bowserTemplate.stand, "MP", 10);
+        bowserTemplate.coins = BoundsUtils.getIntProperty(bowserTemplate.stand, "coins", 10);
+
+        loadedBowser = bowserTemplate;
+
         // Create gems
         loadedGems = objectLoader.getObjects(mapSystem.getObjectsLayer(), "gem", "gem");
         if(loadedGems.size == 0) loadedGems = objectLoader.getObjects(mapSystem.getObjectsLayer(), "gem", "");
@@ -136,6 +148,9 @@ public class GameAssets {
     }
     public Array<TiledMapTileMapObject> getLoadedFireballs() {
         return loadedFireballs;
+    }
+    public BowserTemplate getLoadedBowser() {
+        return loadedBowser;
     }
 
     public Array<TiledMapTileMapObject> getLoadedGems() {
