@@ -6,6 +6,5 @@ public class BowserTemplate {
     public TiledMapTileMapObject stand;
     public TiledMapTileMapObject attack;
     public int hp;
-    public int mp;
     public int coins;
 }

@@ -55,6 +55,7 @@ public class GameWorld {
         engine.addSystem(new PhysicsSystem(collisionSystem, mapMetrics.gravityAcceleration, mapMetrics.maxFallSpeed));
         engine.addSystem(new BulletCollisionSystem(collisionSystem));
         engine.addSystem(new EnemyDeathSystem());
+        engine.addSystem(new BowserAISystem());
 
         renderSystem = new RenderSystem(batch);
         engine.addSystem(renderSystem);

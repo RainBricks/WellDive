@@ -234,7 +234,7 @@ public class EntityFactory {
         Entity bowser = engine.createEntity();
 
         VisualComponent vc = new VisualComponent();
-        vc.standRightTemplate = bowserTemplate.stand;
+        vc.standLeftTemplate = bowserTemplate.stand;
         vc.attackTemplate = bowserTemplate.attack;
         bowser.add(vc);
 
@@ -256,7 +256,7 @@ public class EntityFactory {
         TransformComponent tc = new TransformComponent();
         tc.x = bowserTemplate.stand.getX();
         tc.y = bowserTemplate.stand.getY();
-        tc.setFacingLeft(bowserTemplate.stand.isFlipHorizontally());
+        tc.setFacingLeft(true);
         bowser.add(tc);
 
         HealthComponent hc = new HealthComponent();
@@ -272,7 +272,9 @@ public class EntityFactory {
         bowser.add(new GravityComponent());
         bowser.add(new BowserComponent());
 
-
+        StateComponent sc = new StateComponent();
+        sc.visualState = VisualState.IDLE;
+        bowser.add(sc);
 
         engine.addEntity(bowser);
     }
