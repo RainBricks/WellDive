@@ -1,0 +1,15 @@
+{ "columns":1,
+ "image":"images\/KonohaWall.png",
+ "imageheight":48,
+ "imagewidth":48,
+ "margin":0,
+ "name":"KonohaWall",
+ "spacing":0,
+ "tilecount":1,
+ "tiledversion":"1.12.1",
+ "tileheight":48,
+ "tilewidth":48,
+ "transparentcolor":"#ffaa00",
+ "type":"tileset",
+ "version":"1.10"
+}
