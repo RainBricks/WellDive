@@ -12,6 +12,7 @@ public final class Constants {
     public static final String STATISTICS_URL = "https://studev.groept.be/api/a25pt301/statistics";
     public static final String SUBMIT_LEVEL_RECORD_URL = "https://studev.groept.be/api/a25pt301/submit_level_record";
     public static final String UPDATE_USER_STATS_URL = "https://studev.groept.be/api/a25pt301/update_user_stats";
+    public static final String LEADERBOARD_URL = "https://studev.groept.be/api/a25pt301/leaderboard";
     public static final String POST_AVATAR_URL = "https://a25pt301.studev.groept.be/upload.php";
     public static final String GET_AVATAR_URL = "https://a25pt301.studev.groept.be/images/avatar";
 

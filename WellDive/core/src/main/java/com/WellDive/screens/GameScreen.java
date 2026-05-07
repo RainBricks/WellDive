@@ -6,6 +6,7 @@ import com.WellDive.input.InputHandler;
 import com.WellDive.game.GameWorld;
 import com.WellDive.net.NetworkManager;
 import com.WellDive.storage.UserDataManager;
+import com.WellDive.util.Constants;
 import com.WellDive.ui.EndScreenOverlay;
 import com.WellDive.ui.Hud;
 import com.WellDive.ui.TouchControl;
@@ -14,8 +15,12 @@ import com.WellDive.ui.PauseScreenOverlay;
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.Input;
 import com.badlogic.gdx.InputMultiplexer;
+import com.badlogic.gdx.files.FileHandle;
 import com.badlogic.gdx.graphics.OrthographicCamera;
 import com.badlogic.gdx.scenes.scene2d.ui.Skin;
+import com.badlogic.gdx.utils.Array;
+import com.badlogic.gdx.utils.JsonReader;
+import com.badlogic.gdx.utils.JsonValue;
 
 public class GameScreen extends BaseScreen {
 
@@ -36,7 +41,7 @@ public class GameScreen extends BaseScreen {
         this.touchControl = new TouchControl(game.getAssets());
         this.world = new GameWorld(game.getAssets(), touchControl, game.getBatch());
         Skin skin = game.getAssets().getUiSkin();
-        this.endScreenOverlay = new EndScreenOverlay(game.getBatch(), skin, this::restartGame);
+        this.endScreenOverlay = new EndScreenOverlay(game.getBatch(), skin, this::restartGame, this::returnToMainMenu);
         this.pauseScreenOverlay = new PauseScreenOverlay(
             game.getBatch(),
             skin,
@@ -98,8 +103,8 @@ public class GameScreen extends BaseScreen {
 
         if (world.isGameOver()) {
             if (!endScreenOverlay.isVisible()) {
+                endScreenOverlay.show(world.getFinalScore(), world.isLevelComplete());
                 submitRunStatistics();
-                endScreenOverlay.show(world.getFinalScore());
             }
             endScreenOverlay.act(delta);
             endScreenOverlay.draw();
@@ -121,6 +126,7 @@ public class GameScreen extends BaseScreen {
             String email = UserDataManager.getEmail();
             if (email == null || email.isEmpty()) {
                 Gdx.app.error("GameScreen", "Cannot submit run statistics: missing user email");
+                endScreenOverlay.showLeaderboardStatus("LOGIN REQUIRED");
                 return;
             }
 
@@ -140,11 +146,13 @@ public class GameScreen extends BaseScreen {
                 @Override
                 public void onSuccess(String response) {
                     Gdx.app.log("GameScreen", "Level record submitted: " + response);
+                    fetchLeaderboard(mapId);
                 }
 
                 @Override
                 public void onFailure(String errorMessage) {
                     Gdx.app.error("GameScreen", "Failed to submit level record: " + errorMessage);
+                    endScreenOverlay.showLeaderboardStatus("UPLOAD FAILED");
                 }
             });
 
@@ -161,6 +169,95 @@ public class GameScreen extends BaseScreen {
             });
         } catch (Exception e) {
             Gdx.app.error("GameScreen", "Unexpected error while submitting run statistics", e);
+        }
+    }
+
+    private void fetchLeaderboard(int mapId) {
+        endScreenOverlay.showLeaderboardStatus("LOADING...");
+        NetworkManager.leaderboard(mapId, new NetworkManager.NetworkCallback() {
+            @Override
+            public void onSuccess(String response) {
+                try {
+                    Array<EndScreenOverlay.LeaderboardEntry> entries = parseLeaderboard(response);
+                    endScreenOverlay.showLeaderboard(entries);
+                    downloadMissingLeaderboardAvatars(entries);
+                } catch (Exception e) {
+                    Gdx.app.error("GameScreen", "Error parsing leaderboard response: " + response, e);
+                    endScreenOverlay.showLeaderboardStatus("SERVER ERROR");
+                }
+            }
+
+            @Override
+            public void onFailure(String errorMessage) {
+                Gdx.app.error("GameScreen", "Failed to fetch leaderboard: " + errorMessage);
+                endScreenOverlay.showLeaderboardStatus("NETWORK ERROR");
+            }
+        });
+    }
+
+    private Array<EndScreenOverlay.LeaderboardEntry> parseLeaderboard(String response) {
+        Array<EndScreenOverlay.LeaderboardEntry> entries = new Array<>();
+        if (response == null || response.trim().isEmpty()) {
+            return entries;
+        }
+
+        JsonValue root = new JsonReader().parse(response);
+        if (root.isArray()) {
+            for (JsonValue row = root.child; row != null; row = row.next) {
+                entries.add(parseLeaderboardEntry(row));
+            }
+        } else {
+            entries.add(parseLeaderboardEntry(root));
+        }
+        return entries;
+    }
+
+    private EndScreenOverlay.LeaderboardEntry parseLeaderboardEntry(JsonValue row) {
+        String userName = getText(row, "user_name", "Guest");
+        String userEmail = getText(row, "user_email", "");
+        int score = getInt(row, "score", 0);
+        return new EndScreenOverlay.LeaderboardEntry(userName, userEmail, score);
+    }
+
+    private String getText(JsonValue data, String fieldName, String defaultValue) {
+        JsonValue value = data.get(fieldName);
+        if (value == null || value.isNull()) {
+            return defaultValue;
+        }
+        return value.asString();
+    }
+
+    private int getInt(JsonValue data, String fieldName, int defaultValue) {
+        JsonValue value = data.get(fieldName);
+        if (value == null || value.isNull()) {
+            return defaultValue;
+        }
+        return value.asInt();
+    }
+
+    private void downloadMissingLeaderboardAvatars(Array<EndScreenOverlay.LeaderboardEntry> entries) {
+        for (EndScreenOverlay.LeaderboardEntry entry : entries) {
+            String avatarName = EndScreenOverlay.getAvatarName(entry.userEmail);
+            if (avatarName.isEmpty()) {
+                continue;
+            }
+
+            FileHandle avatarFile = Gdx.files.local(Constants.LOCAL_AVATAR_PATH + "/" + avatarName);
+            if (avatarFile.exists()) {
+                continue;
+            }
+
+            NetworkManager.downloadAvatar(avatarName, new NetworkManager.NetworkCallback() {
+                @Override
+                public void onSuccess(String response) {
+                    endScreenOverlay.showLeaderboard(entries);
+                }
+
+                @Override
+                public void onFailure(String errorMessage) {
+                    Gdx.app.error("GameScreen", "Failed to download leaderboard avatar: " + errorMessage);
+                }
+            });
         }
     }
 

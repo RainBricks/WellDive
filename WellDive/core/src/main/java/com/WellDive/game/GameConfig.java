@@ -40,6 +40,8 @@ public final class GameConfig {
     public static final float FIRE_RECOIL_DURATION = 0.5f;
     public static final float PLAYER_INVINCIBILITY_SECONDS = 3f;
     public static final float PLAYER_RECOIL_UPWARD_FORCE = 250f; // Force applied when firing downwards
+    public static final float LEVEL_END_ZONE_WIDTH_TILES = 2f;
+    public static final float LEVEL_END_ZONE_HEIGHT_TILES = 2f;
 
     // Rendering
 
@@ -57,6 +59,16 @@ public final class GameConfig {
 
     // Limits
     public static final int MAX_ACTIVE_BULLETS = 6;
+
+    // Score formula
+    public static final int SCORE_BASE = 3000;
+    public static final int SCORE_GEM = 300;
+    public static final int SCORE_STOMP_KILL = 1200;
+    public static final int SCORE_SHOT_KILL = 800;
+    public static final int SCORE_BLOCK_DESTROYED = 100;
+    public static final int SCORE_MIN_TIME_BONUS = 500;
+    public static final int SCORE_MAX_TIME_BONUS = 5500;
+    public static final float SCORE_TARGET_CLEAR_SECONDS = 90f;
     private GameConfig() {
     }
 }

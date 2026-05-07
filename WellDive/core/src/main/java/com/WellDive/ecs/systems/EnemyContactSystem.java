@@ -74,6 +74,7 @@ public class EnemyContactSystem extends IteratingSystem {
 
         // Stomp checks only the enemy's top hitbox, so side contact still damages the player.
         if (pv.vy <= 0f && stompBounds.overlaps(enemyTopBounds)) {
+            enemy.lastDamageSource = EnemyComponent.DamageSource.STOMP;
             eh.hp -= 1; //could later store a stomping damage in player component
             pv.vy = jumpLaunchSpeed * PLAYER_STOMP_BOUNCE_FACTOR;
             stompResolvedThisFrame = true;

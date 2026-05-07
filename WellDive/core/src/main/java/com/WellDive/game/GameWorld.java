@@ -28,6 +28,7 @@ public class GameWorld {
     private final CameraSystem cameraSystem;
     private final Entity playerEntity;
     private final RenderSystem renderSystem;
+    private final Rectangle levelEndZone;
     private final Array<Rectangle> minimapGemBounds = new Array<>();
     private final Array<Rectangle> minimapAntBounds = new Array<>();
     private double runTimeSeconds;
@@ -46,6 +47,12 @@ public class GameWorld {
         );
 
         ObjectLoader objectLoader = new ObjectLoader();
+        levelEndZone = new Rectangle(
+            0f,
+            0f,
+            mapMetrics.tileWidth * LEVEL_END_ZONE_WIDTH_TILES,
+            mapMetrics.tileHeight * LEVEL_END_ZONE_HEIGHT_TILES
+        );
 
         EntityFactory entityFactory = new EntityFactory(engine, objectLoader, mapSystem);
 
@@ -91,7 +98,27 @@ public class GameWorld {
         }
         runTimeSeconds += delta;
         engine.update(delta);
+        checkLevelEndZone();
         cleanupEntities();
+    }
+
+    private void checkLevelEndZone() {
+        if (isGameOver()) {
+            return;
+        }
+
+        if (getPlayerBounds().overlaps(levelEndZone)) {
+            finishLevel();
+        }
+    }
+
+    private void finishLevel() {
+        PlayerComponent player = getPlayer();
+        GameOverComponent gameOver = new GameOverComponent();
+        gameOver.finalScore = ScoreCalculator.calculateFinalScore(player, runTimeSeconds);
+        gameOver.finalKills = player.kills;
+        gameOver.levelComplete = true;
+        playerEntity.add(gameOver);
     }
 
     private void cleanupEntities() {
@@ -124,9 +151,16 @@ public class GameWorld {
     public PlayerComponent getPlayer() { return playerEntity.getComponent(PlayerComponent.class); }
     public MapSystem getMapSystem() { return mapSystem; }
     public boolean isGameOver() { return playerEntity.getComponent(GameOverComponent.class) != null; }
+    public boolean isLevelComplete() {
+        GameOverComponent gameOver = playerEntity.getComponent(GameOverComponent.class);
+        return gameOver != null && gameOver.levelComplete;
+    }
     public int getFinalScore() {
         GameOverComponent gameOver = playerEntity.getComponent(GameOverComponent.class);
-        return gameOver != null ? gameOver.finalScore : getPlayer().coins;
+        if (gameOver != null) {
+            return gameOver.finalScore;
+        }
+        return ScoreCalculator.calculateFinalScore(getPlayer(), runTimeSeconds);
     }
 
     public int getFinalKills() {
@@ -167,5 +201,9 @@ public class GameWorld {
             }
         }
         return minimapAntBounds;
+    }
+
+    public Rectangle getLevelEndZoneBounds() {
+        return levelEndZone;
     }
 }
