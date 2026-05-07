@@ -61,7 +61,7 @@ public final class GameConfig {
     public static final int MAX_ACTIVE_BULLETS = 6;
 
     // Score formula
-    public static final int SCORE_BASE = 5000;
+    public static final int SCORE_BASE = 3000;
     public static final int SCORE_GEM = 300;
     public static final int SCORE_STOMP_KILL = 1200;
     public static final int SCORE_SHOT_KILL = 800;

@@ -156,6 +156,10 @@ public class GameWorld {
         return gameOver != null && gameOver.levelComplete;
     }
     public int getFinalScore() {
+        GameOverComponent gameOver = playerEntity.getComponent(GameOverComponent.class);
+        if (gameOver != null) {
+            return gameOver.finalScore;
+        }
         return ScoreCalculator.calculateFinalScore(getPlayer(), runTimeSeconds);
     }
 

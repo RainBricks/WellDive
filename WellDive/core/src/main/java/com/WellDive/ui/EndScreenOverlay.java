@@ -21,6 +21,7 @@ import com.badlogic.gdx.scenes.scene2d.ui.TextButton;
 import com.badlogic.gdx.scenes.scene2d.utils.ClickListener;
 import com.badlogic.gdx.scenes.scene2d.utils.TextureRegionDrawable;
 import com.badlogic.gdx.utils.Align;
+import com.badlogic.gdx.utils.Array;
 import com.badlogic.gdx.scenes.scene2d.ui.Value;
 import com.badlogic.gdx.utils.Scaling;
 import com.badlogic.gdx.utils.viewport.ScreenViewport;
@@ -29,14 +30,14 @@ import com.badlogic.gdx.utils.viewport.ScreenViewport;
 public class EndScreenOverlay {
     private final Stage stage;
     private final Table root;
+    private final Skin skin;
     private final Label titleLabel;
-    private final Label scoreLabel;
-    private final Label playerNameLabel;
-    private final Texture avatarTexture;
+    private final Table leaderboardRows;
+    private final Array<Texture> rowAvatarTextures = new Array<>();
 
     public EndScreenOverlay(SpriteBatch batch, Skin skin, Runnable restartAction, Runnable menuAction) {
         this.stage = new Stage(new ScreenViewport(), batch);
-        this.avatarTexture = loadAvatarTexture();
+        this.skin = skin;
 
         root = new Table();
         root.setFillParent(true);
@@ -67,35 +68,8 @@ public class EndScreenOverlay {
         headerRow.add(createHeaderLabel("PLAYER", skin, Align.left)).expandX().fillX();
         headerRow.add(createHeaderLabel("SCORE", skin, Align.right)).width(Value.percentWidth(0.26f, headerRow));
 
-        Table playerRow = new Table();
-        playerRow.pad(4f, 0f, 4f, 0f);
-
-        Label rankLabel = new Label("1", skin);
-        rankLabel.setAlignment(Align.center);
-        rankLabel.setFontScale(2.2f);
-
-        Image avatarImage = new Image(new TextureRegionDrawable(new TextureRegion(avatarTexture)));
-        avatarImage.setScaling(Scaling.fit);
-
-        playerNameLabel = new Label(getPlayerName(), skin);
-        playerNameLabel.setAlignment(Align.left);
-        playerNameLabel.setFontScale(1.7f);
-        playerNameLabel.setEllipsis(true);
-
-        Table playerCell = new Table();
-        playerCell.add(avatarImage)
-            .width(42f)
-            .height(42f)
-            .padRight(10f);
-        playerCell.add(playerNameLabel).expandX().fillX();
-
-        scoreLabel = new Label("", skin);
-        scoreLabel.setAlignment(Align.right);
-        scoreLabel.setFontScale(1.8f);
-
-        playerRow.add(rankLabel).width(Value.percentWidth(0.12f, playerRow));
-        playerRow.add(playerCell).expandX().fillX();
-        playerRow.add(scoreLabel).width(Value.percentWidth(0.26f, playerRow)).padLeft(8f);
+        leaderboardRows = new Table();
+        leaderboardRows.top();
 
         TextButton restartButton = new TextButton("RESTART", skin);
         restartButton.getLabel().setFontScale(2.2f);
@@ -138,10 +112,10 @@ public class EndScreenOverlay {
             .height(Value.percentHeight(0.14f, panel))
             .padBottom(4f)
             .row();
-        panel.add(playerRow)
+        panel.add(leaderboardRows)
             .expandX()
             .fillX()
-            .height(Value.percentHeight(0.31f, panel))
+            .height(Value.percentHeight(0.4f, panel))
             .padBottom(16f)
             .row();
         panel.add(buttonRow)
@@ -158,15 +132,32 @@ public class EndScreenOverlay {
         root.add(panel)
             .width(Value.percentWidth(0.88f, root))
             .maxWidth(760f)
-            .height(Value.percentHeight(0.46f, root))
-            .maxHeight(430f);
+            .height(Value.percentHeight(0.54f, root))
+            .maxHeight(510f);
     }
 
     public void show(int score, boolean levelComplete) {
         titleLabel.setText(levelComplete ? "LEVEL COMPLETE" : "GAME OVER");
-        playerNameLabel.setText(getPlayerName());
-        scoreLabel.setText(String.valueOf(score));
+        showLocalEntry(score);
         root.setVisible(true);
+    }
+
+    public void showLeaderboard(Array<LeaderboardEntry> entries) {
+        clearLeaderboardRows();
+
+        if (entries == null || entries.size == 0) {
+            addStatusRow("NO RECORDS");
+            return;
+        }
+
+        for (int i = 0; i < entries.size; i++) {
+            addLeaderboardRow(i + 1, entries.get(i).userName, entries.get(i).userEmail, entries.get(i).score);
+        }
+    }
+
+    public void showLeaderboardStatus(String text) {
+        clearLeaderboardRows();
+        addStatusRow(text);
     }
 
     public boolean isVisible() {
@@ -195,7 +186,7 @@ public class EndScreenOverlay {
 
     public void dispose() {
         stage.dispose();
-        avatarTexture.dispose();
+        disposeRowAvatarTextures();
     }
 
     private Label createHeaderLabel(String text, Skin skin, int alignment) {
@@ -211,8 +202,65 @@ public class EndScreenOverlay {
         return username == null || username.isEmpty() ? "Guest" : username;
     }
 
-    private Texture loadAvatarTexture() {
-        String avatarName = UserDataManager.getAvatarName();
+    private void showLocalEntry(int score) {
+        clearLeaderboardRows();
+        addLeaderboardRow(1, getPlayerName(), UserDataManager.getEmail(), score);
+    }
+
+    private void addLeaderboardRow(int rank, String playerName, String userEmail, int score) {
+        Table row = new Table();
+        row.pad(3f, 0f, 3f, 0f);
+
+        Label rankLabel = new Label(String.valueOf(rank), skin);
+        rankLabel.setAlignment(Align.center);
+        rankLabel.setFontScale(1.6f);
+
+        Texture avatarTexture = loadAvatarTexture(userEmail);
+        rowAvatarTextures.add(avatarTexture);
+        Image avatarImage = new Image(new TextureRegionDrawable(new TextureRegion(avatarTexture)));
+        avatarImage.setScaling(Scaling.fit);
+
+        Label playerNameLabel = new Label(isBlank(playerName) ? "Guest" : playerName, skin);
+        playerNameLabel.setAlignment(Align.left);
+        playerNameLabel.setFontScale(1.35f);
+        playerNameLabel.setEllipsis(true);
+
+        Table playerCell = new Table();
+        playerCell.add(avatarImage).width(32f).height(32f).padRight(8f);
+        playerCell.add(playerNameLabel).expandX().fillX();
+
+        Label scoreLabel = new Label(String.valueOf(score), skin);
+        scoreLabel.setAlignment(Align.right);
+        scoreLabel.setFontScale(1.35f);
+
+        row.add(rankLabel).width(Value.percentWidth(0.12f, row));
+        row.add(playerCell).expandX().fillX();
+        row.add(scoreLabel).width(Value.percentWidth(0.26f, row)).padLeft(8f);
+
+        leaderboardRows.add(row).expandX().fillX().height(40f).row();
+    }
+
+    private void addStatusRow(String text) {
+        Label statusLabel = new Label(text, skin);
+        statusLabel.setAlignment(Align.center);
+        statusLabel.setFontScale(1.35f);
+        leaderboardRows.add(statusLabel).expandX().fillX().height(40f).row();
+    }
+
+    private void clearLeaderboardRows() {
+        leaderboardRows.clearChildren();
+        disposeRowAvatarTextures();
+    }
+
+    private void disposeRowAvatarTextures() {
+        for (Texture texture : rowAvatarTextures) {
+            texture.dispose();
+        }
+        rowAvatarTextures.clear();
+    }
+
+    private Texture loadAvatarTexture(String userEmail) {
+        String avatarName = getAvatarName(userEmail);
         if (avatarName != null && !avatarName.isEmpty()) {
             FileHandle avatarFile = Gdx.files.local(Constants.LOCAL_AVATAR_PATH + "/" + avatarName);
             if (avatarFile.exists()) {
@@ -226,6 +274,17 @@ public class EndScreenOverlay {
         return createDefaultAvatar();
     }
 
+    public static String getAvatarName(String userEmail) {
+        if (userEmail == null || userEmail.isEmpty()) {
+            return "";
+        }
+        return userEmail.replaceAll("[^a-zA-Z0-9]", "_") + ".jpg";
+    }
+
+    private boolean isBlank(String text) {
+        return text == null || text.trim().isEmpty();
+    }
+
     private Texture createDefaultAvatar() {
         Pixmap pixmap = new Pixmap(80, 80, Pixmap.Format.RGBA8888);
         pixmap.setColor(Color.DARK_GRAY);
@@ -236,5 +295,17 @@ public class EndScreenOverlay {
         Texture texture = new Texture(pixmap);
         pixmap.dispose();
         return texture;
+    }
+
+    public static class LeaderboardEntry {
+        public final String userName;
+        public final String userEmail;
+        public final int score;
+
+        public LeaderboardEntry(String userName, String userEmail, int score) {
+            this.userName = userName;
+            this.userEmail = userEmail;
+            this.score = score;
+        }
     }
 }

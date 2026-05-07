@@ -166,6 +166,11 @@ public class NetworkManager {
         );
     }
 
+    public static void leaderboard(int mapId, final NetworkCallback callback) {
+        Gdx.app.log("NetworkManager", "Fetching leaderboard for mapId: " + mapId);
+        sendGetRequest(Constants.LEADERBOARD_URL + "/" + mapId, callback);
+    }
+
     // Download avatar
     public static void downloadAvatar(final String avatarName, final NetworkCallback callback) {
         Gdx.app.log("NetworkManager", "Initiating avatar download from: " + Constants.GET_AVATAR_URL + "/" + avatarName);
