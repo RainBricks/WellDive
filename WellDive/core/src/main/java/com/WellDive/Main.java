@@ -29,6 +29,7 @@ public class Main extends Game {
         batch = new SpriteBatch();
         font = new BitmapFont();
         assets = new GameAssets();
+        assets.loadTemplates();
         assets.queueCommonAssets();
         assets.finishLoading();
         setScreen(new LoginScreen(this));

@@ -8,38 +8,39 @@ public final class GameConfig {
 
     // Map / layer / object names
     public static final int MAP_ID = 1;
-    public static final String MAP_PATH = "maps/downwell/downwell.tmj";
+    public static final String PLAYER_PATH = "maps/mario/mario.tmj";
+    public static final String MAP1_PATH = "maps/downwell/downwell.tmj";
+    public static final String MAP2_PATH = "maps/mario/mario.tmj";
+    public static final String MAP3_PATH = "maps/mario/mario2.tmj";
     public static final String BREAKABLE_LAYER_NAME = "breakable";
     public static final String UNBREAKABLE_LAYER_NAME = "unbreakable";
     public static final String OBJECTS_LAYER_NAME = "objects";
     public static final String ENEMIES_LAYER_NAME = "enemies";
     public static final String PLAYER_LAYER_NAME = "player";
-    public static final String PLAYER_STAND_RIGHT_OBJECT_NAME = "foxyStandRight";
-    public static final String PLAYER_STAND_LEFT_OBJECT_NAME = "foxyStandLeft";
-    public static final String PLAYER_WALK_LEFT_OBJECT_NAME = "foxyWalkLeft";
-    public static final String PLAYER_WALK_RIGHT_OBJECT_NAME = "foxyWalkRight";
-    public static final String PLAYER_IN_AIR_OBJECT_NAME = "foxyInAir";
+    public static final String PLAYER_STAND_RIGHT_OBJECT_NAME = "StandRight";
+    public static final String PLAYER_STAND_LEFT_OBJECT_NAME = "StandLeft";
+    public static final String PLAYER_WALK_LEFT_OBJECT_NAME = "WalkLeft";
+    public static final String PLAYER_WALK_RIGHT_OBJECT_NAME = "WalkRight";
+    public static final String PLAYER_IN_AIR_OBJECT_NAME = "InAir";
     public static final String BULLET_TEMPLATE_NAME = "bullet_template";
-    public static final String GEM_OBJECT_NAME = "gem";
-    public static final String ANT_OBJECT_NAME = "ant";
 
     // Gameplay tuning
-    public static final float MAX_JUMP_HOLD_SECONDS = 0.5f;
+    public static final float MAX_JUMP_HOLD_SECONDS = 0.2f;
     public static final float JUMP_HOLD_SPEED_TILES = 5f;
-    public static final float MAX_JUMP_RISE_SECONDS = 0.5f;
-    public static final float PLAYER_MOVE_SPEED = 180f;
-    public static final float ANT_MOVE_SPEED_TILES = 2f;
+    public static final float PLAYER_MOVE_SPEED = 120f;
+    public static final float ENEMY_MOVE_SPEED_TILES = 2f;
     public static final float JUMP_HEIGHT_TILES = 3f;
     public static final float GRAVITY_ACCELERATION_TILES = 24f;
-    public static final float JUMP_LAUNCH_SPEED_TILES = 9f;
-    public static final float JUMP_THRUST_ACCELERATION_TILES = 36f;
+    public static final float JUMP_LAUNCH_SPEED_TILES = 6f;
+    public static final float JUMP_THRUST_ACCELERATION_TILES = 32f;
     public static final float MAX_FALL_SPEED_TILES = 900f;
     public static final float BULLET_SPEED_TILES = 12f;
     public static final float BULLET_MAX_DISTANCE_TILES = 5f;
     public static final float FIRE_INTERVAL_SECONDS = 0.12f;
     public static final float FIRE_RECOIL_DURATION = 0.5f;
-    public static final float PLAYER_INVINCIBILITY_SECONDS = 3f;
-    public static final float PLAYER_RECOIL_UPWARD_FORCE = 250f; // Force applied when firing downwards
+    public static final float PLAYER_INVINCIBILITY_SECONDS = 1f;
+    public static final float PLAYER_RECOIL_UPWARD_FORCE = 120f; // Force applied when firing downwards
+    public static final float FIREBALL_SPEED = 150f;
     public static final float LEVEL_END_ZONE_WIDTH_TILES = 2f;
     public static final float LEVEL_END_ZONE_HEIGHT_TILES = 2f;
 

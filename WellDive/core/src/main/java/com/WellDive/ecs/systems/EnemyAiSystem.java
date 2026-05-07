@@ -2,6 +2,8 @@ package com.WellDive.ecs.systems;
 
 import com.WellDive.ecs.components.CollisionComponent;
 import com.WellDive.ecs.components.EnemyComponent;
+import com.WellDive.ecs.components.GravityComponent;
+import com.WellDive.ecs.components.RegularAIComponent;
 import com.WellDive.ecs.components.TransformComponent;
 import com.WellDive.ecs.components.VelocityComponent;
 import com.WellDive.systems.CollisionSystem;
@@ -33,7 +35,8 @@ public class EnemyAiSystem extends IteratingSystem {
             EnemyComponent.class,
             TransformComponent.class,
             VelocityComponent.class,
-            CollisionComponent.class
+            CollisionComponent.class,
+            RegularAIComponent.class
         ).get());
 
         this.collisionSystem = collisionSystem;
@@ -55,28 +58,10 @@ public class EnemyAiSystem extends IteratingSystem {
         // Proposed X position for the next frame to check for obstacles or ledges
         float proposedX = transform.x + velocity.vx * deltaTime;
 
-        // 1. Check for wall collision or ledge
+        // Check for wall collision or ledge
         CollisionComponent collision = cm.get(entity);
-        if (shouldTurnAround(transform, collision, proposedX)) {
-            transform.turnAround();
-            velocity.vx = 0; // Stop momentarily when turning
-            Gdx.app.debug(TAG, "Enemy turned around at x=" + transform.x);
-        }
-    }
-
-    /**
-     * Determines if the enemy should turn around due to hitting a wall or reaching a ledge.
-     */
-    private boolean shouldTurnAround(TransformComponent transform, CollisionComponent collision, float proposedX) {
-        // AI uses the body hitbox here because it represents the enemy's gameplay footprint.
         Rectangle bodyBounds = BoundsUtils.getWorldBounds(proposedX, transform.y, collision.localBounds);
 
-        // Wall check
-        if (collisionSystem.collidesWithTerrain(bodyBounds)) {
-            return true;
-        }
-
-        // Ledge check
         float probeX = transform.isFacingLeft() ? bodyBounds.x - ANT_LEDGE_CHECK_WIDTH : bodyBounds.x + bodyBounds.width;
         Rectangle ledgeProbe = new Rectangle(
             probeX,
@@ -85,6 +70,15 @@ public class EnemyAiSystem extends IteratingSystem {
             ANT_LEDGE_CHECK_DEPTH
         );
 
-        return !collisionSystem.collidesWithTerrain(ledgeProbe);
+        if (collisionSystem.collidesWithTerrain(bodyBounds)// Wall check
+            ||
+            // Ledge check (only happens when the enemy is affected by gravity)
+            (!collisionSystem.collidesWithTerrain(ledgeProbe) && entity.getComponent(GravityComponent.class) != null)
+            ) {
+            transform.turnAround();
+            velocity.vx = 0; // Stop momentarily when turning
+            Gdx.app.debug(TAG, "Enemy turned around at x=" + transform.x);
+        }
     }
+
 }

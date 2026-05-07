@@ -1,6 +1,8 @@
 package com.WellDive.screens;
 
 import com.WellDive.Main;
+import com.WellDive.ecs.components.types.MapName;
+import com.WellDive.ecs.components.types.PlayerName;
 import com.WellDive.ui.ItemSelectorWidget;
 import com.WellDive.ui.UserInfoWidget;
 import com.badlogic.gdx.Gdx;
@@ -43,9 +45,15 @@ public class MenuScreen extends BaseScreen {
         userInfoWidget = new UserInfoWidget(skin);
 
         // Middle, Character select
+        PlayerName[] playerNames = PlayerName.values();
+        String[] players = new String[playerNames.length];
+        for (int i = 0; i < playerNames.length; i++) {
+            players[i] = playerNames[i].name();
+        }
+
         ItemSelectorWidget charSelector = new ItemSelectorWidget(
             "SELECT CHARACTER",
-            new String[]{"Knight", "Explorer", "Diver", "Medic", "Engineer"},
+            players,
             skin,
             selectedItem -> {
                 selectedCharacter = selectedItem;// Update the variable automatically
@@ -53,9 +61,15 @@ public class MenuScreen extends BaseScreen {
         );
 
         // Middle, Map select
+        MapName[] mapNames = MapName.values();
+        String[] maps = new String[mapNames.length];
+        for (int i = 0; i < mapNames.length; i++) {
+            maps[i] = mapNames[i].name();
+        }
+
         ItemSelectorWidget mapSelector = new ItemSelectorWidget(
             "SELECT MAP",
-            new String[]{"Coral Reef", "Deep Abyss", "Shipwreck", "Arctic Shelf"},
+            maps,
             skin,
             selectedItem -> selectedMap = selectedItem
         );
@@ -150,7 +164,7 @@ public class MenuScreen extends BaseScreen {
 
     private void handleStart() {
         Gdx.app.log("Menu", "Starting game with " + selectedCharacter + " on " + selectedMap);
-        game.setScreen(new GameScreen(game));
+        game.setScreen(new GameScreen(game,MapName.valueOf(selectedMap),PlayerName.valueOf(selectedCharacter)));
         dispose();
     }
 

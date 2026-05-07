@@ -2,8 +2,10 @@ package com.WellDive.game;
 
 import com.WellDive.assets.GameAssets;
 import com.WellDive.ecs.components.*;
+import com.WellDive.ecs.components.types.PlayerName;
 import com.WellDive.ecs.systems.*;
 import com.WellDive.game.map.MapMetrics;
+import com.WellDive.ecs.components.types.MapName;
 import com.WellDive.systems.*;
 import com.WellDive.ui.TouchControl;
 import com.WellDive.util.BoundsUtils;
@@ -13,11 +15,11 @@ import com.badlogic.ashley.core.Family;
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.graphics.OrthographicCamera;
 import com.badlogic.gdx.graphics.g2d.SpriteBatch;
-import com.badlogic.gdx.maps.tiled.objects.TiledMapTileMapObject;
 import com.badlogic.gdx.math.Rectangle;
 import com.badlogic.gdx.utils.Array;
 
-import static com.WellDive.game.GameConfig.*;
+import static com.WellDive.game.GameConfig.LEVEL_END_ZONE_HEIGHT_TILES;
+import static com.WellDive.game.GameConfig.LEVEL_END_ZONE_WIDTH_TILES;
 import static com.WellDive.util.Constants.*;
 
 public class GameWorld {
@@ -33,10 +35,10 @@ public class GameWorld {
     private final Array<Rectangle> minimapAntBounds = new Array<>();
     private double runTimeSeconds;
 
-    public GameWorld(GameAssets assets, TouchControl touchControl, SpriteBatch batch) {
+    public GameWorld(GameAssets assets, TouchControl touchControl, SpriteBatch batch, MapName mapName, PlayerName playerName) {
         Gdx.app.log(TAG, "Initializing GameWorld");
         this.engine = new Engine();
-        this.mapSystem = new MapSystem(assets.loadMap(MAP_PATH));
+        this.mapSystem = assets.loadMap(mapName);
 
         MapMetrics mapMetrics = mapSystem.getMapMetrics();
 
@@ -46,15 +48,14 @@ public class GameWorld {
             mapSystem.getBreakableLayer(), mapSystem.getUnbreakableLayer()
         );
 
-        ObjectLoader objectLoader = new ObjectLoader();
+        EntityFactory entityFactory = new EntityFactory(engine, mapSystem);
+
         levelEndZone = new Rectangle(
             0f,
             0f,
             mapMetrics.tileWidth * LEVEL_END_ZONE_WIDTH_TILES,
             mapMetrics.tileHeight * LEVEL_END_ZONE_HEIGHT_TILES
         );
-
-        EntityFactory entityFactory = new EntityFactory(engine, objectLoader, mapSystem);
 
         // System register
         engine.addSystem(new PlayerControlSystem(touchControl, collisionSystem));
@@ -64,6 +65,7 @@ public class GameWorld {
         engine.addSystem(new PhysicsSystem(collisionSystem, mapMetrics.gravityAcceleration, mapMetrics.maxFallSpeed));
         engine.addSystem(new BulletCollisionSystem(collisionSystem));
         engine.addSystem(new EnemyDeathSystem());
+        engine.addSystem(new BowserAISystem());
 
         renderSystem = new RenderSystem(batch);
         engine.addSystem(renderSystem);
@@ -71,7 +73,7 @@ public class GameWorld {
         // Create entities
 
         // Create player
-        playerEntity = entityFactory.createPlayer();
+        playerEntity = entityFactory.createPlayer(assets.getPlayerTemplate(playerName),assets.loadPlayerPosition(mapSystem));
 
         // Dependent system
         engine.addSystem(new EnemyContactSystem(playerEntity, mapMetrics.jumpLaunchSpeed));
@@ -81,13 +83,23 @@ public class GameWorld {
         Gdx.app.log(TAG, "Player successfully initialized");
 
         // Create enemies
-        Array<TiledMapTileMapObject> loadedAnts = objectLoader.getObjects(mapSystem.getEnemiesLayer(), ANT_OBJECT_NAME, "enemy");
-        loadedAnts.forEach(entityFactory::createAnt);
+        // Ant
+        assets.getLoadedAnts().forEach(entityFactory::createAnt);
+
+        // Bomb
+        assets.getLoadedBombs().forEach(entityFactory::createBomb);
+
+        // Fireball
+        assets.getLoadedFireballs().forEach(entityFactory::createFireball);
+
+        // Bowser
+        entityFactory.createBowser(assets.getLoadedBowser());
+
 
         // Create gems
-        Array<TiledMapTileMapObject> loadedGems = objectLoader.getObjects(mapSystem.getObjectsLayer(), GEM_OBJECT_NAME, "gem");
-        loadedGems.forEach(entityFactory::createGem);
+        assets.getLoadedGems().forEach(entityFactory::createGem);
 
+        // This line is used to hide all the entities like enemy, gems, they were on the map originally, just like drafts
         mapSystem.hideObjectLayers();
         cameraSystem = new CameraSystem(mapMetrics.mapPixelWidth, mapMetrics.mapPixelHeight);
     }

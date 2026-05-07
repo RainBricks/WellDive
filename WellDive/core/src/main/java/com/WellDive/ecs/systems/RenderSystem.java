@@ -92,6 +92,7 @@ public class RenderSystem extends IteratingSystem {
         return switch (action) {
             case WALK -> facingLeft ? visual.walkLeftTemplate : visual.walkRightTemplate;
             case AIR -> visual.airTemplate;
+            case ATTACK -> visual.attackTemplate;
             default -> facingLeft ? visual.standLeftTemplate : visual.standRightTemplate;
         };
     }

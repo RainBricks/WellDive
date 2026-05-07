@@ -43,7 +43,7 @@ public class ItemSelectorWidget extends Table {
         // Current selection
         itemLabel = new Label(items[0], skin);
         itemLabel.setFontScale(3f);
-        itemLabel.setAlignment(Align.center); // 文字居中
+        itemLabel.setAlignment(Align.center);
 
         // Tap arrow
         leftBtn.addListener(new ClickListener() {
@@ -84,6 +84,8 @@ public class ItemSelectorWidget extends Table {
         this.add(leftBtn).width(arrowWidth).height(arrowHeight).padRight(arrowPad);
         this.add(itemLabel).width(labelWidth).height(labelHeight);
         this.add(rightBtn).width(arrowWidth).height(arrowHeight).padLeft(arrowPad);
+
+        updateUI();
     }
 
     // Selections are in a loop

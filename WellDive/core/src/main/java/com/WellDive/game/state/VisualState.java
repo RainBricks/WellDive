@@ -7,5 +7,6 @@ package com.WellDive.game.state;
 public enum VisualState {
     IDLE,
     WALK,
-    AIR
+    AIR,
+    ATTACK
 }

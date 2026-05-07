@@ -31,8 +31,7 @@ public class EnemyContactSystem extends IteratingSystem {
             EnemyComponent.class,
             TransformComponent.class,
             CollisionComponent.class,
-            HitboxComponent.class,
-            HealthComponent.class
+            HitboxComponent.class
         ).get());
         this.playerEntity = playerEntity;
         this.jumpLaunchSpeed = jumpLaunchSpeed;
@@ -69,9 +68,17 @@ public class EnemyContactSystem extends IteratingSystem {
         TransformComponent et = tm.get(enemyEntity);
         HitboxComponent hitbox = hitboxMapper.get(enemyEntity);
 
-        Rectangle enemyTopBounds = BoundsUtils.getWorldBounds(et.x, et.y, hitbox.topLocalBounds);
-        Rectangle enemyBodyBounds = BoundsUtils.getWorldBounds(et.x, et.y, hitbox.bodyLocalBounds);
+        // Only when the enemy has a health component and a top bound, it can be damaged by stepping on it
+        if(eh != null && hitbox.topLocalBounds!= null){
+            Rectangle enemyTopBounds = BoundsUtils.getWorldBounds(et.x, et.y, hitbox.topLocalBounds);
 
+            // Stomp checks only the enemy's top hitbox, so side contact still damages the player.
+            if (pv.vy <= 0f && stompBounds.overlaps(enemyTopBounds)) {
+                eh.hp -= 1; //could later store a stomping damage in player component
+                pv.vy = jumpLaunchSpeed * PLAYER_STOMP_BOUNCE_FACTOR;
+                stompResolvedThisFrame = true;
+                return;
+            }
         // Stomp checks only the enemy's top hitbox, so side contact still damages the player.
         if (pv.vy <= 0f && stompBounds.overlaps(enemyTopBounds)) {
             enemy.lastDamageSource = EnemyComponent.DamageSource.STOMP;
@@ -81,8 +88,13 @@ public class EnemyContactSystem extends IteratingSystem {
             return;
         }
 
+        }
+
         // Damage Logic
         if (ph.invincibilityRemaining > 0f) return;
+
+        // As long as it is an enemy, it can damage player
+        Rectangle enemyBodyBounds = BoundsUtils.getWorldBounds(et.x, et.y, hitbox.bodyLocalBounds);
 
         if (playerBounds.overlaps(enemyBodyBounds)) {
             ph.hp = Math.max(0, ph.hp - enemy.contactDamage);

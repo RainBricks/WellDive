@@ -5,54 +5,51 @@ import static com.WellDive.game.GameConfig.*;
 import com.WellDive.ecs.components.*;
 import com.WellDive.game.map.MapMetrics;
 import com.WellDive.game.state.VisualState;
+import com.WellDive.game.template.BowserTemplate;
+import com.WellDive.game.template.PlayerTemplate;
 import com.WellDive.systems.MapSystem;
-import com.WellDive.systems.ObjectLoader;
 import com.WellDive.util.BoundsUtils;
 import com.badlogic.ashley.core.Engine;
 import com.badlogic.ashley.core.Entity;
 import com.badlogic.gdx.maps.tiled.objects.TiledMapTileMapObject;
 import com.badlogic.gdx.math.Rectangle;
+import com.badlogic.gdx.math.Vector2;
+
+import java.util.Random;
 
 public class EntityFactory {
 
-    private final Engine engine; // 工厂必须要有 Engine 才能造实体
-    private final ObjectLoader objectLoader;
+    private final Engine engine;
     private final MapSystem mapSystem;
 
-    public EntityFactory(Engine engine, ObjectLoader objectLoader, MapSystem mapSystem) {
+    public EntityFactory(Engine engine, MapSystem mapSystem) {
         this.engine = engine;
-        this.objectLoader = objectLoader;
         this.mapSystem = mapSystem;
     }
 
-    public Entity createPlayer() {
+    public Entity createPlayer(PlayerTemplate playerTemplate, Vector2 playerPosition) {
         Entity player = engine.createEntity();
         MapMetrics mapMetrics = mapSystem.getMapMetrics();
 
-        TiledMapTileMapObject rightTemplate = objectLoader.getMapObject(mapSystem.getPlayerLayer(), PLAYER_STAND_RIGHT_OBJECT_NAME);
-        float pWidth = objectLoader.getObjectWidth(rightTemplate);
-        float pHeight = objectLoader.getObjectHeight(rightTemplate);
 
         VisualComponent vc = new VisualComponent();
-        vc.standRightTemplate = rightTemplate;
-        // Because of some inconsistencies between MapRenderer and our Renderer, we have to flip all left templates manually
-        vc.standLeftTemplate = objectLoader.createFlippedTemplate(objectLoader.getMapObject(mapSystem.getPlayerLayer(), PLAYER_STAND_LEFT_OBJECT_NAME));
-        vc.walkRightTemplate = objectLoader.getMapObject(mapSystem.getPlayerLayer(), PLAYER_WALK_RIGHT_OBJECT_NAME);
-        // Same as above
-        vc.walkLeftTemplate = objectLoader.createFlippedTemplate(objectLoader.getMapObject(mapSystem.getPlayerLayer(), PLAYER_WALK_LEFT_OBJECT_NAME));
-        vc.airTemplate = objectLoader.getMapObject(mapSystem.getPlayerLayer(), PLAYER_IN_AIR_OBJECT_NAME);
+        vc.standRightTemplate = playerTemplate.standRight;
+        vc.standLeftTemplate = playerTemplate.standLeft;
+        vc.walkRightTemplate = playerTemplate.walkRight;
+        vc.walkLeftTemplate = playerTemplate.walkLeft;
+        vc.airTemplate = playerTemplate.inAir;
         player.add(vc);
 
         HealthComponent hc = new HealthComponent();
-        hc.maxHp = hc.hp = objectLoader.getIntProperty(rightTemplate, "HP", 10);
+        hc.maxHp = hc.hp = playerTemplate.hp;
         player.add(hc);
 
         ManaComponent mc = new ManaComponent();
-        mc.maxMp = mc.mp = objectLoader.getIntProperty(rightTemplate, "MP", 10);
+        mc.maxMp = mc.mp = playerTemplate.mp;
         player.add(mc);
 
         PlayerComponent pc = new PlayerComponent();
-        pc.coins = objectLoader.getIntProperty(rightTemplate, "coins", 0);
+        pc.coins = playerTemplate.coins;
         pc.airAttackUnlocked = false;
         player.add(pc);
 
@@ -62,8 +59,8 @@ public class EntityFactory {
 
         // Physical
         TransformComponent tc = new TransformComponent();
-        tc.x = rightTemplate.getX();
-        tc.y = rightTemplate.getY();
+        tc.x = playerPosition.x;
+        tc.y = playerPosition.y;
         tc.setFacingLeft(false);
         player.add(tc);
 
@@ -72,7 +69,7 @@ public class EntityFactory {
 
         JumpComponent jc = new JumpComponent();
         jc.jumpMaxHeight = mapMetrics.jumpMaxHeight;
-        jc.jumpLaunchSpeed = mapMetrics.gravityAcceleration * MAX_JUMP_RISE_SECONDS;
+        jc.jumpLaunchSpeed = mapMetrics.jumpLaunchSpeed;
         jc.jumpThrustAcceleration = mapMetrics.jumpThrustAcceleration;
         jc.maxJumpHoldTime = MAX_JUMP_HOLD_SECONDS;
         jc.jumpHoldSpeed = mapMetrics.tileHeight * JUMP_HOLD_SPEED_TILES;
@@ -80,9 +77,9 @@ public class EntityFactory {
 
         // CollisionComponent for collision control
         CollisionComponent cc = new CollisionComponent();
-        cc.width = pWidth;
-        cc.height = pHeight;
-        cc.localBounds = BoundsUtils.getCombinedLocalBounds(rightTemplate.getTile(), pWidth, pHeight);
+        cc.width = playerTemplate.width;
+        cc.height = playerTemplate.height;
+        cc.localBounds = BoundsUtils.getCombinedLocalBounds(playerTemplate.standRight.getTile(), playerTemplate.width, playerTemplate.height);
         player.add(cc);
 
         // Hitbox for hit detection
@@ -97,7 +94,7 @@ public class EntityFactory {
         player.add(wc);
 
         FirearmComponent fc = new FirearmComponent();
-        fc.bulletTemplate = objectLoader.getMapObject(mapSystem.getPlayerLayer(), BULLET_TEMPLATE_NAME);
+        fc.bulletTemplate = playerTemplate.bullet;
         fc.bulletSpeed = mapMetrics.bulletSpeed;
         fc.bulletMaxDist = mapMetrics.bulletMaxDistance;
         player.add(fc);
@@ -114,18 +111,11 @@ public class EntityFactory {
         ant.add(vc);
 
         CollisionComponent cc = new CollisionComponent();
-        cc.width = objectLoader.getObjectWidth(enemyTemplate);
-        cc.height = objectLoader.getObjectHeight(enemyTemplate);
+        cc.width = BoundsUtils.getObjectWidth(enemyTemplate);
+        cc.height = BoundsUtils.getObjectHeight(enemyTemplate);
 
         Rectangle top = BoundsUtils.getNamedLocalBounds(enemyTemplate.getTile(), cc.width, cc.height, "top");
         Rectangle bottom = BoundsUtils.getNamedLocalBounds(enemyTemplate.getTile(), cc.width, cc.height, "bottom");
-
-        if (bottom == null) {
-            bottom = BoundsUtils.getCombinedLocalBounds(enemyTemplate.getTile(), cc.width, cc.height);
-        }
-        if (top == null) {
-            top = new Rectangle(bottom.x, bottom.y + bottom.height * 0.55f, bottom.width, bottom.height * 0.45f);
-        }
 
         cc.localBounds = bottom;
         ant.add(cc);
@@ -139,7 +129,7 @@ public class EntityFactory {
         ant.add(hitbox);
 
         EnemyComponent enemy = new EnemyComponent();
-        enemy.moveSpeed = mapSystem.getMapMetrics().antMoveSpeed;
+        enemy.moveSpeed = mapSystem.getMapMetrics().enemyMoveSpeed;
         ant.add(enemy);
 
         TransformComponent tc = new TransformComponent();
@@ -159,16 +149,142 @@ public class EntityFactory {
 
         ant.add(new VelocityComponent());
         ant.add(new GravityComponent());
+        ant.add(new RegularAIComponent());
 
         engine.addEntity(ant);
+    }
+
+    public void createBomb(TiledMapTileMapObject enemyTemplate) {
+        Entity bomb = engine.createEntity();
+
+        VisualComponent vc = new VisualComponent();
+        vc.standRightTemplate = enemyTemplate;
+        bomb.add(vc);
+
+        CollisionComponent cc = new CollisionComponent();
+        cc.width = BoundsUtils.getObjectWidth(enemyTemplate);
+        cc.height = BoundsUtils.getObjectHeight(enemyTemplate);
+
+        Rectangle body1 = BoundsUtils.getNamedLocalBounds(enemyTemplate.getTile(), cc.width, cc.height, "body1");
+        Rectangle body2 = BoundsUtils.getNamedLocalBounds(enemyTemplate.getTile(), cc.width, cc.height, "body2");
+
+        cc.localBounds = BoundsUtils.union(body1,body2);
+        bomb.add(cc);
+
+        HitboxComponent hitbox = new HitboxComponent();
+        hitbox.bodyLocalBounds = cc.localBounds;
+        hitbox.hitLocalBounds = cc.localBounds;
+        bomb.add(hitbox);
+
+        Random random = new Random();
+        EnemyComponent enemy = new EnemyComponent();
+        enemy.moveSpeed = mapSystem.getMapMetrics().enemyMoveSpeed * (random.nextInt(10) + 10);// A random coefficient between 10 and 20
+        bomb.add(enemy);
+
+        TransformComponent tc = new TransformComponent();
+        tc.x = enemyTemplate.getX();
+        tc.y = enemyTemplate.getY();
+        tc.setFacingLeft(true);// Facing left by default
+        bomb.add(tc);
+
+        bomb.add(new VelocityComponent());
+        bomb.add(new RegularAIComponent());
+
+        engine.addEntity(bomb);
+
+    }
+
+    public void createFireball(TiledMapTileMapObject enemyTemplate) {
+        Entity fireball = engine.createEntity();
+
+        VisualComponent vc = new VisualComponent();
+        vc.standRightTemplate = enemyTemplate;
+        fireball.add(vc);
+
+        CollisionComponent cc = new CollisionComponent();
+        cc.width = BoundsUtils.getObjectWidth(enemyTemplate);
+        cc.height = BoundsUtils.getObjectHeight(enemyTemplate);
+        cc.localBounds = BoundsUtils.getCombinedLocalBounds(enemyTemplate.getTile(), cc.width, cc.height);
+        fireball.add(cc);
+
+        HitboxComponent hitbox = new HitboxComponent();
+        hitbox.hitLocalBounds = cc.localBounds;
+        hitbox.bodyLocalBounds = cc.localBounds;
+        fireball.add(hitbox);
+
+        EnemyComponent enemy = new EnemyComponent();
+        enemy.moveSpeed = 0;// It won't be affected by enemyAISystem
+        fireball.add(enemy);
+
+        TransformComponent tc = new TransformComponent();
+        tc.x = enemyTemplate.getX();
+        tc.y = enemyTemplate.getY();
+        tc.setFacingLeft(true);
+        fireball.add(tc);
+
+        fireball.add(new VelocityComponent());
+        fireball.add(new FireballComponent());
+
+        engine.addEntity(fireball);
+    }
+
+    public void createBowser(BowserTemplate bowserTemplate) {
+        //if (bowserTemplate == null) return;
+
+        Entity bowser = engine.createEntity();
+
+        VisualComponent vc = new VisualComponent();
+        vc.standLeftTemplate = bowserTemplate.stand;
+        vc.attackTemplate = bowserTemplate.attack;
+        bowser.add(vc);
+
+        CollisionComponent cc = new CollisionComponent();
+        cc.width = BoundsUtils.getObjectWidth(bowserTemplate.stand);
+        cc.height = BoundsUtils.getObjectHeight(bowserTemplate.stand);
+        cc.localBounds = BoundsUtils.getCombinedLocalBounds(bowserTemplate.stand.getTile(), cc.width, cc.height);
+        bowser.add(cc);
+
+        HitboxComponent hitbox = new HitboxComponent();
+        hitbox.bodyLocalBounds = cc.localBounds;
+        hitbox.hitLocalBounds = cc.localBounds;
+        bowser.add(hitbox);
+
+        EnemyComponent enemy = new EnemyComponent();
+        enemy.moveSpeed = mapSystem.getMapMetrics().enemyMoveSpeed;
+        bowser.add(enemy);
+
+        TransformComponent tc = new TransformComponent();
+        tc.x = bowserTemplate.stand.getX();
+        tc.y = bowserTemplate.stand.getY();
+        tc.setFacingLeft(true);
+        bowser.add(tc);
+
+        HealthComponent hc = new HealthComponent();
+        hc.hp = bowserTemplate.hp;
+        hc.maxHp = bowserTemplate.hp;
+        bowser.add(hc);
+
+        CoinComponent coic = new CoinComponent();
+        coic.value = bowserTemplate.coins;;
+        bowser.add(coic);
+
+        bowser.add(new VelocityComponent());
+        bowser.add(new GravityComponent());
+        bowser.add(new BowserComponent());
+
+        StateComponent sc = new StateComponent();
+        sc.visualState = VisualState.IDLE;
+        bowser.add(sc);
+
+        engine.addEntity(bowser);
     }
 
     public void createGem(TiledMapTileMapObject gemTemplate) {
         Entity gem = engine.createEntity();
 
         CollisionComponent cc = new CollisionComponent();
-        cc.width = objectLoader.getObjectWidth(gemTemplate);
-        cc.height = objectLoader.getObjectHeight(gemTemplate);
+        cc.width = BoundsUtils.getObjectWidth(gemTemplate);
+        cc.height = BoundsUtils.getObjectHeight(gemTemplate);
         cc.localBounds = BoundsUtils.getCombinedLocalBounds(gemTemplate.getTile(), cc.width, cc.height);
         gem.add(cc);
 

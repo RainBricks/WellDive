@@ -1,16 +1,43 @@
 package com.WellDive.assets;
 
+import static com.WellDive.game.GameConfig.BULLET_TEMPLATE_NAME;
+import static com.WellDive.game.GameConfig.PLAYER_IN_AIR_OBJECT_NAME;
+import static com.WellDive.game.GameConfig.PLAYER_STAND_LEFT_OBJECT_NAME;
+import static com.WellDive.game.GameConfig.PLAYER_STAND_RIGHT_OBJECT_NAME;
+import static com.WellDive.game.GameConfig.PLAYER_WALK_LEFT_OBJECT_NAME;
+import static com.WellDive.game.GameConfig.PLAYER_WALK_RIGHT_OBJECT_NAME;
+
+import com.WellDive.ecs.components.types.PlayerName;
+import com.WellDive.game.GameConfig;
+import com.WellDive.ecs.components.types.MapName;
+import com.WellDive.game.template.BowserTemplate;
+import com.WellDive.game.template.PlayerTemplate;
+import com.WellDive.systems.MapSystem;
+import com.WellDive.systems.ObjectLoader;
+import com.WellDive.util.BoundsUtils;
 import com.WellDive.util.Constants;
 import com.badlogic.gdx.assets.AssetManager;
 import com.badlogic.gdx.graphics.Texture;
-import com.badlogic.gdx.maps.tiled.TiledMap;
 import com.badlogic.gdx.maps.tiled.TmjMapLoader;
+import com.badlogic.gdx.maps.tiled.objects.TiledMapTileMapObject;
+import com.badlogic.gdx.math.Vector2;
 import com.badlogic.gdx.scenes.scene2d.ui.Skin;
+import com.badlogic.gdx.utils.Array;
 
 /** Central place for registering and loading shared game assets. */
 public class GameAssets {
     private final AssetManager assetManager = new AssetManager();
+    private final ObjectLoader objectLoader = new ObjectLoader();
+    private MapSystem mapSystem;
+    private final Array<PlayerTemplate> playerTemplates = new Array<>();
+    private Array<TiledMapTileMapObject> loadedAnts;
+    private Array<TiledMapTileMapObject> loadedBombs;
+    private Array<TiledMapTileMapObject> loadedFireballs;
+    private BowserTemplate loadedBowser;
+    private Array<TiledMapTileMapObject> loadedGems;
 
+
+    // Load assets
     public void queueCommonAssets() {
         assetManager.load(Constants.LOGIN_UI_SKIN_PATH, Skin.class);
         assetManager.load(Constants.SETTINGS_ICON_PATH, Texture.class);
@@ -23,6 +50,75 @@ public class GameAssets {
         assetManager.finishLoading();
     }
 
+    public void loadTemplates() {
+        // This mapsystem is linked to a special map that only contains the player template
+        MapSystem playerMapSystem = new MapSystem(new TmjMapLoader().load(GameConfig.PLAYER_PATH));
+
+        // Using the feature of Enum to load all the player templates
+        for(PlayerName playerName : PlayerName.values()){
+            PlayerTemplate playerTemplate = new PlayerTemplate();
+            playerTemplate.bullet = objectLoader.getMapObject(playerMapSystem.getPlayerLayer(), BULLET_TEMPLATE_NAME);
+
+            playerTemplate.standRight = objectLoader.getMapObject(playerMapSystem.getPlayerLayer(), playerName.name().toLowerCase() + PLAYER_STAND_RIGHT_OBJECT_NAME);
+            // Because of some inconsistencies between MapRenderer and our Renderer, we have to flip all left templates manually
+            playerTemplate.standLeft = objectLoader.createFlippedTemplate(objectLoader.getMapObject(playerMapSystem.getPlayerLayer(), playerName.name().toLowerCase() + PLAYER_STAND_LEFT_OBJECT_NAME));
+            playerTemplate.walkRight = objectLoader.getMapObject(playerMapSystem.getPlayerLayer(), playerName.name().toLowerCase() + PLAYER_WALK_RIGHT_OBJECT_NAME);
+            // Same as above
+            playerTemplate.walkLeft = objectLoader.createFlippedTemplate(objectLoader.getMapObject(playerMapSystem.getPlayerLayer(), playerName.name().toLowerCase() + PLAYER_WALK_LEFT_OBJECT_NAME));
+            playerTemplate.inAir = objectLoader.getMapObject(playerMapSystem.getPlayerLayer(), playerName.name().toLowerCase() + PLAYER_IN_AIR_OBJECT_NAME);
+
+            playerTemplate.hp = BoundsUtils.getIntProperty(playerTemplate.standRight, "HP", 10);
+            playerTemplate.mp = BoundsUtils.getIntProperty(playerTemplate.standRight, "MP", 10);
+            playerTemplate.coins = BoundsUtils.getIntProperty(playerTemplate.standRight, "coins", 0);
+            playerTemplate.width = BoundsUtils.getObjectWidth(playerTemplate.standRight);
+            playerTemplate.height = BoundsUtils.getObjectHeight(playerTemplate.standRight);
+
+            playerTemplates.add(playerTemplate);
+        }
+
+
+    }
+
+    public MapSystem loadMap(MapName mapName) {
+        switch (mapName){
+            case DOWNWELL -> mapSystem = new MapSystem(new TmjMapLoader().load(GameConfig.MAP1_PATH));
+            case MARIO -> mapSystem = new MapSystem(new TmjMapLoader().load(GameConfig.MAP2_PATH));
+            case MARIO2 -> mapSystem = new MapSystem(new TmjMapLoader().load(GameConfig.MAP3_PATH));
+        }
+
+        // Load enemies
+        // Ant
+        loadedAnts = objectLoader.getObjects(mapSystem.getEnemiesLayer(), "ant", "enemy");
+
+        // Bomb
+        loadedBombs = objectLoader.getObjects(mapSystem.getEnemiesLayer(), "bomb", "enemy");
+
+        // Fireball
+        loadedFireballs = objectLoader.getObjects(mapSystem.getEnemiesLayer(), "fireball", "enemy");
+
+        // Bowser
+        BowserTemplate bowserTemplate = new BowserTemplate();
+        bowserTemplate.stand = objectLoader.getMapObject(mapSystem.getEnemiesLayer(), "bowserwalk");
+        bowserTemplate.attack = objectLoader.getMapObject(mapSystem.getEnemiesLayer(), "bowserattack");
+        bowserTemplate.hp = BoundsUtils.getIntProperty(bowserTemplate.stand, "HP", 10);
+        bowserTemplate.coins = BoundsUtils.getIntProperty(bowserTemplate.stand, "coins", 10);
+
+        loadedBowser = bowserTemplate;
+
+        // Create gems
+        loadedGems = objectLoader.getObjects(mapSystem.getObjectsLayer(), "gem", "gem");
+        if(loadedGems.size == 0) loadedGems = objectLoader.getObjects(mapSystem.getObjectsLayer(), "gem", "");
+
+        return mapSystem;
+    }
+
+    // TODO: Rewrite this one!!!
+    public Vector2 loadPlayerPosition(MapSystem mapSystem) {
+        TiledMapTileMapObject playerTemplate = objectLoader.getMapObject(mapSystem.getPlayerLayer(), "foxy" + PLAYER_STAND_RIGHT_OBJECT_NAME);
+        return new Vector2(playerTemplate.getX(), playerTemplate.getY());
+    }
+
+    // Getters
     public Skin getUiSkin() {
         return assetManager.get(Constants.LOGIN_UI_SKIN_PATH, Skin.class);
     }
@@ -43,10 +139,27 @@ public class GameAssets {
         return assetManager.get(Constants.JUMP_HEART_PATH, Texture.class);
     }
 
-    /** Maps are mutable during gameplay, so each GameWorld gets a fresh instance. */
-    public TiledMap loadMap(String path) {
-        return new TmjMapLoader().load(path);
+    public Array<TiledMapTileMapObject> getLoadedAnts() {
+        return loadedAnts;
     }
+    public Array<TiledMapTileMapObject> getLoadedBombs() {
+        return loadedBombs;
+    }
+    public Array<TiledMapTileMapObject> getLoadedFireballs() {
+        return loadedFireballs;
+    }
+    public BowserTemplate getLoadedBowser() {
+        return loadedBowser;
+    }
+
+    public Array<TiledMapTileMapObject> getLoadedGems() {
+        return loadedGems;
+    }
+
+    public PlayerTemplate getPlayerTemplate(PlayerName playerName){
+        return playerTemplates.get(playerName.ordinal());
+    }
+
 
     public void dispose() {
         assetManager.dispose();

@@ -12,7 +12,7 @@ public final class MapMetrics {
     public final float maxFallSpeed;
     public final float bulletSpeed;
     public final float bulletMaxDistance;
-    public final float antMoveSpeed;
+    public final float enemyMoveSpeed;
 
     public MapMetrics(
         float tileWidth,
@@ -26,7 +26,7 @@ public final class MapMetrics {
         float maxFallSpeed,
         float bulletSpeed,
         float bulletMaxDistance,
-        float antMoveSpeed
+        float enemyMoveSpeed
     ) {
         this.tileWidth = tileWidth;
         this.tileHeight = tileHeight;
@@ -39,6 +39,6 @@ public final class MapMetrics {
         this.maxFallSpeed = maxFallSpeed;
         this.bulletSpeed = bulletSpeed;
         this.bulletMaxDistance = bulletMaxDistance;
-        this.antMoveSpeed = antMoveSpeed;
+        this.enemyMoveSpeed = enemyMoveSpeed;
     }
 }
