@@ -9,8 +9,6 @@
          "imagewidth":640,
          "mode":"darken",
          "name":"background",
-         "offsetx":50,
-         "offsety":75,
          "opacity":0.35,
          "repeatx":true,
          "repeaty":true,
