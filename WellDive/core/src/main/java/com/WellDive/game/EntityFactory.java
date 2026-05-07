@@ -229,7 +229,7 @@ public class EntityFactory {
     }
 
     public void createBowser(BowserTemplate bowserTemplate) {
-        //if (bowserTemplate == null) return;
+        if (bowserTemplate == null) return;
 
         Entity bowser = engine.createEntity();
 

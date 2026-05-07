@@ -16,6 +16,7 @@ import com.WellDive.systems.MapSystem;
 import com.WellDive.systems.ObjectLoader;
 import com.WellDive.util.BoundsUtils;
 import com.WellDive.util.Constants;
+import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.assets.AssetManager;
 import com.badlogic.gdx.graphics.Texture;
 import com.badlogic.gdx.maps.tiled.TmjMapLoader;
@@ -97,13 +98,19 @@ public class GameAssets {
         loadedFireballs = objectLoader.getObjects(mapSystem.getEnemiesLayer(), "fireball", "enemy");
 
         // Bowser
-        BowserTemplate bowserTemplate = new BowserTemplate();
-        bowserTemplate.stand = objectLoader.getMapObject(mapSystem.getEnemiesLayer(), "bowserwalk");
-        bowserTemplate.attack = objectLoader.getMapObject(mapSystem.getEnemiesLayer(), "bowserattack");
-        bowserTemplate.hp = BoundsUtils.getIntProperty(bowserTemplate.stand, "HP", 10);
-        bowserTemplate.coins = BoundsUtils.getIntProperty(bowserTemplate.stand, "coins", 10);
+        try{
+            BowserTemplate bowserTemplate = new BowserTemplate();
+            bowserTemplate.stand = objectLoader.getMapObject(mapSystem.getEnemiesLayer(), "bowserwalk");
+            bowserTemplate.attack = objectLoader.getMapObject(mapSystem.getEnemiesLayer(), "bowserattack");
+            bowserTemplate.hp = BoundsUtils.getIntProperty(bowserTemplate.stand, "HP", 10);
+            bowserTemplate.coins = BoundsUtils.getIntProperty(bowserTemplate.stand, "coins", 10);
 
-        loadedBowser = bowserTemplate;
+            loadedBowser = bowserTemplate;
+        }catch (Exception e)
+        {
+            Gdx.app.error("GameAssets", "Bowser template not found");
+            loadedBowser = null;
+        }
 
         // Create gems
         loadedGems = objectLoader.getObjects(mapSystem.getObjectsLayer(), "gem", "gem");
