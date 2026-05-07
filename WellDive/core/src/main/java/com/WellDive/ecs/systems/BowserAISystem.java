@@ -40,7 +40,7 @@ public class BowserAISystem extends IteratingSystem {
         } else {
             bowser.skillActiveTimer += deltaTime;
 
-            float fireballVy = 0;
+            float fireballVy;
             if (bowser.skillActiveTimer <= 2.0f) {
                 // Move Up
                 fireballVy = FIREBALL_SPEED;

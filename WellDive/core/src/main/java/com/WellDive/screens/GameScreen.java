@@ -32,8 +32,8 @@ public class GameScreen extends BaseScreen {
     private final PauseScreenOverlay pauseScreenOverlay;
     private boolean paused;
     private boolean runStatisticsSubmitted;
-    private MapName mapName;
-    private PlayerName playerName;
+    private final MapName mapName;
+    private final PlayerName playerName;
 
     public GameScreen(Main game, MapName mapName, PlayerName playerName) {
         super(game);
