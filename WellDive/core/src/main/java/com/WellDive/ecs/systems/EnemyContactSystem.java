@@ -31,8 +31,7 @@ public class EnemyContactSystem extends IteratingSystem {
             EnemyComponent.class,
             TransformComponent.class,
             CollisionComponent.class,
-            HitboxComponent.class,
-            HealthComponent.class
+            HitboxComponent.class
         ).get());
         this.playerEntity = playerEntity;
         this.jumpLaunchSpeed = jumpLaunchSpeed;
@@ -74,7 +73,7 @@ public class EnemyContactSystem extends IteratingSystem {
 
         // Stomp checks only the enemy's top hitbox, so side contact still damages the player.
         if (pv.vy <= 0f && stompBounds.overlaps(enemyTopBounds)) {
-            eh.hp -= 1; //could later store a stomping damage in player component
+            if(eh!=null)eh.hp -= 1; //could later store a stomping damage in player component
             pv.vy = jumpLaunchSpeed * PLAYER_STOMP_BOUNCE_FACTOR;
             stompResolvedThisFrame = true;
             return;

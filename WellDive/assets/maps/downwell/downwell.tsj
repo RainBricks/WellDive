@@ -16,13 +16,13 @@
  "spacing":0,
  "tilecount":2,
  "tiledversion":"1.12.1",
- "tileheight":48,
+ "tileheight":16,
  "tiles":[
         {
          "id":0,
-         "image":"images\/box.png",
-         "imageheight":48,
-         "imagewidth":48,
+         "image":"images/box_16x16.png",
+         "imageheight":16,
+         "imagewidth":16,
          "objectgroup":
             {
              "draworder":"index",
@@ -30,14 +30,14 @@
              "name":"",
              "objects":[
                     {
-                     "height":48,
-                     "id":1,
+                     "height":16,
+                     "id":2,
                      "name":"",
                      "opacity":1,
                      "rotation":0,
                      "type":"",
                      "visible":true,
-                     "width":48,
+                     "width":16,
                      "x":0,
                      "y":0
                     }],
@@ -53,18 +53,18 @@
                  "name":"isBreakable",
                  "type":"bool",
                  "value":true
-                }, 
+                },
                 {
                  "name":"solid",
                  "type":"bool",
                  "value":true
                 }]
-        }, 
+        },
         {
          "id":1,
-         "image":"images\/wall.png",
-         "imageheight":48,
-         "imagewidth":48,
+         "image":"images/wall_16x16.png",
+         "imageheight":16,
+         "imagewidth":16,
          "objectgroup":
             {
              "draworder":"index",
@@ -72,14 +72,14 @@
              "name":"",
              "objects":[
                     {
-                     "height":48,
-                     "id":1,
+                     "height":16,
+                     "id":2,
                      "name":"",
                      "opacity":1,
                      "rotation":0,
                      "type":"",
                      "visible":true,
-                     "width":48,
+                     "width":16,
                      "x":0,
                      "y":0
                     }],
@@ -94,14 +94,14 @@
                  "name":"isBreakable",
                  "type":"bool",
                  "value":false
-                }, 
+                },
                 {
                  "name":"solid",
                  "type":"bool",
                  "value":true
                 }]
         }],
- "tilewidth":48,
+ "tilewidth":16,
  "type":"tileset",
  "version":"1.10"
 }

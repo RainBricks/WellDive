@@ -30,7 +30,7 @@ public class ObjectLoader {
             String name = object.getName();
             String type = object.getProperties().get("type", String.class);
 
-            if (targetName.equals(name) || targetType.equals(type)) {
+            if (targetName.equals(name) && targetType.equals(type)) {
                 results.add(object);
             }
         }

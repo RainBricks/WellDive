@@ -1,16 +1,12 @@
 package com.WellDive.assets;
 
-import static com.WellDive.game.GameConfig.ANT_OBJECT_NAME;
 import static com.WellDive.game.GameConfig.BULLET_TEMPLATE_NAME;
-import static com.WellDive.game.GameConfig.GEM_OBJECT_NAME;
 import static com.WellDive.game.GameConfig.PLAYER_IN_AIR_OBJECT_NAME;
 import static com.WellDive.game.GameConfig.PLAYER_STAND_LEFT_OBJECT_NAME;
 import static com.WellDive.game.GameConfig.PLAYER_STAND_RIGHT_OBJECT_NAME;
 import static com.WellDive.game.GameConfig.PLAYER_WALK_LEFT_OBJECT_NAME;
 import static com.WellDive.game.GameConfig.PLAYER_WALK_RIGHT_OBJECT_NAME;
 
-import com.WellDive.ecs.components.ManaComponent;
-import com.WellDive.ecs.components.PlayerComponent;
 import com.WellDive.ecs.components.types.PlayerName;
 import com.WellDive.game.GameConfig;
 import com.WellDive.ecs.components.types.MapName;
@@ -23,6 +19,7 @@ import com.badlogic.gdx.assets.AssetManager;
 import com.badlogic.gdx.graphics.Texture;
 import com.badlogic.gdx.maps.tiled.TmjMapLoader;
 import com.badlogic.gdx.maps.tiled.objects.TiledMapTileMapObject;
+import com.badlogic.gdx.math.Vector2;
 import com.badlogic.gdx.scenes.scene2d.ui.Skin;
 import com.badlogic.gdx.utils.Array;
 
@@ -33,6 +30,8 @@ public class GameAssets {
     private MapSystem mapSystem;
     private final Array<PlayerTemplate> playerTemplates = new Array<>();
     private Array<TiledMapTileMapObject> loadedAnts;
+    private Array<TiledMapTileMapObject> loadedBombs;
+    private Array<TiledMapTileMapObject> loadedFireballs;
     private Array<TiledMapTileMapObject> loadedGems;
 
 
@@ -53,11 +52,11 @@ public class GameAssets {
         // This mapsystem is linked to a special map that only contains the player template
         MapSystem playerMapSystem = new MapSystem(new TmjMapLoader().load(GameConfig.PLAYER_PATH));
 
-        PlayerTemplate playerTemplate = new PlayerTemplate();
-        playerTemplate.bullet = objectLoader.getMapObject(playerMapSystem.getPlayerLayer(), BULLET_TEMPLATE_NAME);
-
         // Using the feature of Enum to load all the player templates
         for(PlayerName playerName : PlayerName.values()){
+            PlayerTemplate playerTemplate = new PlayerTemplate();
+            playerTemplate.bullet = objectLoader.getMapObject(playerMapSystem.getPlayerLayer(), BULLET_TEMPLATE_NAME);
+
             playerTemplate.standRight = objectLoader.getMapObject(playerMapSystem.getPlayerLayer(), playerName.name().toLowerCase() + PLAYER_STAND_RIGHT_OBJECT_NAME);
             // Because of some inconsistencies between MapRenderer and our Renderer, we have to flip all left templates manually
             playerTemplate.standLeft = objectLoader.createFlippedTemplate(objectLoader.getMapObject(playerMapSystem.getPlayerLayer(), playerName.name().toLowerCase() + PLAYER_STAND_LEFT_OBJECT_NAME));
@@ -87,12 +86,25 @@ public class GameAssets {
 
         // Load enemies
         // Ant
-        loadedAnts = objectLoader.getObjects(mapSystem.getEnemiesLayer(), ANT_OBJECT_NAME, "enemy");
+        loadedAnts = objectLoader.getObjects(mapSystem.getEnemiesLayer(), "ant", "enemy");
+
+        // Bomb
+        loadedBombs = objectLoader.getObjects(mapSystem.getEnemiesLayer(), "bomb", "enemy");
+
+        // Fireball
+        loadedFireballs = objectLoader.getObjects(mapSystem.getEnemiesLayer(), "fireball", "enemy");
 
         // Create gems
-        loadedGems = objectLoader.getObjects(mapSystem.getObjectsLayer(), GEM_OBJECT_NAME, "gem");
+        loadedGems = objectLoader.getObjects(mapSystem.getObjectsLayer(), "gem", "gem");
+        if(loadedGems.size == 0) loadedGems = objectLoader.getObjects(mapSystem.getObjectsLayer(), "gem", "");
 
         return mapSystem;
+    }
+
+    // TODO: Rewrite this one!!!
+    public Vector2 loadPlayerPosition(MapSystem mapSystem) {
+        TiledMapTileMapObject playerTemplate = objectLoader.getMapObject(mapSystem.getPlayerLayer(), "foxy" + PLAYER_STAND_RIGHT_OBJECT_NAME);
+        return new Vector2(playerTemplate.getX(), playerTemplate.getY());
     }
 
     // Getters
@@ -118,6 +130,12 @@ public class GameAssets {
 
     public Array<TiledMapTileMapObject> getLoadedAnts() {
         return loadedAnts;
+    }
+    public Array<TiledMapTileMapObject> getLoadedBombs() {
+        return loadedBombs;
+    }
+    public Array<TiledMapTileMapObject> getLoadedFireballs() {
+        return loadedFireballs;
     }
 
     public Array<TiledMapTileMapObject> getLoadedGems() {

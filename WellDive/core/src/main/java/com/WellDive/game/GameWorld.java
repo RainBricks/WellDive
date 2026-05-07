@@ -62,7 +62,7 @@ public class GameWorld {
         // Create entities
 
         // Create player
-        playerEntity = entityFactory.createPlayer(assets.getPlayerTemplate(playerName));
+        playerEntity = entityFactory.createPlayer(assets.getPlayerTemplate(playerName),assets.loadPlayerPosition(mapSystem));
 
         // Dependent system
         engine.addSystem(new EnemyContactSystem(playerEntity, mapMetrics.jumpLaunchSpeed));
@@ -74,6 +74,13 @@ public class GameWorld {
         // Create enemies
         // Ant
         assets.getLoadedAnts().forEach(entityFactory::createAnt);
+
+        // Bomb
+        assets.getLoadedBombs().forEach(entityFactory::createBomb);
+
+        // Fireball
+        assets.getLoadedFireballs().forEach(entityFactory::createFireball);
+
 
         // Create gems
         assets.getLoadedGems().forEach(entityFactory::createGem);

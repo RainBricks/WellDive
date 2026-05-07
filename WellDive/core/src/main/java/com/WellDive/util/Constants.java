@@ -43,7 +43,7 @@ public final class Constants {
     public static final int MAX_TOUCH_POINTERS = 10;
 
     // Camera / minimap
-    public static final float WORLD_CAMERA_ZOOM = 0.45f;
+    public static final float WORLD_CAMERA_ZOOM = 0.15f;
     public static final float MINIMAP_MAX_WIDTH = 220f;
     public static final float MINIMAP_MAX_HEIGHT = 320f;
     public static final float MINIMAP_RIGHT_MARGIN = 28f;

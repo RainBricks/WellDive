@@ -63,7 +63,7 @@ public class PlayerControlSystem extends IteratingSystem {
         }
 
         // Grounded Check & Logical Action State
-        boolean grounded = isGrounded(transform, collision);
+        boolean grounded = isGrounded(transform, collision) && velocity.vy <= 0;
         boolean jumpJustPressed = touchControl.isJumpJustPressed();
         boolean jumpPressed = touchControl.isJumpPressed();
 
@@ -77,6 +77,7 @@ public class PlayerControlSystem extends IteratingSystem {
             // Pressed jump key
             if (jumpJustPressed) {
                 velocity.vy = jump.jumpLaunchSpeed;
+                jump.jumpHoldRemaining = jump.maxJumpHoldTime;
                 jump.isJumping = true;
             }
 
@@ -87,9 +88,16 @@ public class PlayerControlSystem extends IteratingSystem {
 
             // Jump maintain logic
             if (jump.isJumping) {
-                if (velocity.vy <= 0f || !jumpPressed) {
+                if (jumpPressed && velocity.vy > 0 && jump.jumpHoldRemaining > 0) {
+                    velocity.vy += jump.jumpThrustAcceleration * deltaTime;
+                    jump.jumpHoldRemaining -= deltaTime;
+                } else {
                     jump.isJumping = false;
-                    if (!jumpPressed && velocity.vy > 0) velocity.vy = 0f;
+                    jump.jumpHoldRemaining = 0;
+
+                    if (!jumpPressed && velocity.vy > 0) {
+                        velocity.vy = 0f;
+                    }
                 }
             }
 

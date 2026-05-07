@@ -14,6 +14,9 @@ import com.badlogic.ashley.core.Engine;
 import com.badlogic.ashley.core.Entity;
 import com.badlogic.gdx.maps.tiled.objects.TiledMapTileMapObject;
 import com.badlogic.gdx.math.Rectangle;
+import com.badlogic.gdx.math.Vector2;
+
+import java.util.Random;
 
 public class EntityFactory {
 
@@ -25,7 +28,7 @@ public class EntityFactory {
         this.mapSystem = mapSystem;
     }
 
-    public Entity createPlayer(PlayerTemplate playerTemplate) {
+    public Entity createPlayer(PlayerTemplate playerTemplate, Vector2 playerPosition) {
         Entity player = engine.createEntity();
         MapMetrics mapMetrics = mapSystem.getMapMetrics();
 
@@ -57,8 +60,8 @@ public class EntityFactory {
 
         // Physical
         TransformComponent tc = new TransformComponent();
-        tc.x = playerTemplate.standRight.getX();
-        tc.y = playerTemplate.standRight.getY();
+        tc.x = playerPosition.x;
+        tc.y = playerPosition.y;
         tc.setFacingLeft(false);
         player.add(tc);
 
@@ -67,7 +70,7 @@ public class EntityFactory {
 
         JumpComponent jc = new JumpComponent();
         jc.jumpMaxHeight = mapMetrics.jumpMaxHeight;
-        jc.jumpLaunchSpeed = mapMetrics.gravityAcceleration * MAX_JUMP_RISE_SECONDS;
+        jc.jumpLaunchSpeed = mapMetrics.jumpLaunchSpeed;
         jc.jumpThrustAcceleration = mapMetrics.jumpThrustAcceleration;
         jc.maxJumpHoldTime = MAX_JUMP_HOLD_SECONDS;
         jc.jumpHoldSpeed = mapMetrics.tileHeight * JUMP_HOLD_SPEED_TILES;
@@ -115,13 +118,6 @@ public class EntityFactory {
         Rectangle top = BoundsUtils.getNamedLocalBounds(enemyTemplate.getTile(), cc.width, cc.height, "top");
         Rectangle bottom = BoundsUtils.getNamedLocalBounds(enemyTemplate.getTile(), cc.width, cc.height, "bottom");
 
-        if (bottom == null) {
-            bottom = BoundsUtils.getCombinedLocalBounds(enemyTemplate.getTile(), cc.width, cc.height);
-        }
-        if (top == null) {
-            top = new Rectangle(bottom.x, bottom.y + bottom.height * 0.55f, bottom.width, bottom.height * 0.45f);
-        }
-
         cc.localBounds = bottom;
         ant.add(cc);
 
@@ -134,7 +130,7 @@ public class EntityFactory {
         ant.add(hitbox);
 
         EnemyComponent enemy = new EnemyComponent();
-        enemy.moveSpeed = mapSystem.getMapMetrics().antMoveSpeed;
+        enemy.moveSpeed = mapSystem.getMapMetrics().enemyMoveSpeed;
         ant.add(enemy);
 
         TransformComponent tc = new TransformComponent();
@@ -156,6 +152,56 @@ public class EntityFactory {
         ant.add(new GravityComponent());
 
         engine.addEntity(ant);
+    }
+
+    public void createBomb(TiledMapTileMapObject enemyTemplate) {
+        Entity bomb = engine.createEntity();
+
+        VisualComponent vc = new VisualComponent();
+        vc.standRightTemplate = enemyTemplate;
+        bomb.add(vc);
+
+        CollisionComponent cc = new CollisionComponent();
+        cc.width = BoundsUtils.getObjectWidth(enemyTemplate);
+        cc.height = BoundsUtils.getObjectHeight(enemyTemplate);
+
+        Rectangle body1 = BoundsUtils.getNamedLocalBounds(enemyTemplate.getTile(), cc.width, cc.height, "body1");
+        Rectangle body2 = BoundsUtils.getNamedLocalBounds(enemyTemplate.getTile(), cc.width, cc.height, "body2");
+
+        cc.localBounds = BoundsUtils.union(body1,body2);
+        bomb.add(cc);
+
+        HitboxComponent hitbox = new HitboxComponent();
+        hitbox.bodyLocalBounds = body1;
+        hitbox.topLocalBounds = body2;
+        hitbox.hitLocalBounds = cc.localBounds;
+        bomb.add(hitbox);
+
+        Random random = new Random();
+        EnemyComponent enemy = new EnemyComponent();
+        enemy.moveSpeed = mapSystem.getMapMetrics().enemyMoveSpeed * (random.nextInt(10) + 10);// A random coefficient between 10 and 20
+        bomb.add(enemy);
+
+        TransformComponent tc = new TransformComponent();
+        tc.x = enemyTemplate.getX();
+        tc.y = enemyTemplate.getY();
+        tc.setFacingLeft(true);// Facing left by default
+        bomb.add(tc);
+
+        bomb.add(new VelocityComponent());
+
+        engine.addEntity(bomb);
+
+    }
+
+    public void createFireball(TiledMapTileMapObject enemyTemplate) {
+        Entity fireball = engine.createEntity();
+
+        VisualComponent vc = new VisualComponent();
+        vc.standRightTemplate = enemyTemplate;
+        fireball.add(vc);
+
+        engine.addEntity(fireball);
     }
 
     public void createGem(TiledMapTileMapObject gemTemplate) {

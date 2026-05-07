@@ -100,7 +100,7 @@ public class MapSystem {
             resolvedTileHeight * MAX_FALL_SPEED_TILES,
             resolvedTileHeight * BULLET_SPEED_TILES,
             resolvedTileHeight * BULLET_MAX_DISTANCE_TILES,
-            resolvedTileWidth * ANT_MOVE_SPEED_TILES
+            resolvedTileWidth * ENEMY_MOVE_SPEED_TILES
         );
     }
 
