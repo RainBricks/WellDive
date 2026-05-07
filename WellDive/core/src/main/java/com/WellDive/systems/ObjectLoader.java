@@ -37,24 +37,6 @@ public class ObjectLoader {
         return results;
     }
 
-    public float getObjectWidth(TiledMapTileMapObject object) {
-        return getFloatProperty(object, "width", object.getTile().getTextureRegion().getRegionWidth());
-    }
-
-    public float getObjectHeight(TiledMapTileMapObject object) {
-        return getFloatProperty(object, "height", object.getTile().getTextureRegion().getRegionHeight());
-    }
-
-    public int getIntProperty(MapObject object, String propertyName, int fallback) {
-        Object value = object.getProperties().get(propertyName);
-        return value instanceof Number ? ((Number) value).intValue() : fallback;
-    }
-
-    public float getFloatProperty(MapObject object, String key, float fallback) {
-        Object value = object.getProperties().get(key);
-        return value instanceof Number ? ((Number) value).floatValue() : fallback;
-    }
-
     public TiledMapTileMapObject createFlippedTemplate(TiledMapTileMapObject original) {
         if (original == null) return null;
 

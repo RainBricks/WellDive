@@ -8,17 +8,20 @@ public final class GameConfig {
 
     // Map / layer / object names
     public static final int MAP_ID = 1;
-    public static final String MAP_PATH = "maps/downwell/downwell.tmj";
+    public static final String PLAYER_PATH = "maps/downwell/downwell.tmj";
+    public static final String MAP1_PATH = "maps/downwell/downwell.tmj";
+    public static final String MAP2_PATH = "maps/mario/mario.tmj";
+    public static final String MAP3_PATH = "maps/mario/mario2.tmj";
     public static final String BREAKABLE_LAYER_NAME = "breakable";
     public static final String UNBREAKABLE_LAYER_NAME = "unbreakable";
     public static final String OBJECTS_LAYER_NAME = "objects";
     public static final String ENEMIES_LAYER_NAME = "enemies";
     public static final String PLAYER_LAYER_NAME = "player";
-    public static final String PLAYER_STAND_RIGHT_OBJECT_NAME = "foxyStandRight";
-    public static final String PLAYER_STAND_LEFT_OBJECT_NAME = "foxyStandLeft";
-    public static final String PLAYER_WALK_LEFT_OBJECT_NAME = "foxyWalkLeft";
-    public static final String PLAYER_WALK_RIGHT_OBJECT_NAME = "foxyWalkRight";
-    public static final String PLAYER_IN_AIR_OBJECT_NAME = "foxyInAir";
+    public static final String PLAYER_STAND_RIGHT_OBJECT_NAME = "StandRight";
+    public static final String PLAYER_STAND_LEFT_OBJECT_NAME = "StandLeft";
+    public static final String PLAYER_WALK_LEFT_OBJECT_NAME = "WalkLeft";
+    public static final String PLAYER_WALK_RIGHT_OBJECT_NAME = "WalkRight";
+    public static final String PLAYER_IN_AIR_OBJECT_NAME = "InAir";
     public static final String BULLET_TEMPLATE_NAME = "bullet_template";
     public static final String GEM_OBJECT_NAME = "gem";
     public static final String ANT_OBJECT_NAME = "ant";

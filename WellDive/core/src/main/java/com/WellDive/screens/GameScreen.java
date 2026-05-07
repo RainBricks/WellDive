@@ -1,6 +1,8 @@
 package com.WellDive.screens;
 
 import com.WellDive.Main;
+import com.WellDive.ecs.components.types.MapName;
+import com.WellDive.ecs.components.types.PlayerName;
 import com.WellDive.game.GameConfig;
 import com.WellDive.input.InputHandler;
 import com.WellDive.game.GameWorld;
@@ -30,11 +32,16 @@ public class GameScreen extends BaseScreen {
     private final PauseScreenOverlay pauseScreenOverlay;
     private boolean paused;
     private boolean runStatisticsSubmitted;
+    private MapName mapName;
+    private PlayerName playerName;
 
-    public GameScreen(Main game) {
+    public GameScreen(Main game, MapName mapName, PlayerName playerName) {
         super(game);
+        this.mapName = mapName;
+        this.playerName = playerName;
+
         this.touchControl = new TouchControl(game.getAssets());
-        this.world = new GameWorld(game.getAssets(), touchControl, game.getBatch());
+        this.world = new GameWorld(game.getAssets(), touchControl, game.getBatch(), mapName, playerName);
         Skin skin = game.getAssets().getUiSkin();
         this.endScreenOverlay = new EndScreenOverlay(game.getBatch(), skin, this::restartGame);
         this.pauseScreenOverlay = new PauseScreenOverlay(
@@ -48,7 +55,7 @@ public class GameScreen extends BaseScreen {
     }
 
     private void restartGame() {
-        game.setScreen(new GameScreen(game));
+        game.setScreen(new GameScreen(game, mapName, playerName));
         dispose();
     }
 

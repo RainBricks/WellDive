@@ -4,6 +4,7 @@ import com.badlogic.gdx.maps.MapObject;
 import com.badlogic.gdx.maps.objects.EllipseMapObject;
 import com.badlogic.gdx.maps.objects.RectangleMapObject;
 import com.badlogic.gdx.maps.tiled.TiledMapTile;
+import com.badlogic.gdx.maps.tiled.objects.TiledMapTileMapObject;
 import com.badlogic.gdx.maps.tiled.tiles.AnimatedTiledMapTile;
 import com.badlogic.gdx.maps.tiled.tiles.StaticTiledMapTile;
 import com.badlogic.gdx.math.Ellipse;
@@ -85,6 +86,24 @@ public final class BoundsUtils {
         }
 
         return combined;
+    }
+
+    public static float getObjectWidth(TiledMapTileMapObject object) {
+        return getFloatProperty(object, "width", object.getTile().getTextureRegion().getRegionWidth());
+    }
+
+    public static float getObjectHeight(TiledMapTileMapObject object) {
+        return getFloatProperty(object, "height", object.getTile().getTextureRegion().getRegionHeight());
+    }
+
+    public static int getIntProperty(MapObject object, String propertyName, int fallback) {
+        Object value = object.getProperties().get(propertyName);
+        return value instanceof Number ? ((Number) value).intValue() : fallback;
+    }
+
+    private static float getFloatProperty(MapObject object, String key, float fallback) {
+        Object value = object.getProperties().get(key);
+        return value instanceof Number ? ((Number) value).floatValue() : fallback;
     }
 
     private static void collectLocalBounds(
