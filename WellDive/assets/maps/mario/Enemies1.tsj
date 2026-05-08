@@ -14,7 +14,7 @@
                 {
                  "duration":300,
                  "tileid":0
-                },
+                }, 
                 {
                  "duration":300,
                  "tileid":1
@@ -23,7 +23,6 @@
          "objectgroup":
             {
              "draworder":"index",
-             "id":2,
              "name":"",
              "objects":[
                     {
@@ -38,7 +37,7 @@
                      "width":63.0909090909091,
                      "x":0.181818181818176,
                      "y":1.63636363636364
-                    },
+                    }, 
                     {
                      "height":62.3636363636364,
                      "id":5,
@@ -57,13 +56,12 @@
              "x":0,
              "y":0
             }
-        },
+        }, 
         {
          "id":1,
          "objectgroup":
             {
              "draworder":"index",
-             "id":2,
              "name":"",
              "objects":[
                     {
@@ -78,7 +76,7 @@
                      "width":63.0909,
                      "x":0,
                      "y":1.090905
-                    },
+                    }, 
                     {
                      "height":62.3636,
                      "id":2,
@@ -99,7 +97,6 @@
             }
         }],
  "tilewidth":64,
- "transparentcolor":"#93bbec",
  "type":"tileset",
  "version":"1.10"
 }
