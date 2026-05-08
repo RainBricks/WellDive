@@ -1640,72 +1640,14 @@
                  "type":"player",
                  "visible":true,
                  "width":19.6666666666667,
-                 "x":16.3333333333333,
-                 "y":80.1666666666667
-                 }, 
-                 {
-                  "gid":1427,
-                  "height":19.6666666666667,
-                  "id":98,
-                  "name":"foxyStandLeft",
-                  "opacity":1,
-                  "properties":[
-                         {
-                          "name":"HP",
-                          "type":"int",
-                          "value":6
-                         }, 
-                         {
-                          "name":"MP",
-                          "type":"int",
-                          "value":12
-                         }, 
-                         {
-                          "name":"coins",
-                          "type":"int",
-                          "value":0
-                         }],
-                  "rotation":0,
-                  "type":"player",
-                  "visible":false,
-                  "width":19.6666666666667,
-                  "x":16.3333333333333,
-                  "y":80.1666666666667
-                 }, 
-                 {
-                  "gid":1433,
-                  "height":19.6666666666667,
-                  "id":99,
-                  "name":"foxyWalkLeft",
-                  "opacity":1,
-                  "properties":[
-                         {
-                          "name":"HP",
-                          "type":"int",
-                          "value":6
-                         }, 
-                         {
-                          "name":"MP",
-                          "type":"int",
-                          "value":12
-                         }, 
-                         {
-                          "name":"coins",
-                          "type":"int",
-                          "value":0
-                         }],
-                  "rotation":0,
-                  "type":"player",
-                  "visible":false,
-                  "width":19.6666666666667,
-                  "x":336,
-                  "y":71.3333333333333
-                 }, 
-                 {
-                  "gid":1506,
+                 "x":16,
+                 "y":80
+                }, 
+                {
+                 "gid":1506,
                  "height":26,
                  "id":95,
-                 "name":"mariostand",
+                  "name":"marioStandRight",
                  "opacity":1,
                  "rotation":0,
                  "type":"player",
@@ -1718,7 +1660,7 @@
                  "gid":1509,
                  "height":26,
                  "id":96,
-                 "name":"mariowalk",
+                  "name":"marioWalkRight",
                  "opacity":1,
                  "rotation":0,
                  "type":"player",
@@ -1731,7 +1673,7 @@
                  "gid":1516,
                  "height":26,
                  "id":97,
-                 "name":"mariofall",
+                  "name":"marioInAir",
                  "opacity":1,
                  "rotation":0,
                  "type":"player",
@@ -1747,7 +1689,7 @@
          "y":0
         }],
  "nextlayerid":6,
- "nextobjectid":100,
+ "nextobjectid":98,
  "orientation":"orthogonal",
  "renderorder":"left-up",
  "tiledversion":"1.12.1",

@@ -55,16 +55,40 @@ public class PhysicsSystem extends IteratingSystem {
 
     private void moveHorizontally(TransformComponent transform, float distance, CollisionComponent collision) {
         float remaining = distance;
+
+        final float MAX_CLIMB_HEIGHT = 4f;
+
         while (!MathUtils.isZero(remaining, MOTION_EPSILON)) {
             float step = MathUtils.clamp(remaining, -MOTION_STEP, MOTION_STEP);
+
             Polygon nextPolygon = BoundsUtils.getWorldPolygon(
                 transform.x + step,
                 transform.y,
                 collision.localPolygon
             );
 
+            // Collision with terrain
             if (collisionSystem.collidesWithTerrain(nextPolygon)) {
-                break;
+                boolean climbed = false;
+
+                // Climb up
+                for (float climbY = 1f; climbY <= MAX_CLIMB_HEIGHT; climbY += 1f) {
+                    Polygon testPolygon = BoundsUtils.getWorldPolygon(
+                        transform.x + step,
+                        transform.y + climbY,
+                        collision.localPolygon
+                    );
+
+                    if (!collisionSystem.collidesWithTerrain(testPolygon)) {
+                        transform.y += climbY; // 【修复Bug 1】：真正把你的人往上提
+                        climbed = true;
+                        break;
+                    }
+                }
+
+                if (!climbed) {
+                    break;
+                }
             }
 
             transform.x += step;
