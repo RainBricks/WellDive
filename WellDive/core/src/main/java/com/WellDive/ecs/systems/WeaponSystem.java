@@ -8,6 +8,7 @@ import com.badlogic.ashley.core.Entity;
 import com.badlogic.ashley.core.Family;
 import com.badlogic.ashley.systems.IteratingSystem;
 import com.badlogic.gdx.Gdx;
+import com.badlogic.gdx.math.Polygon;
 import com.badlogic.gdx.math.Rectangle;
 
 import static com.WellDive.game.GameConfig.BULLET_SPAWN_OFFSET;
@@ -62,7 +63,9 @@ public class WeaponSystem extends IteratingSystem {
         VelocityComponent sv = vm.get(shooter);
 
         // Calculate spawn position
-        Rectangle pBounds = BoundsUtils.getWorldBounds(st.x, st.y, sc.localBounds);
+        Polygon pPoly = BoundsUtils.getWorldPolygon(st.x, st.y, sc.localPolygon);
+        Rectangle pBounds = pPoly.getBoundingRectangle();
+
         float bulletWidth = firearm.bulletTemplate.getTile().getTextureRegion().getRegionWidth();
         float bulletHeight = firearm.bulletTemplate.getTile().getTextureRegion().getRegionHeight();
 
@@ -89,7 +92,7 @@ public class WeaponSystem extends IteratingSystem {
         CollisionComponent bcc = new CollisionComponent();
         bcc.width = bulletWidth;
         bcc.height = bulletHeight;
-        bcc.localBounds = BoundsUtils.getCombinedLocalBounds(firearm.bulletTemplate.getTile(), bulletWidth, bulletHeight);
+        bcc.localPolygon = BoundsUtils.getCombinedLocalPolygon(firearm.bulletTemplate.getTile(), bulletWidth, bulletHeight);
         bullet.add(bcc);
 
         VisualComponent bvic = new VisualComponent();

@@ -2,12 +2,13 @@ package com.WellDive.util;
 
 import com.badlogic.gdx.maps.MapObject;
 import com.badlogic.gdx.maps.objects.EllipseMapObject;
+import com.badlogic.gdx.maps.objects.PolygonMapObject;
 import com.badlogic.gdx.maps.objects.RectangleMapObject;
 import com.badlogic.gdx.maps.tiled.TiledMapTile;
 import com.badlogic.gdx.maps.tiled.objects.TiledMapTileMapObject;
 import com.badlogic.gdx.maps.tiled.tiles.AnimatedTiledMapTile;
 import com.badlogic.gdx.maps.tiled.tiles.StaticTiledMapTile;
-import com.badlogic.gdx.math.Ellipse;
+import com.badlogic.gdx.math.Polygon;
 import com.badlogic.gdx.math.Rectangle;
 import com.badlogic.gdx.utils.Array;
 
@@ -15,77 +16,61 @@ public final class BoundsUtils {
     private BoundsUtils() {
     }
 
-    public static Rectangle getCombinedLocalBounds(TiledMapTile tile, float objectWidth, float objectHeight) {
-        Array<Rectangle> localBounds = new Array<>();
-        collectLocalBounds(tile, objectWidth, objectHeight, null, localBounds);
+    /** Polygon boundary */
+    public static Polygon getCombinedLocalPolygon(TiledMapTile tile, float objectWidth, float objectHeight) {
+        Array<Polygon> localPolygons = new Array<>();
 
-        if (localBounds.size == 0) {
-            return new Rectangle(0f, 0f, objectWidth, objectHeight);
+        // Try to get the collision box named "cb" first
+        collectLocalPolygons(tile, objectWidth, objectHeight, "cb", localPolygons);
+
+        // If not found
+        if (localPolygons.size == 0) {
+            collectLocalPolygons(tile, objectWidth, objectHeight, null, localPolygons);
         }
 
-        return combine(localBounds);
-    }
-
-    public static Rectangle getNamedLocalBounds(
-        TiledMapTile tile,
-        float objectWidth,
-        float objectHeight,
-        String objectName
-    ) {
-        Array<Rectangle> localBounds = new Array<>();
-        collectLocalBounds(tile, objectWidth, objectHeight, objectName, localBounds);
-
-        if (localBounds.size == 0) {
-            return null;
+        if (localPolygons.size == 0) {
+            // If still not found, return a rectangle with the same size as the object
+            return createRectanglePolygon(0, 0, objectWidth, objectHeight);
         }
 
-        return combine(localBounds);
+        return localPolygons.first();
     }
 
-    /**
-     * Calculates the world-space bounds of an object.
-     * Note: Directional flipping is assumed to be handled at the data/template level
-     * (e.g., ObjectLoader providing pre-flipped tiles and local bounds).
-     */
-    public static Rectangle getWorldBounds(
-        float objectX,
-        float objectY,
-        Rectangle localBounds
-    ) {
-        // Since templates for different states (left/right) already have their
-        // respective localBounds calculated, we don't need additional mirroring here.
-        return new Rectangle(
-            objectX + localBounds.x,
-            objectY + localBounds.y,
-            localBounds.width,
-            localBounds.height
-        );
+    /** Bounds has names */
+    public static Polygon getNamedLocalPolygon(TiledMapTile tile, float objectWidth, float objectHeight, String name) {
+        Array<Polygon> localPolygons = new Array<>();
+        collectLocalPolygons(tile, objectWidth, objectHeight, name, localPolygons);
+
+        if (localPolygons.size == 0) return null;
+        return localPolygons.first();
     }
 
-    public static Rectangle union(Rectangle first, Rectangle second) {
-        float minX = Math.min(first.x, second.x);
-        float minY = Math.min(first.y, second.y);
-        float maxX = Math.max(first.x + first.width, second.x + second.width);
-        float maxY = Math.max(first.y + first.height, second.y + second.height);
-
-        return new Rectangle(minX, minY, maxX - minX, maxY - minY);
+    /** Local to world */
+    public static Polygon getWorldPolygon(float objectX, float objectY, Polygon localPolygon) {
+        if (localPolygon == null) return null;
+        Polygon worldPolygon = new Polygon(localPolygon.getVertices());
+        worldPolygon.setPosition(objectX, objectY);
+        return worldPolygon;
     }
 
-    public static Rectangle copy(Rectangle rectangle) {
-        return new Rectangle(rectangle.x, rectangle.y, rectangle.width, rectangle.height);
+    /** Combine two bounds */
+    public static Polygon getBoundingBoxPolygon(Polygon p1, Polygon p2) {
+        Rectangle r1 = p1.getBoundingRectangle();
+        Rectangle r2 = p2.getBoundingRectangle();
+        float minX = Math.min(r1.x, r2.x);
+        float minY = Math.min(r1.y, r2.y);
+        float maxX = Math.max(r1.x + r1.width, r2.x + r2.width);
+        float maxY = Math.max(r1.y + r1.height, r2.y + r2.height);
+        return createRectanglePolygon(minX, minY, maxX - minX, maxY - minY);
     }
 
-    public static Rectangle combine(Array<Rectangle> bounds) {
-        if (bounds.size == 0) {
-            return new Rectangle();
-        }
-
-        Rectangle combined = copy(bounds.first());
-        for (int i = 1; i < bounds.size; i++) {
-            combined = union(combined, bounds.get(i));
-        }
-
-        return combined;
+    public static Polygon createRectanglePolygon(float x, float y, float w, float h) {
+        return new Polygon(new float[]{
+            x, y,
+            x + w, y,
+            x + w, y + h,
+            x, y + h
+        });
     }
 
     public static float getObjectWidth(TiledMapTileMapObject object) {
@@ -96,73 +81,59 @@ public final class BoundsUtils {
         return getFloatProperty(object, "height", object.getTile().getTextureRegion().getRegionHeight());
     }
 
-    public static int getIntProperty(MapObject object, String propertyName, int fallback) {
-        Object value = object.getProperties().get(propertyName);
-        return value instanceof Number ? ((Number) value).intValue() : fallback;
-    }
-
     private static float getFloatProperty(MapObject object, String key, float fallback) {
         Object value = object.getProperties().get(key);
         return value instanceof Number ? ((Number) value).floatValue() : fallback;
     }
 
-    private static void collectLocalBounds(
-        TiledMapTile tile,
-        float objectWidth,
-        float objectHeight,
-        String objectName,
-        Array<Rectangle> out
-    ) {
+    public static int getIntProperty(MapObject object, String propertyName, int fallback) {
+        Object value = object.getProperties().get(propertyName);
+        return value instanceof Number ? ((Number) value).intValue() : fallback;
+    }
+
+    private static void collectLocalPolygons(TiledMapTile tile, float objW, float objH, String name, Array<Polygon> out) {
         if (tile instanceof AnimatedTiledMapTile) {
-            StaticTiledMapTile[] frameTiles = ((AnimatedTiledMapTile) tile).getFrameTiles();
-            for (StaticTiledMapTile frameTile : frameTiles) {
-                collectLocalBounds(frameTile, objectWidth, objectHeight, objectName, out);
+            for (StaticTiledMapTile frame : ((AnimatedTiledMapTile) tile).getFrameTiles()) {
+                collectLocalPolygons(frame, objW, objH, name, out);
             }
             return;
         }
 
-        if (tile == null || tile.getTextureRegion() == null) {
-            return;
-        }
+        if (tile == null || tile.getTextureRegion() == null) return;
 
-        float regionWidth = tile.getTextureRegion().getRegionWidth();
-        float regionHeight = tile.getTextureRegion().getRegionHeight();
-        float scaleX = regionWidth == 0f ? 1f : objectWidth / regionWidth;
-        float scaleY = regionHeight == 0f ? 1f : objectHeight / regionHeight;
+        float regW = tile.getTextureRegion().getRegionWidth();
+        float regH = tile.getTextureRegion().getRegionHeight();
+        float scaleX = regW == 0f ? 1f : objW / regW;
+        float scaleY = regH == 0f ? 1f : objH / regH;
 
-        for (MapObject collisionObject : tile.getObjects()) {
-            if (objectName != null && !objectName.equalsIgnoreCase(collisionObject.getName())) {
-                continue;
-            }
-
-            Rectangle scaledBounds = toScaledLocalBounds(collisionObject, scaleX, scaleY);
-            if (scaledBounds != null) {
-                out.add(scaledBounds);
-            }
+        for (MapObject obj : tile.getObjects()) {
+            if (name != null && !name.equalsIgnoreCase(obj.getName())) continue;
+            Polygon p = toScaledLocalPolygon(obj, scaleX, scaleY);
+            if (p != null) out.add(p);
         }
     }
 
-    private static Rectangle toScaledLocalBounds(MapObject collisionObject, float scaleX, float scaleY) {
-        if (collisionObject instanceof RectangleMapObject) {
-            Rectangle rectangle = ((RectangleMapObject) collisionObject).getRectangle();
-            return new Rectangle(
-                rectangle.x * scaleX,
-                rectangle.y * scaleY,
-                rectangle.width * scaleX,
-                rectangle.height * scaleY
-            );
+    private static Polygon toScaledLocalPolygon(MapObject obj, float sx, float sy) {
+        if (obj instanceof RectangleMapObject) {
+            Rectangle r = ((RectangleMapObject) obj).getRectangle();
+            return createRectanglePolygon(r.x * sx, r.y * sy, r.width * sx, r.height * sy);
         }
 
-        if (collisionObject instanceof EllipseMapObject) {
-            Ellipse ellipse = ((EllipseMapObject) collisionObject).getEllipse();
-            return new Rectangle(
-                ellipse.x * scaleX,
-                ellipse.y * scaleY,
-                ellipse.width * scaleX,
-                ellipse.height * scaleY
-            );
+        if (obj instanceof PolygonMapObject) {
+            Polygon p = ((PolygonMapObject) obj).getPolygon();
+            float[] originVertices = p.getVertices();
+            float[] scaledVertices = new float[originVertices.length];
+            for (int i = 0; i < originVertices.length; i += 2) {
+                scaledVertices[i] = (p.getX() + originVertices[i]) * sx;
+                scaledVertices[i + 1] = (p.getY() + originVertices[i + 1]) * sy;
+            }
+            return new Polygon(scaledVertices);
         }
 
+        if (obj instanceof EllipseMapObject) {
+            com.badlogic.gdx.math.Ellipse e = ((EllipseMapObject) obj).getEllipse();
+            return createRectanglePolygon(e.x * sx, e.y * sy, e.width * sx, e.height * sy);
+        }
         return null;
     }
 }

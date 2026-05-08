@@ -11,7 +11,8 @@ import com.badlogic.ashley.core.Entity;
 import com.badlogic.ashley.core.Family;
 import com.badlogic.ashley.systems.IteratingSystem;
 import com.badlogic.gdx.Gdx;
-import com.badlogic.gdx.math.Rectangle;
+import com.badlogic.gdx.math.Intersector;
+import com.badlogic.gdx.math.Polygon;
 
 /**
  * System responsible for detecting collisions between the player and collectible items.
@@ -43,25 +44,24 @@ public class CollectionSystem extends IteratingSystem {
         PlayerComponent player = pm.get(playerEntity);
         CoinComponent coin = coim.get(collectibleEntity);
 
-        // Calculate player bounds
-        Rectangle playerBounds = BoundsUtils.getWorldBounds(
+        // Calculate player polygon
+        Polygon playerPoly = BoundsUtils.getWorldPolygon(
             playerTransform.x,
             playerTransform.y,
-            playerCollision.localBounds
+            playerCollision.localPolygon
         );
 
-        // Calculate collectible bounds
+        // Calculate collectible polygon
         TransformComponent collectTransform = tm.get(collectibleEntity);
         CollisionComponent collectCollision = clm.get(collectibleEntity);
-        // TODO: Why this is never used!
 
-        Rectangle collectBounds = BoundsUtils.getWorldBounds(
+        Polygon collectPoly = BoundsUtils.getWorldPolygon(
             collectTransform.x,
             collectTransform.y,
-            collectCollision.localBounds
+            collectCollision.localPolygon
         );
 
-        if (playerBounds.overlaps(collectBounds)) {
+        if (Intersector.overlapConvexPolygons(playerPoly, collectPoly)) {
             Gdx.app.log(TAG, "Item collected! Value: " + coin.value);
             collectible.collected = true;
             if (player != null) {

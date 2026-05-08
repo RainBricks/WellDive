@@ -186,17 +186,23 @@ public class GameWorld {
 
     public Rectangle getPlayerBounds() {
         TransformComponent tc = playerEntity.getComponent(TransformComponent.class);
-        return BoundsUtils.getWorldBounds(tc.x, tc.y, playerEntity.getComponent(CollisionComponent.class).localBounds);
+        com.badlogic.gdx.math.Polygon playerPoly = BoundsUtils.getWorldPolygon(
+            tc.x,
+            tc.y,
+            playerEntity.getComponent(CollisionComponent.class).localPolygon
+        );
+        return playerPoly.getBoundingRectangle();
     }
 
     public Array<Rectangle> getMinimapGemBounds() {
         minimapGemBounds.clear();
-        for (Entity gemEntity : engine.getEntitiesFor(Family.all(CollectibleComponent.class, TransformComponent.class).get())) {
+        for (Entity gemEntity : engine.getEntitiesFor(Family.all(CollectibleComponent.class, TransformComponent.class, CollisionComponent.class).get())) {
             CollectibleComponent gem = gemEntity.getComponent(CollectibleComponent.class);
             TransformComponent tc = gemEntity.getComponent(TransformComponent.class);
             CollisionComponent cc = gemEntity.getComponent(CollisionComponent.class);
             if (!gem.collected) {
-                minimapGemBounds.add(BoundsUtils.getWorldBounds(tc.x, tc.y, cc.localBounds));
+                com.badlogic.gdx.math.Polygon worldPoly = BoundsUtils.getWorldPolygon(tc.x, tc.y, cc.localPolygon);
+                minimapGemBounds.add(worldPoly.getBoundingRectangle());
             }
         }
         return minimapGemBounds;
@@ -209,7 +215,8 @@ public class GameWorld {
             HitboxComponent hitbox = enemyEntity.getComponent(HitboxComponent.class);
             TransformComponent tc = enemyEntity.getComponent(TransformComponent.class);
             if (enemy.alive) {
-                minimapAntBounds.add(BoundsUtils.getWorldBounds(tc.x, tc.y, hitbox.bodyLocalBounds));
+                com.badlogic.gdx.math.Polygon worldPoly = BoundsUtils.getWorldPolygon(tc.x, tc.y, hitbox.bodyLocalPolygon);
+                minimapAntBounds.add(worldPoly.getBoundingRectangle());
             }
         }
         return minimapAntBounds;

@@ -3,6 +3,8 @@ package com.WellDive.systems;
 import com.WellDive.game.map.TileHit;
 import com.WellDive.util.BoundsUtils;
 import com.badlogic.gdx.maps.tiled.TiledMapTileLayer;
+import com.badlogic.gdx.math.Intersector;
+import com.badlogic.gdx.math.Polygon;
 import com.badlogic.gdx.math.Rectangle;
 
 public class CollisionSystem {
@@ -33,14 +35,15 @@ public class CollisionSystem {
         return breakableLayer;
     }
 
-    public TiledMapTileLayer getUnbreakableLayer() {
-        return unbreakableLayer;
-    }
+//    public TiledMapTileLayer getUnbreakableLayer() {
+//        return unbreakableLayer;
+//    }
 
-    public boolean collidesWithTerrain(Rectangle bounds) {
-        if (bounds.x < 0f || bounds.y < 0f
-            || bounds.x + bounds.width > mapPixelWidth
-            || bounds.y + bounds.height > mapPixelHeight) {
+    public boolean collidesWithTerrain(Polygon bounds) {
+        Rectangle bbox = bounds.getBoundingRectangle();
+        if (bbox.x < 0f || bbox.y < 0f
+            || bbox.x + bbox.width > mapPixelWidth
+            || bbox.y + bbox.height > mapPixelHeight) {
             return true;
         }
 
@@ -48,19 +51,23 @@ public class CollisionSystem {
             || findTerrainHit(bounds, unbreakableLayer, false) != null;
     }
 
-    public TileHit findTerrainHit(Rectangle bounds, TiledMapTileLayer layer, boolean ignoreOutside) {
+
+    public TileHit findTerrainHit(Polygon bounds, TiledMapTileLayer layer, boolean ignoreOutside) {
+        Rectangle bbox = bounds.getBoundingRectangle();
+
         if (!ignoreOutside && (
-            bounds.x < 0f || bounds.y < 0f
-                || bounds.x + bounds.width > mapPixelWidth
-                || bounds.y + bounds.height > mapPixelHeight
+            bbox.x < 0f || bbox.y < 0f
+                || bbox.x + bbox.width > mapPixelWidth
+                || bbox.y + bbox.height > mapPixelHeight
         )) {
             return new TileHit(-1, -1);
         }
 
-        int minCellX = Math.max(0, (int) Math.floor(bounds.x / tileWidth));
-        int maxCellX = Math.min(layer.getWidth() - 1, (int) Math.floor((bounds.x + bounds.width - 0.001f) / tileWidth));
-        int minCellY = Math.max(0, (int) Math.floor(bounds.y / tileHeight));
-        int maxCellY = Math.min(layer.getHeight() - 1, (int) Math.floor((bounds.y + bounds.height - 0.001f) / tileHeight));
+
+        int minCellX = Math.max(0, (int) Math.floor(bbox.x / tileWidth));
+        int maxCellX = Math.min(layer.getWidth() - 1, (int) Math.floor((bbox.x + bbox.width - 0.001f) / tileWidth));
+        int minCellY = Math.max(0, (int) Math.floor(bbox.y / tileHeight));
+        int maxCellY = Math.min(layer.getHeight() - 1, (int) Math.floor((bbox.y + bbox.height - 0.001f) / tileHeight));
 
         for (int cellY = minCellY; cellY <= maxCellY; cellY++) {
             for (int cellX = minCellX; cellX <= maxCellX; cellX++) {
@@ -69,15 +76,10 @@ public class CollisionSystem {
                     continue;
                 }
 
-                Rectangle tileBounds = BoundsUtils.getCombinedLocalBounds(cell.getTile(), tileWidth, tileHeight);
-                Rectangle worldBounds = new Rectangle(
-                    cellX * tileWidth + tileBounds.x,
-                    cellY * tileHeight + tileBounds.y,
-                    tileBounds.width,
-                    tileBounds.height
-                );
+                Polygon tileLocalPoly = BoundsUtils.getCombinedLocalPolygon(cell.getTile(), tileWidth, tileHeight);
+                Polygon tileWorldPoly = BoundsUtils.getWorldPolygon(cellX * tileWidth, cellY * tileHeight, tileLocalPoly);
 
-                if (worldBounds.overlaps(bounds)) {
+                if (Intersector.overlapConvexPolygons(bounds, tileWorldPoly)) {
                     return new TileHit(cellX, cellY);
                 }
             }

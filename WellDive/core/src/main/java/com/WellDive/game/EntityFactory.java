@@ -12,7 +12,7 @@ import com.WellDive.util.BoundsUtils;
 import com.badlogic.ashley.core.Engine;
 import com.badlogic.ashley.core.Entity;
 import com.badlogic.gdx.maps.tiled.objects.TiledMapTileMapObject;
-import com.badlogic.gdx.math.Rectangle;
+import com.badlogic.gdx.math.Polygon;
 import com.badlogic.gdx.math.Vector2;
 
 import java.util.Random;
@@ -30,7 +30,6 @@ public class EntityFactory {
     public Entity createPlayer(PlayerTemplate playerTemplate, Vector2 playerPosition) {
         Entity player = engine.createEntity();
         MapMetrics mapMetrics = mapSystem.getMapMetrics();
-
 
         VisualComponent vc = new VisualComponent();
         vc.standRightTemplate = playerTemplate.standRight;
@@ -79,12 +78,12 @@ public class EntityFactory {
         CollisionComponent cc = new CollisionComponent();
         cc.width = playerTemplate.width;
         cc.height = playerTemplate.height;
-        cc.localBounds = BoundsUtils.getCombinedLocalBounds(playerTemplate.standRight.getTile(), playerTemplate.width, playerTemplate.height);
+        cc.localPolygon = BoundsUtils.getCombinedLocalPolygon(playerTemplate.standRight.getTile(), playerTemplate.width, playerTemplate.height);
         player.add(cc);
 
         // Hitbox for hit detection
         HitboxComponent hitbox = new HitboxComponent();
-        hitbox.hitLocalBounds = cc.localBounds;
+        hitbox.hitLocalPolygon = cc.localPolygon;
         player.add(hitbox);
 
         // Weapon
@@ -114,18 +113,25 @@ public class EntityFactory {
         cc.width = BoundsUtils.getObjectWidth(enemyTemplate);
         cc.height = BoundsUtils.getObjectHeight(enemyTemplate);
 
-        Rectangle top = BoundsUtils.getNamedLocalBounds(enemyTemplate.getTile(), cc.width, cc.height, "top");
-        Rectangle bottom = BoundsUtils.getNamedLocalBounds(enemyTemplate.getTile(), cc.width, cc.height, "bottom");
+        Polygon top = BoundsUtils.getNamedLocalPolygon(enemyTemplate.getTile(), cc.width, cc.height, "top");
+        Polygon bottom = BoundsUtils.getNamedLocalPolygon(enemyTemplate.getTile(), cc.width, cc.height, "bottom");
 
-        cc.localBounds = bottom;
+        if (bottom == null) {
+            bottom = BoundsUtils.getCombinedLocalPolygon(enemyTemplate.getTile(), cc.width, cc.height);
+        }
+        if (top == null) {
+            top = BoundsUtils.createRectanglePolygon(0, cc.height * 0.55f, cc.width, cc.height * 0.45f);
+        }
+
+        cc.localPolygon = bottom;
         ant.add(cc);
 
         // CollisionComponent keeps the terrain/physics bounds, while HitboxComponent
         // stores gameplay areas for contact damage, stomps, and bullet hits.
         HitboxComponent hitbox = new HitboxComponent();
-        hitbox.bodyLocalBounds = bottom;
-        hitbox.topLocalBounds = top;
-        hitbox.hitLocalBounds = BoundsUtils.union(top, bottom);
+        hitbox.bodyLocalPolygon = bottom;
+        hitbox.topLocalPolygon = top;
+        hitbox.hitLocalPolygon = BoundsUtils.getBoundingBoxPolygon(top, bottom);
         ant.add(hitbox);
 
         EnemyComponent enemy = new EnemyComponent();
@@ -165,15 +171,19 @@ public class EntityFactory {
         cc.width = BoundsUtils.getObjectWidth(enemyTemplate);
         cc.height = BoundsUtils.getObjectHeight(enemyTemplate);
 
-        Rectangle body1 = BoundsUtils.getNamedLocalBounds(enemyTemplate.getTile(), cc.width, cc.height, "body1");
-        Rectangle body2 = BoundsUtils.getNamedLocalBounds(enemyTemplate.getTile(), cc.width, cc.height, "body2");
+        Polygon body1 = BoundsUtils.getNamedLocalPolygon(enemyTemplate.getTile(), cc.width, cc.height, "body1");
+        Polygon body2 = BoundsUtils.getNamedLocalPolygon(enemyTemplate.getTile(), cc.width, cc.height, "body2");
 
-        cc.localBounds = BoundsUtils.union(body1,body2);
+        if (body1 == null) body1 = BoundsUtils.getCombinedLocalPolygon(enemyTemplate.getTile(), cc.width, cc.height);
+        if (body2 == null) body2 = BoundsUtils.createRectanglePolygon(0, cc.height * 0.55f, cc.width, cc.height * 0.45f);
+
+        cc.localPolygon = BoundsUtils.getBoundingBoxPolygon(body1, body2);
         bomb.add(cc);
 
         HitboxComponent hitbox = new HitboxComponent();
-        hitbox.bodyLocalBounds = cc.localBounds;
-        hitbox.hitLocalBounds = cc.localBounds;
+        hitbox.bodyLocalPolygon = body1;
+        hitbox.topLocalPolygon = body2;
+        hitbox.hitLocalPolygon = cc.localPolygon;
         bomb.add(hitbox);
 
         Random random = new Random();
@@ -204,12 +214,12 @@ public class EntityFactory {
         CollisionComponent cc = new CollisionComponent();
         cc.width = BoundsUtils.getObjectWidth(enemyTemplate);
         cc.height = BoundsUtils.getObjectHeight(enemyTemplate);
-        cc.localBounds = BoundsUtils.getCombinedLocalBounds(enemyTemplate.getTile(), cc.width, cc.height);
+        cc.localPolygon = BoundsUtils.getCombinedLocalPolygon(enemyTemplate.getTile(), cc.width, cc.height);
         fireball.add(cc);
 
         HitboxComponent hitbox = new HitboxComponent();
-        hitbox.hitLocalBounds = cc.localBounds;
-        hitbox.bodyLocalBounds = cc.localBounds;
+        hitbox.hitLocalPolygon = cc.localPolygon;
+        hitbox.bodyLocalPolygon = cc.localPolygon;
         fireball.add(hitbox);
 
         EnemyComponent enemy = new EnemyComponent();
@@ -230,7 +240,6 @@ public class EntityFactory {
 
     public void createBowser(BowserTemplate bowserTemplate) {
         if (bowserTemplate == null) return;
-
         Entity bowser = engine.createEntity();
 
         VisualComponent vc = new VisualComponent();
@@ -241,12 +250,12 @@ public class EntityFactory {
         CollisionComponent cc = new CollisionComponent();
         cc.width = BoundsUtils.getObjectWidth(bowserTemplate.stand);
         cc.height = BoundsUtils.getObjectHeight(bowserTemplate.stand);
-        cc.localBounds = BoundsUtils.getCombinedLocalBounds(bowserTemplate.stand.getTile(), cc.width, cc.height);
+        cc.localPolygon = BoundsUtils.getCombinedLocalPolygon(bowserTemplate.stand.getTile(), cc.width, cc.height);
         bowser.add(cc);
 
         HitboxComponent hitbox = new HitboxComponent();
-        hitbox.bodyLocalBounds = cc.localBounds;
-        hitbox.hitLocalBounds = cc.localBounds;
+        hitbox.bodyLocalPolygon = cc.localPolygon;
+        hitbox.hitLocalPolygon = cc.localPolygon;
         bowser.add(hitbox);
 
         EnemyComponent enemy = new EnemyComponent();
@@ -265,7 +274,7 @@ public class EntityFactory {
         bowser.add(hc);
 
         CoinComponent coic = new CoinComponent();
-        coic.value = bowserTemplate.coins;;
+        coic.value = bowserTemplate.coins;
         bowser.add(coic);
 
         bowser.add(new VelocityComponent());
@@ -285,7 +294,7 @@ public class EntityFactory {
         CollisionComponent cc = new CollisionComponent();
         cc.width = BoundsUtils.getObjectWidth(gemTemplate);
         cc.height = BoundsUtils.getObjectHeight(gemTemplate);
-        cc.localBounds = BoundsUtils.getCombinedLocalBounds(gemTemplate.getTile(), cc.width, cc.height);
+        cc.localPolygon = BoundsUtils.getCombinedLocalPolygon(gemTemplate.getTile(), cc.width, cc.height);
         gem.add(cc);
 
         CollectibleComponent collectible = new CollectibleComponent();

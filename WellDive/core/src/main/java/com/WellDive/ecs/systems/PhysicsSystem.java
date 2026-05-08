@@ -11,7 +11,7 @@ import com.badlogic.ashley.core.Entity;
 import com.badlogic.ashley.core.Family;
 import com.badlogic.ashley.systems.IteratingSystem;
 import com.badlogic.gdx.math.MathUtils;
-import com.badlogic.gdx.math.Rectangle;
+import com.badlogic.gdx.math.Polygon;
 
 import static com.WellDive.game.GameConfig.*;
 
@@ -57,13 +57,13 @@ public class PhysicsSystem extends IteratingSystem {
         float remaining = distance;
         while (!MathUtils.isZero(remaining, MOTION_EPSILON)) {
             float step = MathUtils.clamp(remaining, -MOTION_STEP, MOTION_STEP);
-            Rectangle nextBounds = BoundsUtils.getWorldBounds(
+            Polygon nextPolygon = BoundsUtils.getWorldPolygon(
                 transform.x + step,
                 transform.y,
-                collision.localBounds
+                collision.localPolygon
             );
 
-            if (collisionSystem.collidesWithTerrain(nextBounds)) {
+            if (collisionSystem.collidesWithTerrain(nextPolygon)) {
                 break;
             }
 
@@ -78,13 +78,13 @@ public class PhysicsSystem extends IteratingSystem {
 
         while (!MathUtils.isZero(remaining, MOTION_EPSILON)) {
             float step = MathUtils.clamp(remaining, -MOTION_STEP, MOTION_STEP);
-            Rectangle nextBounds = BoundsUtils.getWorldBounds(
+            Polygon nextPolygon = BoundsUtils.getWorldPolygon(
                 transform.x,
                 transform.y + step,
-                collision.localBounds
+                collision.localPolygon
             );
 
-            if (collisionSystem.collidesWithTerrain(nextBounds)) {
+            if (collisionSystem.collidesWithTerrain(nextPolygon)) {
                 velocity.vy = 0; // Stop vertical movement on collision
                 break;
             }

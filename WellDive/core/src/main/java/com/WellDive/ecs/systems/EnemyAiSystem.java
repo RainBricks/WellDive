@@ -13,6 +13,7 @@ import com.badlogic.ashley.core.Entity;
 import com.badlogic.ashley.core.Family;
 import com.badlogic.ashley.systems.IteratingSystem;
 import com.badlogic.gdx.Gdx;
+import com.badlogic.gdx.math.Polygon;
 import com.badlogic.gdx.math.Rectangle;
 
 import static com.WellDive.game.GameConfig.ANT_LEDGE_CHECK_DEPTH;
@@ -60,17 +61,18 @@ public class EnemyAiSystem extends IteratingSystem {
 
         // Check for wall collision or ledge
         CollisionComponent collision = cm.get(entity);
-        Rectangle bodyBounds = BoundsUtils.getWorldBounds(proposedX, transform.y, collision.localBounds);
+        Polygon bodyPoly = BoundsUtils.getWorldPolygon(proposedX, transform.y, collision.localPolygon);
+        Rectangle bodyBbox = bodyPoly.getBoundingRectangle();
 
-        float probeX = transform.isFacingLeft() ? bodyBounds.x - ANT_LEDGE_CHECK_WIDTH : bodyBounds.x + bodyBounds.width;
-        Rectangle ledgeProbe = new Rectangle(
+        float probeX = transform.isFacingLeft() ? bodyBbox.x - ANT_LEDGE_CHECK_WIDTH : bodyBbox.x + bodyBbox.width;
+        Polygon ledgeProbe = BoundsUtils.createRectanglePolygon(
             probeX,
-            bodyBounds.y - ANT_LEDGE_CHECK_DEPTH,
+            bodyBbox.y - ANT_LEDGE_CHECK_DEPTH,
             ANT_LEDGE_CHECK_WIDTH,
             ANT_LEDGE_CHECK_DEPTH
         );
 
-        if (collisionSystem.collidesWithTerrain(bodyBounds)// Wall check
+        if (collisionSystem.collidesWithTerrain(bodyPoly)// Wall check
             ||
             // Ledge check (only happens when the enemy is affected by gravity)
             (!collisionSystem.collidesWithTerrain(ledgeProbe) && entity.getComponent(GravityComponent.class) != null)

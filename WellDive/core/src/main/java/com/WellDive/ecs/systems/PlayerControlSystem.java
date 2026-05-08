@@ -9,6 +9,7 @@ import com.badlogic.ashley.core.ComponentMapper;
 import com.badlogic.ashley.core.Entity;
 import com.badlogic.ashley.core.Family;
 import com.badlogic.ashley.systems.IteratingSystem;
+import com.badlogic.gdx.math.Polygon;
 import com.badlogic.gdx.math.Rectangle;
 
 import static com.WellDive.game.GameConfig.*;
@@ -119,13 +120,14 @@ public class PlayerControlSystem extends IteratingSystem {
     }
 
     private boolean isGrounded(TransformComponent transform, CollisionComponent collision) {
-        Rectangle bounds = BoundsUtils.getWorldBounds(transform.x, transform.y, collision.localBounds);
-        Rectangle sensor = new Rectangle(
+        Polygon playerPoly = BoundsUtils.getWorldPolygon(transform.x, transform.y, collision.localPolygon);
+        Rectangle bounds = playerPoly.getBoundingRectangle();
+        Polygon sensorPoly = BoundsUtils.createRectanglePolygon(
             bounds.x + GROUND_SENSOR_INSET,
             bounds.y - GROUND_SENSOR_HEIGHT,
             Math.max(1f, bounds.width - GROUND_SENSOR_INSET * 2f),
             GROUND_SENSOR_HEIGHT
         );
-        return collisionSystem.collidesWithTerrain(sensor);
+        return collisionSystem.collidesWithTerrain(sensorPoly);
     }
 }
