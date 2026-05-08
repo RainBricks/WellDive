@@ -1,7 +1,7 @@
 package com.WellDive.ecs.components;
 
 import com.badlogic.ashley.core.Component;
-import com.badlogic.gdx.math.Rectangle;
+import com.badlogic.gdx.math.Polygon;
 
 /**
  * Gameplay hitboxes used for attacks, stomps, and contact checks.
@@ -9,11 +9,11 @@ import com.badlogic.gdx.math.Rectangle;
  */
 public class HitboxComponent implements Component {
     /** Main contact area used for body damage and AI footprint checks. */
-    public Rectangle bodyLocalBounds;
+    public Polygon bodyLocalPolygon;
 
     /** Small top area that lets the player stomp the enemy. */
-    public Rectangle topLocalBounds;
+    public Polygon topLocalPolygon;
 
     /** Area that can be damaged by bullets or other attacks. */
-    public Rectangle hitLocalBounds;
+    public Polygon hitLocalPolygon;
 }

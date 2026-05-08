@@ -10,13 +10,14 @@ import com.badlogic.ashley.core.Entity;
 import com.badlogic.ashley.core.Family;
 import com.badlogic.ashley.systems.IteratingSystem;
 import com.badlogic.ashley.utils.ImmutableArray;
+import com.badlogic.gdx.math.Intersector;
+import com.badlogic.gdx.math.Polygon;
 import com.badlogic.gdx.math.Rectangle;
 
 /**
  * System responsible for bullet collisions with enemies and terrain.
  */
 public class BulletCollisionSystem extends IteratingSystem {
-    //private static final String TAG = "BulletCollisionSystem";
 
     private final ComponentMapper<TransformComponent> tm = ComponentMapper.getFor(TransformComponent.class);
     private final ComponentMapper<BulletComponent> bm = ComponentMapper.getFor(BulletComponent.class);
@@ -63,6 +64,11 @@ public class BulletCollisionSystem extends IteratingSystem {
         bulletPathBounds.x -= 1f; bulletPathBounds.y -= 1f;
         bulletPathBounds.width += 2f; bulletPathBounds.height += 2f;
 
+        // Convert the swept rectangle to a polygon for collision checks
+        Polygon bulletPathPoly = BoundsUtils.createRectanglePolygon(
+            bulletPathBounds.x, bulletPathBounds.y, bulletPathBounds.width, bulletPathBounds.height
+        );
+
         bullet.lastX = transform.x;
         bullet.lastY = transform.y;
 
@@ -81,12 +87,12 @@ public class BulletCollisionSystem extends IteratingSystem {
 
                 TransformComponent etc = tm.get(enemyEntity);
                 HitboxComponent hitbox = enemyEntity.getComponent(HitboxComponent.class);
-                Rectangle enemyHitBounds = BoundsUtils.getWorldBounds(etc.x, etc.y, hitbox.hitLocalBounds);
+                Polygon enemyHitPoly = BoundsUtils.getWorldPolygon(etc.x, etc.y, hitbox.hitLocalPolygon);
 
-                if (bulletPathBounds.overlaps(enemyHitBounds)) {
+                if (Intersector.overlapConvexPolygons(bulletPathPoly, enemyHitPoly)) {
                     HealthComponent eh = hm.get(enemyEntity);
                     enemy.lastDamageSource = EnemyComponent.DamageSource.SHOT;
-                    eh.hp -= 1; //could later store a bullet damage in bullet component
+                    eh.hp -= 1;
                     getEngine().removeEntity(bulletEntity);
                     return;
                 }
@@ -94,7 +100,7 @@ public class BulletCollisionSystem extends IteratingSystem {
         }
 
         // 5. Breakable Terrain check
-        TileHit breakableHit = collisionSystem.findTerrainHit(bulletPathBounds, collisionSystem.getBreakableLayer(), false);
+        TileHit breakableHit = collisionSystem.findTerrainHit(bulletPathPoly, collisionSystem.getBreakableLayer(), false);
         if (breakableHit != null && breakableHit.cellX >= 0) {
             collisionSystem.getBreakableLayer().setCell(breakableHit.cellX, breakableHit.cellY, null);
             if (bullet.owner == BulletOwner.PLAYER) {
@@ -105,7 +111,7 @@ public class BulletCollisionSystem extends IteratingSystem {
         }
 
         // 6. Solid Terrain check
-        if (collisionSystem.collidesWithTerrain(bulletPathBounds)) {
+        if (collisionSystem.collidesWithTerrain(bulletPathPoly)) {
             getEngine().removeEntity(bulletEntity);
         }
     }
