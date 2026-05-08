@@ -60,11 +60,17 @@ public class NetworkManager {
         Gdx.net.sendHttpRequest(request, new Net.HttpResponseListener() {
             @Override
             public void handleHttpResponse(Net.HttpResponse httpResponse) {
+                final int statusCode = httpResponse.getStatus().getStatusCode();
                 final byte[] resultBytes = httpResponse.getResult();
 
                 Gdx.app.postRunnable(() -> {
                     if (callback != null) {
-                        callback.onSuccess(resultBytes);
+                        if (statusCode >= 200 && statusCode < 300) {
+                            callback.onSuccess(resultBytes);
+                        } else {
+                            String responseText = resultBytes != null ? new String(resultBytes, StandardCharsets.UTF_8) : "";
+                            callback.onFailure("HTTP " + statusCode + ": " + responseText);
+                        }
                     }
                 });
             }
@@ -169,6 +175,20 @@ public class NetworkManager {
     public static void leaderboard(int mapId, final NetworkCallback callback) {
         Gdx.app.log("NetworkManager", "Fetching leaderboard for mapId: " + mapId);
         sendGetRequest(Constants.LEADERBOARD_URL + "/" + mapId, callback);
+    }
+
+    public static void unlockAchievement(String email, String achievementName, final NetworkCallback callback) {
+        Gdx.app.log("NetworkManager", "Unlocking achievement for email: " + email + ", achievement: " + achievementName);
+        Gdx.app.log("NetworkManager", "Unlock achievement URL: " + Constants.UNLOCK_ACHIEVEMENT_URL + "/" + encodePathSegment(achievementName) + "/" + encodePathSegment(email));
+        sendGetRequest(
+            Constants.UNLOCK_ACHIEVEMENT_URL + "/" + encodePathSegment(achievementName) + "/" + encodePathSegment(email),
+            callback
+        );
+    }
+
+    public static void getUserAchievements(String email, final NetworkCallback callback) {
+        Gdx.app.log("NetworkManager", "Fetching achievements for email: " + email);
+        sendGetRequest(Constants.GET_USER_ACHIEVEMENTS_URL + "/" + encodePathSegment(email), callback);
     }
 
     // Download avatar

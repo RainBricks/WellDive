@@ -1,6 +1,7 @@
 package com.WellDive.screens;
 
 import com.WellDive.Main;
+import com.WellDive.ecs.components.types.AchievementName;
 import com.WellDive.ecs.components.types.MapName;
 import com.WellDive.ecs.components.types.PlayerName;
 import com.WellDive.input.InputHandler;
@@ -173,8 +174,29 @@ public class GameScreen extends BaseScreen {
                     Gdx.app.error("GameScreen", "Failed to update user stats: " + errorMessage);
                 }
             });
+
+            submitUnlockedAchievements(email);
         } catch (Exception e) {
             Gdx.app.error("GameScreen", "Unexpected error while submitting run statistics", e);
+        }
+    }
+
+    private void submitUnlockedAchievements(String email) {
+        Array<AchievementName> achievements = world.getFinalAchievements();
+        Gdx.app.log("GameScreen", "Submitting achievements: " + achievements);
+
+        for (AchievementName achievement : achievements) {
+            NetworkManager.unlockAchievement(email, achievement.getStorageName(), new NetworkManager.NetworkCallback() {
+                @Override
+                public void onSuccess(String response) {
+                    Gdx.app.log("GameScreen", "Achievement unlocked: " + achievement.getStorageName() + ", " + response);
+                }
+
+                @Override
+                public void onFailure(String errorMessage) {
+                    Gdx.app.error("GameScreen", "Failed to unlock achievement: " + achievement.getStorageName() + ", " + errorMessage);
+                }
+            });
         }
     }
 

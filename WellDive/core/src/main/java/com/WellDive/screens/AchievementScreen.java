@@ -1,18 +1,27 @@
 package com.WellDive.screens;
 
 import com.WellDive.Main;
+import com.WellDive.ecs.components.types.AchievementName;
+import com.WellDive.net.NetworkManager;
+import com.WellDive.storage.UserDataManager;
 import com.WellDive.ui.UserInfoWidget;
+import com.WellDive.util.Constants;
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.Input;
 import com.badlogic.gdx.InputAdapter;
 import com.badlogic.gdx.InputMultiplexer;
+import com.badlogic.gdx.files.FileHandle;
+import com.badlogic.gdx.graphics.Color;
+import com.badlogic.gdx.graphics.Pixmap;
 import com.badlogic.gdx.graphics.Texture;
 import com.badlogic.gdx.graphics.g2d.TextureRegion;
 import com.badlogic.gdx.math.MathUtils;
 import com.badlogic.gdx.scenes.scene2d.InputEvent;
 import com.badlogic.gdx.scenes.scene2d.Stage;
+import com.badlogic.gdx.scenes.scene2d.ui.Image;
 import com.badlogic.gdx.scenes.scene2d.ui.ImageButton;
 import com.badlogic.gdx.scenes.scene2d.ui.Label;
+import com.badlogic.gdx.scenes.scene2d.ui.ScrollPane;
 import com.badlogic.gdx.scenes.scene2d.ui.Skin;
 import com.badlogic.gdx.scenes.scene2d.ui.Table;
 import com.badlogic.gdx.scenes.scene2d.ui.TextButton;
@@ -20,6 +29,10 @@ import com.badlogic.gdx.scenes.scene2d.ui.Value;
 import com.badlogic.gdx.scenes.scene2d.utils.ClickListener;
 import com.badlogic.gdx.scenes.scene2d.utils.TextureRegionDrawable;
 import com.badlogic.gdx.utils.Align;
+import com.badlogic.gdx.utils.Array;
+import com.badlogic.gdx.utils.JsonReader;
+import com.badlogic.gdx.utils.JsonValue;
+import com.badlogic.gdx.utils.ObjectSet;
 import com.badlogic.gdx.utils.Scaling;
 
 public class AchievementScreen extends BaseScreen {
@@ -32,6 +45,12 @@ public class AchievementScreen extends BaseScreen {
     private Label titleLabel;
     private TextButton backBtn;
     private UserInfoWidget userInfoWidget;
+    private Table achievementRows;
+    private ScrollPane achievementScrollPane;
+    private final Array<Label> achievementLabels = new Array<>();
+    private final Array<Texture> achievementTextures = new Array<>();
+    private final ObjectSet<AchievementName> unlockedAchievements = new ObjectSet<>();
+    private final ObjectSet<AchievementName> downloadingAchievements = new ObjectSet<>();
 
     public AchievementScreen(Main game) {
         super(game);
@@ -39,6 +58,7 @@ public class AchievementScreen extends BaseScreen {
         this.skin = game.getAssets().getUiSkin();
 
         initUI();
+        loadUnlockedAchievements();
     }
 
     private void initUI() {
@@ -52,6 +72,8 @@ public class AchievementScreen extends BaseScreen {
         Value settingsBtnHeight = Value.percentHeight(0.1f, rootTable);
         Value infoWidgetWidth = Value.percentWidth(0.45f, rootTable);
         Value infoWidgetHeight = Value.percentHeight(0.07f, rootTable);
+        Value contentWidth = Value.percentWidth(0.82f, rootTable);
+        Value contentHeight = Value.percentHeight(0.72f, rootTable);
 
         userInfoWidget = new UserInfoWidget(skin);
 
@@ -88,12 +110,175 @@ public class AchievementScreen extends BaseScreen {
         headerTable.add(titleLabel).expandX().fillX().align(Align.center);
         headerTable.add().width(headerPlaceholderWidth);
 
+        achievementRows = new Table();
+        achievementRows.top();
+
+        achievementScrollPane = new ScrollPane(achievementRows, skin);
+        achievementScrollPane.setScrollingDisabled(true, false);
+        achievementScrollPane.setFadeScrollBars(false);
+        achievementScrollPane.setOverscroll(false, true);
+
+        Table achievementBox = new Table();
+        achievementBox.setBackground(skin.getDrawable("button"));
+        achievementBox.pad(18f, 20f, 18f, 20f);
+        achievementBox.add(achievementScrollPane).expand().fill();
+
         rootTable.add(topTable).expandX().fillX().pad(padSmall).padTop(padSmall).row();
         rootTable.add(headerTable).expandX().fillX().pad(padSmall).row();
-        rootTable.add().expand().row();
+        rootTable.add(achievementBox)
+            .width(contentWidth)
+            .height(contentHeight)
+            .expand()
+            .align(Align.top)
+            .padTop(padSmall)
+            .padBottom(padSmall)
+            .row();
 
         stage.addActor(rootTable);
+        refreshAchievementRows();
         updateFontScales();
+    }
+
+    private void refreshAchievementRows() {
+        achievementRows.clearChildren();
+        disposeAchievementTextures();
+        achievementLabels.clear();
+
+        for (AchievementName achievement : AchievementName.values()) {
+            addAchievementRow(achievement);
+        }
+
+        if (achievementScrollPane != null) {
+            achievementScrollPane.layout();
+            achievementScrollPane.setScrollY(0f);
+        }
+    }
+
+    private void addAchievementRow(AchievementName achievement) {
+        boolean unlocked = unlockedAchievements.contains(achievement);
+
+        Table row = new Table();
+        row.setBackground(skin.getDrawable("window"));
+        row.pad(10f, 14f, 10f, 14f);
+
+        Texture texture = loadAchievementTexture(achievement);
+        achievementTextures.add(texture);
+        Image achievementImage = new Image(new TextureRegionDrawable(new TextureRegion(texture)));
+        achievementImage.setScaling(Scaling.fit);
+        achievementImage.setColor(unlocked ? Color.WHITE : new Color(0.4f, 0.4f, 0.4f, 1f));
+
+        Label nameLabel = new Label(unlocked ? achievement.getDisplayName() : "???", skin);
+        nameLabel.setAlignment(Align.left);
+        nameLabel.setEllipsis(true);
+        achievementLabels.add(nameLabel);
+
+        row.add(achievementImage).width(96f).height(96f).padRight(24f);
+        row.add(nameLabel).expandX().fillX();
+
+        achievementRows.add(row).expandX().fillX().height(124f).padBottom(12f).row();
+    }
+
+    private Texture loadAchievementTexture(AchievementName achievement) {
+        FileHandle achievementFile = Gdx.files.local(Constants.LOCAL_ACHIEVEMENT_PATH + "/" + achievement.getImageFileName());
+        if (achievementFile.exists()) {
+            try {
+                return new Texture(achievementFile);
+            } catch (Exception e) {
+                Gdx.app.error("AchievementScreen", "Local achievement image is broken: " + achievement.getImageFileName(), e);
+            }
+        }
+
+        downloadAchievementImage(achievement);
+        return createPlaceholderTexture();
+    }
+
+    private void downloadAchievementImage(AchievementName achievement) {
+        if (downloadingAchievements.contains(achievement)) {
+            return;
+        }
+        downloadingAchievements.add(achievement);
+
+        NetworkManager.downloadAchievement(achievement.getImageFileName(), new NetworkManager.NetworkCallback() {
+            @Override
+            public void onSuccess(String response) {
+                downloadingAchievements.remove(achievement);
+                refreshAchievementRows();
+            }
+
+            @Override
+            public void onFailure(String errorMessage) {
+                downloadingAchievements.remove(achievement);
+                Gdx.app.error("AchievementScreen", "Failed to download achievement image: " + achievement.getImageFileName() + ", " + errorMessage);
+            }
+        });
+    }
+
+    private void loadUnlockedAchievements() {
+        String email = UserDataManager.getEmail();
+        if (email == null || email.isEmpty()) {
+            Gdx.app.error("AchievementScreen", "Cannot load achievements: missing user email");
+            return;
+        }
+
+        NetworkManager.getUserAchievements(email, new NetworkManager.NetworkCallback() {
+            @Override
+            public void onSuccess(String response) {
+                try {
+                    unlockedAchievements.clear();
+                    parseUnlockedAchievements(response);
+                    refreshAchievementRows();
+                    updateFontScales();
+                } catch (Exception e) {
+                    Gdx.app.error("AchievementScreen", "Error parsing achievements response: " + response, e);
+                }
+            }
+
+            @Override
+            public void onFailure(String errorMessage) {
+                Gdx.app.error("AchievementScreen", "Failed to fetch achievements: " + errorMessage);
+            }
+        });
+    }
+
+    private void parseUnlockedAchievements(String response) {
+        if (response == null || response.trim().isEmpty()) {
+            return;
+        }
+
+        JsonValue root = new JsonReader().parse(response);
+        if (root.isArray()) {
+            for (JsonValue row = root.child; row != null; row = row.next) {
+                addUnlockedAchievement(row);
+            }
+        } else {
+            addUnlockedAchievement(root);
+        }
+    }
+
+    private void addUnlockedAchievement(JsonValue row) {
+        JsonValue value = row.get("achievement");
+        if (value == null || value.isNull()) {
+            return;
+        }
+
+        try {
+            unlockedAchievements.add(AchievementName.fromStoredValue(value.asString()));
+        } catch (IllegalArgumentException e) {
+            Gdx.app.error("AchievementScreen", "Unknown achievement from server: " + value.asString());
+        }
+    }
+
+    private Texture createPlaceholderTexture() {
+        Pixmap pixmap = new Pixmap(96, 96, Pixmap.Format.RGBA8888);
+        pixmap.setColor(Color.DARK_GRAY);
+        pixmap.fill();
+        pixmap.setColor(Color.LIGHT_GRAY);
+        pixmap.drawRectangle(10, 10, 76, 76);
+        pixmap.drawLine(22, 62, 44, 36);
+        pixmap.drawLine(44, 36, 74, 58);
+        Texture texture = new Texture(pixmap);
+        pixmap.dispose();
+        return texture;
     }
 
     private void updateFontScales() {
@@ -104,6 +289,9 @@ public class AchievementScreen extends BaseScreen {
         }
         if (titleLabel != null) {
             titleLabel.setFontScale(3.5f * scale);
+        }
+        for (Label label : achievementLabels) {
+            label.setFontScale(2.4f * scale);
         }
     }
 
@@ -157,8 +345,16 @@ public class AchievementScreen extends BaseScreen {
     @Override
     public void dispose() {
         stage.dispose();
+        disposeAchievementTextures();
         if (userInfoWidget != null) {
             userInfoWidget.dispose();
         }
+    }
+
+    private void disposeAchievementTextures() {
+        for (Texture texture : achievementTextures) {
+            texture.dispose();
+        }
+        achievementTextures.clear();
     }
 }
