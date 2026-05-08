@@ -32,6 +32,8 @@ public class EndScreenOverlay {
     private final Table root;
     private final Skin skin;
     private final Label titleLabel;
+    private final Label currentScoreLabel;
+    private final Label bestScoreLabel;
     private final Table leaderboardRows;
     private final Array<Texture> rowAvatarTextures = new Array<>();
 
@@ -51,7 +53,7 @@ public class EndScreenOverlay {
 
         Table panel = new Table();
         panel.setBackground(skin.getDrawable("window"));
-        panel.pad(28f, 32f, 28f, 32f);
+        panel.pad(30f, 34f, 30f, 34f);
 
         LabelStyle titleStyle = new LabelStyle(skin.get(LabelStyle.class));
         titleStyle.fontColor = Color.GREEN;
@@ -61,7 +63,15 @@ public class EndScreenOverlay {
 
         Label leaderboardLabel = new Label("LEADERBOARD", skin);
         leaderboardLabel.setAlignment(Align.center);
-        leaderboardLabel.setFontScale(2.1f);
+        leaderboardLabel.setFontScale(2.8f);
+
+        Table scoreSummaryBox = new Table();
+        scoreSummaryBox.setBackground(skin.getDrawable("button"));
+        scoreSummaryBox.pad(8f, 14f, 8f, 14f);
+        currentScoreLabel = createSummaryLabel("SCORE 0");
+        bestScoreLabel = createSummaryLabel("BEST ...");
+        scoreSummaryBox.add(currentScoreLabel).expandX().fillX().row();
+        scoreSummaryBox.add(bestScoreLabel).expandX().fillX();
 
         Table headerRow = new Table();
         headerRow.add(createHeaderLabel("#", skin, Align.center)).width(Value.percentWidth(0.12f, headerRow));
@@ -71,8 +81,29 @@ public class EndScreenOverlay {
         leaderboardRows = new Table();
         leaderboardRows.top();
 
+        Table leaderboardBox = new Table();
+        leaderboardBox.setBackground(skin.getDrawable("button"));
+        leaderboardBox.pad(8f, 14f, 10f, 14f);
+        leaderboardBox.add(leaderboardLabel)
+            .expandX()
+            .fillX()
+            .height(34f)
+            .padBottom(14f)
+            .row();
+        leaderboardBox.add(headerRow)
+            .expandX()
+            .fillX()
+            .height(28f)
+            .padBottom(4f)
+            .row();
+        leaderboardBox.add(leaderboardRows)
+            .expandX()
+            .fillX()
+            .height(Value.percentHeight(0.78f, leaderboardBox))
+            .row();
+
         TextButton restartButton = new TextButton("RESTART", skin);
-        restartButton.getLabel().setFontScale(2.2f);
+        restartButton.getLabel().setFontScale(2.8f);
         restartButton.addListener(new ClickListener() {
             @Override
             public void clicked(InputEvent event, float x, float y) {
@@ -81,7 +112,7 @@ public class EndScreenOverlay {
         });
 
         TextButton menuButton = new TextButton("MENU", skin);
-        menuButton.getLabel().setFontScale(2.2f);
+        menuButton.getLabel().setFontScale(2.8f);
         menuButton.addListener(new ClickListener() {
             @Override
             public void clicked(InputEvent event, float x, float y) {
@@ -101,22 +132,17 @@ public class EndScreenOverlay {
             .height(58f)
             .padLeft(12f);
 
-        panel.add(leaderboardLabel)
+        panel.add(scoreSummaryBox)
             .expandX()
             .fillX()
-            .height(Value.percentHeight(0.16f, panel))
+            .height(Value.percentHeight(0.13f, panel))
+            .padBottom(12f)
             .row();
-        panel.add(headerRow)
+        panel.add(leaderboardBox)
             .expandX()
             .fillX()
-            .height(Value.percentHeight(0.14f, panel))
-            .padBottom(4f)
-            .row();
-        panel.add(leaderboardRows)
-            .expandX()
-            .fillX()
-            .height(Value.percentHeight(0.4f, panel))
-            .padBottom(16f)
+            .height(Value.percentHeight(0.66f, panel))
+            .padBottom(18f)
             .row();
         panel.add(buttonRow)
             .expandX()
@@ -130,14 +156,18 @@ public class EndScreenOverlay {
 
         root.add(titleLabel).expandX().fillX().padBottom(2f).row();
         root.add(panel)
-            .width(Value.percentWidth(0.88f, root))
-            .maxWidth(760f)
-            .height(Value.percentHeight(0.54f, root))
-            .maxHeight(510f);
+            .width(Value.percentWidth(0.8f, root))
+            .minWidth(320f)
+            .maxWidth(1100f)
+            .height(Value.percentHeight(0.68f, root))
+            .minHeight(520f)
+            .maxHeight(1200f);
     }
 
     public void show(int score, boolean levelComplete) {
         titleLabel.setText(levelComplete ? "LEVEL COMPLETE" : "GAME OVER");
+        currentScoreLabel.setText("SCORE " + score);
+        bestScoreLabel.setText("BEST ...");
         showLocalEntry(score);
         root.setVisible(true);
     }
@@ -153,6 +183,7 @@ public class EndScreenOverlay {
         for (int i = 0; i < entries.size; i++) {
             addLeaderboardRow(i + 1, entries.get(i).userName, entries.get(i).userEmail, entries.get(i).score);
         }
+        updateBestScore(entries);
     }
 
     public void showLeaderboardStatus(String text) {
@@ -193,7 +224,14 @@ public class EndScreenOverlay {
         Label label = new Label(text, skin);
         label.setAlignment(alignment);
         label.setColor(Color.LIGHT_GRAY);
-        label.setFontScale(1.3f);
+        label.setFontScale(1.75f);
+        return label;
+    }
+
+    private Label createSummaryLabel(String text) {
+        Label label = new Label(text, skin);
+        label.setAlignment(Align.center);
+        label.setFontScale(2.8f);
         return label;
     }
 
@@ -207,13 +245,29 @@ public class EndScreenOverlay {
         addLeaderboardRow(1, getPlayerName(), UserDataManager.getEmail(), score);
     }
 
+    private void updateBestScore(Array<LeaderboardEntry> entries) {
+        String currentEmail = UserDataManager.getEmail();
+        if (isBlank(currentEmail)) {
+            bestScoreLabel.setText("BEST N/A");
+            return;
+        }
+
+        for (LeaderboardEntry entry : entries) {
+            if (currentEmail.equalsIgnoreCase(entry.userEmail)) {
+                bestScoreLabel.setText("BEST " + entry.score);
+                return;
+            }
+        }
+        bestScoreLabel.setText("BEST N/A");
+    }
+
     private void addLeaderboardRow(int rank, String playerName, String userEmail, int score) {
         Table row = new Table();
         row.pad(3f, 0f, 3f, 0f);
 
         Label rankLabel = new Label(String.valueOf(rank), skin);
         rankLabel.setAlignment(Align.center);
-        rankLabel.setFontScale(1.6f);
+        rankLabel.setFontScale(2.15f);
 
         Texture avatarTexture = loadAvatarTexture(userEmail);
         rowAvatarTextures.add(avatarTexture);
@@ -222,16 +276,16 @@ public class EndScreenOverlay {
 
         Label playerNameLabel = new Label(isBlank(playerName) ? "Guest" : playerName, skin);
         playerNameLabel.setAlignment(Align.left);
-        playerNameLabel.setFontScale(1.35f);
+        playerNameLabel.setFontScale(2f);
         playerNameLabel.setEllipsis(true);
 
         Table playerCell = new Table();
-        playerCell.add(avatarImage).width(32f).height(32f).padRight(8f);
+        playerCell.add(avatarImage).width(44f).height(44f).padRight(12f);
         playerCell.add(playerNameLabel).expandX().fillX();
 
         Label scoreLabel = new Label(String.valueOf(score), skin);
         scoreLabel.setAlignment(Align.right);
-        scoreLabel.setFontScale(1.35f);
+        scoreLabel.setFontScale(2f);
 
         row.add(rankLabel).width(Value.percentWidth(0.12f, row));
         row.add(playerCell).expandX().fillX();
@@ -243,8 +297,8 @@ public class EndScreenOverlay {
     private void addStatusRow(String text) {
         Label statusLabel = new Label(text, skin);
         statusLabel.setAlignment(Align.center);
-        statusLabel.setFontScale(1.35f);
-        leaderboardRows.add(statusLabel).expandX().fillX().height(40f).row();
+        statusLabel.setFontScale(2f);
+        leaderboardRows.add(statusLabel).expandX().fillX().height(48f).row();
     }
 
     private void clearLeaderboardRows() {

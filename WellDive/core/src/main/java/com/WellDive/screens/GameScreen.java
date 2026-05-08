@@ -3,7 +3,6 @@ package com.WellDive.screens;
 import com.WellDive.Main;
 import com.WellDive.ecs.components.types.MapName;
 import com.WellDive.ecs.components.types.PlayerName;
-import com.WellDive.game.GameConfig;
 import com.WellDive.input.InputHandler;
 import com.WellDive.game.GameWorld;
 import com.WellDive.net.NetworkManager;
@@ -139,7 +138,7 @@ public class GameScreen extends BaseScreen {
 
             int finalScore = world.getFinalScore();
             int finalKills = world.getFinalKills();
-            int mapId = GameConfig.MAP_ID;
+            int mapId = mapName.getMapId();
             double clearTime = world.getFinalClearTime();
 
             System.out.println("[DEBUG] Uploading run statistics");

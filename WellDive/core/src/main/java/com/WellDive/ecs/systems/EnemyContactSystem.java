@@ -74,19 +74,12 @@ public class EnemyContactSystem extends IteratingSystem {
 
             // Stomp checks only the enemy's top hitbox, so side contact still damages the player.
             if (pv.vy <= 0f && stompBounds.overlaps(enemyTopBounds)) {
+                enemy.lastDamageSource = EnemyComponent.DamageSource.STOMP;
                 eh.hp -= 1; //could later store a stomping damage in player component
                 pv.vy = jumpLaunchSpeed * PLAYER_STOMP_BOUNCE_FACTOR;
                 stompResolvedThisFrame = true;
                 return;
             }
-        // Stomp checks only the enemy's top hitbox, so side contact still damages the player.
-        if (pv.vy <= 0f && stompBounds.overlaps(enemyTopBounds)) {
-            enemy.lastDamageSource = EnemyComponent.DamageSource.STOMP;
-            eh.hp -= 1; //could later store a stomping damage in player component
-            pv.vy = jumpLaunchSpeed * PLAYER_STOMP_BOUNCE_FACTOR;
-            stompResolvedThisFrame = true;
-            return;
-        }
 
         }
 
@@ -96,9 +89,26 @@ public class EnemyContactSystem extends IteratingSystem {
         // As long as it is an enemy, it can damage player
         Rectangle enemyBodyBounds = BoundsUtils.getWorldBounds(et.x, et.y, hitbox.bodyLocalBounds);
 
+        VelocityComponent ev = vm.get(enemyEntity);
         if (playerBounds.overlaps(enemyBodyBounds)) {
             ph.hp = Math.max(0, ph.hp - enemy.contactDamage);
             ph.invincibilityRemaining = PLAYER_INVINCIBILITY_SECONDS;
+
+            // Center positions
+            float playerCenterX = playerBounds.x + playerBounds.width / 2f;
+            float enemyCenterX = enemyBodyBounds.x + enemyBodyBounds.width / 2f;
+            float playerCenterY = playerBounds.y + playerBounds.height / 2f;
+            float enemyCenterY = enemyBodyBounds.y + enemyBodyBounds.height / 2f;
+
+            // Horizontal
+            float knockbackDirX = (playerCenterX < enemyCenterX) ? -1f : 1f;
+            float horizontalKnockback = 150f;
+            pv.vx = (knockbackDirX * horizontalKnockback) + (ev != null ? ev.vx * 0.5f : 0);
+
+            // Vertical
+            float knockbackDirY = (playerCenterY < enemyCenterY) ? -1f : 1f;
+            float verticalKnockback = 120f;
+            pv.vy = (knockbackDirY * verticalKnockback) + (ev != null ? ev.vy * 0.5f : 0);
         }
     }
 }
