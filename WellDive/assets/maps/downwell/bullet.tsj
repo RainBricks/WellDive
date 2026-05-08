@@ -1,146 +1,232 @@
-{ "columns":5,
- "grid":
-    {
-     "height":32,
-     "orientation":"orthogonal",
-     "width":32
-    },
- "image":"images/bullet.png",
- "imageheight":16,
- "imagewidth":80,
- "margin":0,
- "name":"item-feedback",
- "spacing":0,
- "tilecount":5,
- "tiledversion":"1.12.1",
- "tileheight":16,
- "tiles":[
-        {
-         "animation":[
-                {
-                 "duration":200,
-                 "tileid":0
-                },
-                {
-                 "duration":200,
-                 "tileid":1
-                },
-                {
-                 "duration":200,
-                 "tileid":2
-                },
-                {
-                 "duration":200,
-                 "tileid":3
-                }],
-         "id":0,
-         "objectgroup":
-            {
-             "draworder":"index",
-             "id":2,
-             "name":"",
-             "objects":[
-                    {
-                     "height":9,
-                     "id":3,
-                     "name":"",
-                     "opacity":1,
-                     "rotation":0,
-                     "type":"",
-                     "visible":true,
-                     "width":9,
-                     "x":3,
-                     "y":3
-                    }],
-             "opacity":1,
-             "type":"objectgroup",
-             "visible":true,
-             "x":0,
-             "y":0
-            }
-        },
-        {
-         "id":1,
-         "objectgroup":
-            {
-             "draworder":"index",
-             "id":2,
-             "name":"",
-             "objects":[
-                    {
-                     "height":13,
-                     "id":2,
-                     "name":"",
-                     "opacity":1,
-                     "rotation":0,
-                     "type":"",
-                     "visible":true,
-                     "width":13,
-                     "x":1,
-                     "y":1
-                    }],
-             "opacity":1,
-             "type":"objectgroup",
-             "visible":true,
-             "x":0,
-             "y":0
-            }
-        },
-        {
-         "id":2,
-         "objectgroup":
-            {
-             "draworder":"index",
-             "id":2,
-             "name":"",
-             "objects":[
-                    {
-                     "height":14,
-                     "id":2,
-                     "name":"",
-                     "opacity":1,
-                     "rotation":0,
-                     "type":"",
-                     "visible":true,
-                     "width":14,
-                     "x":1,
-                     "y":1
-                    }],
-             "opacity":1,
-             "type":"objectgroup",
-             "visible":true,
-             "x":0,
-             "y":0
-            }
-        },
-        {
-         "id":3,
-         "objectgroup":
-            {
-             "draworder":"index",
-             "id":2,
-             "name":"",
-             "objects":[
-                    {
-                     "height":16,
-                     "id":2,
-                     "name":"",
-                     "opacity":1,
-                     "rotation":0,
-                     "type":"",
-                     "visible":true,
-                     "width":16,
-                     "x":0,
-                     "y":0
-                    }],
-             "opacity":1,
-             "type":"objectgroup",
-             "visible":true,
-             "x":0,
-             "y":0
-            }
-        }],
- "tilewidth":16,
- "type":"tileset",
- "version":"1.10"
+{
+    "columns":  5,
+    "grid":  {
+                 "height":  32,
+                 "orientation":  "orthogonal",
+                 "width":  32
+             },
+    "image":  "images/bullet.png",
+    "imageheight":  16,
+    "imagewidth":  80,
+    "margin":  0,
+    "name":  "item-feedback",
+    "spacing":  0,
+    "tilecount":  5,
+    "tiledversion":  "1.12.1",
+    "tileheight":  16,
+    "tiles":  [
+                  {
+                      "animation":  [
+                                        {
+                                            "duration":  200,
+                                            "tileid":  0
+                                        },
+                                        {
+                                            "duration":  200,
+                                            "tileid":  1
+                                        },
+                                        {
+                                            "duration":  200,
+                                            "tileid":  2
+                                        },
+                                        {
+                                            "duration":  200,
+                                            "tileid":  3
+                                        }
+                                    ],
+                      "id":  0,
+                      "objectgroup":  {
+                                          "draworder":  "index",
+                                          "id":  2,
+                                          "name":  "",
+                                          "objects":  [
+                                                          {
+                                                              "height":  0,
+                                                              "id":  4,
+                                                              "name":  "cb",
+                                                              "opacity":  1,
+                                                              "polygon":  [
+                                                                              {
+                                                                                  "x":  0,
+                                                                                  "y":  0
+                                                                              },
+                                                                              {
+                                                                                  "x":  -4.1304347826087,
+                                                                                  "y":  4.65217391304348
+                                                                              },
+                                                                              {
+                                                                                  "x":  2,
+                                                                                  "y":  7.1304347826087
+                                                                              },
+                                                                              {
+                                                                                  "x":  3.39130434782609,
+                                                                                  "y":  0.608695652173913
+                                                                              }
+                                                                          ],
+                                                              "rotation":  0,
+                                                              "type":  "cb",
+                                                              "visible":  true,
+                                                              "width":  0,
+                                                              "x":  7.39130434782609,
+                                                              "y":  4.56521739130435
+                                                          }
+                                                      ],
+                                          "opacity":  1,
+                                          "type":  "objectgroup",
+                                          "visible":  true,
+                                          "x":  0,
+                                          "y":  0
+                                      }
+                  },
+                  {
+                      "id":  1,
+                      "objectgroup":  {
+                                          "draworder":  "index",
+                                          "id":  2,
+                                          "name":  "",
+                                          "objects":  [
+                                                          {
+                                                              "height":  0,
+                                                              "id":  4,
+                                                              "name":  "cb",
+                                                              "opacity":  1,
+                                                              "polygon":  [
+                                                                              {
+                                                                                  "x":  0,
+                                                                                  "y":  0
+                                                                              },
+                                                                              {
+                                                                                  "x":  -4.8695652173913,
+                                                                                  "y":  3.60869565217391
+                                                                              },
+                                                                              {
+                                                                                  "x":  -2.04347826086957,
+                                                                                  "y":  10.6086956521739
+                                                                              },
+                                                                              {
+                                                                                  "x":  1.60869565217391,
+                                                                                  "y":  10.8695652173913
+                                                                              },
+                                                                              {
+                                                                                  "x":  5.8695652173913,
+                                                                                  "y":  7.91304347826087
+                                                                              },
+                                                                              {
+                                                                                  "x":  5.43478260869565,
+                                                                                  "y":  3.04347826086956
+                                                                              }
+                                                                          ],
+                                                              "rotation":  0,
+                                                              "type":  "cb",
+                                                              "visible":  true,
+                                                              "width":  0,
+                                                              "x":  7.52173913043478,
+                                                              "y":  2.08695652173913
+                                                          }
+                                                      ],
+                                          "opacity":  1,
+                                          "type":  "objectgroup",
+                                          "visible":  true,
+                                          "x":  0,
+                                          "y":  0
+                                      }
+                  },
+                  {
+                      "id":  2,
+                      "objectgroup":  {
+                                          "draworder":  "index",
+                                          "id":  2,
+                                          "name":  "",
+                                          "objects":  [
+                                                          {
+                                                              "height":  0,
+                                                              "id":  3,
+                                                              "name":  "cb",
+                                                              "opacity":  1,
+                                                              "polygon":  [
+                                                                              {
+                                                                                  "x":  0,
+                                                                                  "y":  0
+                                                                              },
+                                                                              {
+                                                                                  "x":  -3.73913043478261,
+                                                                                  "y":  4.78260869565217
+                                                                              },
+                                                                              {
+                                                                                  "x":  -2.39130434782609,
+                                                                                  "y":  9.91304347826087
+                                                                              },
+                                                                              {
+                                                                                  "x":  4.73913043478261,
+                                                                                  "y":  12
+                                                                              },
+                                                                              {
+                                                                                  "x":  7.26086956521739,
+                                                                                  "y":  5.30434782608696
+                                                                              }
+                                                                          ],
+                                                              "rotation":  0,
+                                                              "type":  "cb",
+                                                              "visible":  true,
+                                                              "width":  0,
+                                                              "x":  6.34782608695652,
+                                                              "y":  1.43478260869565
+                                                          }
+                                                      ],
+                                          "opacity":  1,
+                                          "type":  "objectgroup",
+                                          "visible":  true,
+                                          "x":  0,
+                                          "y":  0
+                                      }
+                  },
+                  {
+                      "id":  3,
+                      "objectgroup":  {
+                                          "draworder":  "index",
+                                          "id":  2,
+                                          "name":  "",
+                                          "objects":  [
+                                                          {
+                                                              "height":  0,
+                                                              "id":  3,
+                                                              "name":  "cb",
+                                                              "opacity":  1,
+                                                              "polygon":  [
+                                                                              {
+                                                                                  "x":  0,
+                                                                                  "y":  0
+                                                                              },
+                                                                              {
+                                                                                  "x":  -4.21739130434783,
+                                                                                  "y":  5.39130434782609
+                                                                              },
+                                                                              {
+                                                                                  "x":  1.21739130434783,
+                                                                                  "y":  9.73913043478261
+                                                                              },
+                                                                              {
+                                                                                  "x":  4.52173913043478,
+                                                                                  "y":  5.04347826086956
+                                                                              }
+                                                                          ],
+                                                              "rotation":  0,
+                                                              "type":  "cb",
+                                                              "visible":  true,
+                                                              "width":  0,
+                                                              "x":  7.69565217391304,
+                                                              "y":  2.43478260869565
+                                                          }
+                                                      ],
+                                          "opacity":  1,
+                                          "type":  "objectgroup",
+                                          "visible":  true,
+                                          "x":  0,
+                                          "y":  0
+                                      }
+                  }
+              ],
+    "tilewidth":  16,
+    "type":  "tileset",
+    "version":  "1.10"
 }
