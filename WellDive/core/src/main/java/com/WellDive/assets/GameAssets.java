@@ -102,6 +102,8 @@ public class GameAssets {
         try{
             BowserTemplate bowserTemplate = new BowserTemplate();
             bowserTemplate.stand = objectLoader.getMapObject(mapSystem.getEnemiesLayer(), "bowserwalk");
+            bowserTemplate.walkLeft = objectLoader.getMapObject(mapSystem.getEnemiesLayer(), "bowserwalk");
+            bowserTemplate.walkRight = objectLoader.createFlippedTemplate(bowserTemplate.walkLeft);
             bowserTemplate.attack = objectLoader.getMapObject(mapSystem.getEnemiesLayer(), "bowserattack");
             bowserTemplate.hp = BoundsUtils.getIntProperty(bowserTemplate.stand, "HP", 10);
             bowserTemplate.coins = BoundsUtils.getIntProperty(bowserTemplate.stand, "coins", 10);

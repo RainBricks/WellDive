@@ -244,6 +244,8 @@ public class EntityFactory {
 
         VisualComponent vc = new VisualComponent();
         vc.standLeftTemplate = bowserTemplate.stand;
+        vc.walkLeftTemplate = bowserTemplate.walkLeft;
+        vc.walkRightTemplate = bowserTemplate.walkRight;
         vc.attackTemplate = bowserTemplate.attack;
         bowser.add(vc);
 
@@ -282,7 +284,7 @@ public class EntityFactory {
         bowser.add(new BowserComponent());
 
         StateComponent sc = new StateComponent();
-        sc.visualState = VisualState.IDLE;
+        sc.visualState = VisualState.WALK;
         bowser.add(sc);
 
         engine.addEntity(bowser);
