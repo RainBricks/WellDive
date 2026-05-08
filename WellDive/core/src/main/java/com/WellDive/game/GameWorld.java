@@ -131,14 +131,11 @@ public class GameWorld {
         gameOver.finalScore = ScoreCalculator.calculateFinalScore(player, runTimeSeconds);
         gameOver.finalKills = player.kills;
         gameOver.levelComplete = true;
-        addLevelCompleteAchievements(gameOver);
+        gameOver.unlockedAchievements.addAll(
+            AchievementEvaluator.evaluateLevelComplete(player, getPlayerHealth(), runTimeSeconds)
+        );
+        Gdx.app.log(TAG, "Level complete with HP=" + getPlayerHealth().hp + ", achievements=" + gameOver.unlockedAchievements);
         playerEntity.add(gameOver);
-    }
-
-    private void addLevelCompleteAchievements(GameOverComponent gameOver) {
-        if (getPlayerHealth().hp == 1) {
-            gameOver.unlockedAchievements.add(AchievementName.ByAThread);
-        }
     }
 
     private void cleanupEntities() {
@@ -190,7 +187,15 @@ public class GameWorld {
 
     public Array<AchievementName> getFinalAchievements() {
         GameOverComponent gameOver = playerEntity.getComponent(GameOverComponent.class);
-        return gameOver != null ? gameOver.unlockedAchievements : new Array<>();
+        if (gameOver == null || !gameOver.levelComplete) {
+            return new Array<>();
+        }
+        if (gameOver.unlockedAchievements.size == 0) {
+            gameOver.unlockedAchievements.addAll(
+                AchievementEvaluator.evaluateLevelComplete(getPlayer(), getPlayerHealth(), runTimeSeconds)
+            );
+        }
+        return gameOver.unlockedAchievements;
     }
 
     public double getFinalClearTime() {
