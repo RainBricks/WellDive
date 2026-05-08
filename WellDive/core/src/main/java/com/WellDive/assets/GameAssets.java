@@ -85,6 +85,7 @@ public class GameAssets {
             case DOWNWELL -> mapSystem = new MapSystem(new TmjMapLoader().load(GameConfig.MAP1_PATH));
             case MARIO -> mapSystem = new MapSystem(new TmjMapLoader().load(GameConfig.MAP2_PATH));
             case MARIO2 -> mapSystem = new MapSystem(new TmjMapLoader().load(GameConfig.MAP3_PATH));
+            case KONOHA -> mapSystem = new MapSystem(new TmjMapLoader().load(GameConfig.MAP4_PATH));
         }
 
         // Load enemies

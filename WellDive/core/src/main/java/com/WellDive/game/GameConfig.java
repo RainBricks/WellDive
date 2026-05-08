@@ -12,6 +12,7 @@ public final class GameConfig {
     public static final String MAP1_PATH = "maps/downwell/downwell.tmj";
     public static final String MAP2_PATH = "maps/mario/mario.tmj";
     public static final String MAP3_PATH = "maps/mario/mario2.tmj";
+    public static final String MAP4_PATH = "maps/konoha/konoha.tmj";
     public static final String BREAKABLE_LAYER_NAME = "breakable";
     public static final String UNBREAKABLE_LAYER_NAME = "unbreakable";
     public static final String OBJECTS_LAYER_NAME = "objects";
