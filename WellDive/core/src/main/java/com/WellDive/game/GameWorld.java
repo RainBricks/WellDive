@@ -2,6 +2,7 @@ package com.WellDive.game;
 
 import com.WellDive.assets.GameAssets;
 import com.WellDive.ecs.components.*;
+import com.WellDive.ecs.components.types.AchievementName;
 import com.WellDive.ecs.components.types.PlayerName;
 import com.WellDive.ecs.systems.*;
 import com.WellDive.game.map.MapMetrics;
@@ -130,7 +131,14 @@ public class GameWorld {
         gameOver.finalScore = ScoreCalculator.calculateFinalScore(player, runTimeSeconds);
         gameOver.finalKills = player.kills;
         gameOver.levelComplete = true;
+        addLevelCompleteAchievements(gameOver);
         playerEntity.add(gameOver);
+    }
+
+    private void addLevelCompleteAchievements(GameOverComponent gameOver) {
+        if (getPlayerHealth().hp == 1) {
+            gameOver.unlockedAchievements.add(AchievementName.ByAThread);
+        }
     }
 
     private void cleanupEntities() {
@@ -178,6 +186,11 @@ public class GameWorld {
     public int getFinalKills() {
         GameOverComponent gameOver = playerEntity.getComponent(GameOverComponent.class);
         return gameOver != null ? gameOver.finalKills : getPlayer().kills;
+    }
+
+    public Array<AchievementName> getFinalAchievements() {
+        GameOverComponent gameOver = playerEntity.getComponent(GameOverComponent.class);
+        return gameOver != null ? gameOver.unlockedAchievements : new Array<>();
     }
 
     public double getFinalClearTime() {
