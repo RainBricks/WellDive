@@ -86,9 +86,11 @@ public class MenuScreen extends BaseScreen {
 
         TextButton startBtn = new TextButton("START", skin);
         TextButton statsBtn = new TextButton("STATISTICS", skin);
+        TextButton achievementsBtn = new TextButton("ACHIEVEMENTS", skin);
 
         startBtn.getLabel().setFontScale(3f);
         statsBtn.getLabel().setFontScale(3f);
+        achievementsBtn.getLabel().setFontScale(3f);
 
         // Onclick of buttons
         settingsBtn.addListener(new ClickListener() {
@@ -109,6 +111,13 @@ public class MenuScreen extends BaseScreen {
             @Override
             public void clicked(InputEvent event, float x, float y) {
                 handleStatistics();
+            }
+        });
+
+        achievementsBtn.addListener(new ClickListener() {
+            @Override
+            public void clicked(InputEvent event, float x, float y) {
+                handleAchievements();
             }
         });
 
@@ -144,7 +153,8 @@ public class MenuScreen extends BaseScreen {
         Table buttonTable = new Table();
 
         buttonTable.add(startBtn).padBottom(padSmall).width(btnWidth).height(btnHeight).row();
-        buttonTable.add(statsBtn).padBottom(padLarge).width(btnWidth).height(btnHeight).row();
+        buttonTable.add(statsBtn).padBottom(padSmall).width(btnWidth).height(btnHeight).row();
+        buttonTable.add(achievementsBtn).padBottom(padLarge).width(btnWidth).height(btnHeight).row();
 
         // Add all components
         rootTable.add(topTable).expandX().fillX().pad(padSmall).padTop(padSmall).row();
@@ -171,6 +181,12 @@ public class MenuScreen extends BaseScreen {
     private void handleStatistics() {
         Gdx.app.log("Menu", "Go to Statistics");
         game.setScreen(new StatisticsScreen(game));
+        dispose();
+    }
+
+    private void handleAchievements() {
+        Gdx.app.log("Menu", "Go to Achievements");
+        game.setScreen(new AchievementScreen(game));
         dispose();
     }
 

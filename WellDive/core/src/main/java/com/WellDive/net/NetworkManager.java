@@ -195,6 +195,8 @@ public class NetworkManager {
                 }
             }
 
+
+
             @Override
             public void onFailure(String errorMessage) {
                 if (callback != null) callback.onFailure("Avatar download failed: " + errorMessage);
@@ -202,11 +204,41 @@ public class NetworkManager {
         });
     }
 
-    // Post avatar
+    public static void downloadAchievement(final String achievementName, final NetworkCallback callback) {
+        Gdx.app.log("NetworkManager", "Initiating achievement download from: " + Constants.GET_ACHIEVEMENT_URL + "/" + achievementName);
+
+        sendGetRequest(Constants.GET_ACHIEVEMENT_URL + "/" + achievementName, new NetworkCallbackByte() {
+            @Override
+            public void onSuccess(byte[] imageBytes) {
+                try {
+                    if (imageBytes == null || imageBytes.length == 0) {
+                        throw new IOException("Server returned 0 bytes");
+                    }
+
+                    FileHandle file = Gdx.files.local(Constants.LOCAL_ACHIEVEMENT_PATH + "/" + achievementName);
+                    if (!file.parent().exists()) {
+                        file.parent().mkdirs();
+                    }
+                    file.writeBytes(imageBytes, false);
+
+                    if (callback != null) callback.onSuccess(file.path());
+                } catch (Exception e) {
+                    if (callback != null) callback.onFailure("Error writing achievement: " + e.getMessage());
+                }
+            }
+
+            @Override
+            public void onFailure(String errorMessage) {
+                if (callback != null) callback.onFailure("Achievement download failed: " + errorMessage);
+            }
+        });
+    }
+
+            // Post avatar
     public static void postAvatar(String avatarName, String absoluteFilePath, final NetworkCallback callback) {
         FileHandle imageFile = Gdx.files.absolute(absoluteFilePath);
         Net.HttpRequest request = new Net.HttpRequest(Net.HttpMethods.POST);
-        request.setUrl(Constants.POST_AVATAR_URL);
+        request.setUrl(Constants.POST_URL);
 
         String boundary = "----LibGDXFormBoundary" + System.currentTimeMillis();
         request.setHeader("Content-Type", "multipart/form-data; boundary=" + boundary);
