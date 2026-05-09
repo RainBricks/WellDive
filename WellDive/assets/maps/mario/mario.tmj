@@ -1508,7 +1508,7 @@
                  "gid":1499,
                  "height":19.6666666666667,
                  "id":82,
-                  "name":"bullet_template",
+                 "name":"bullet_template",
                  "opacity":1,
                  "rotation":0,
                  "type":"bullet_template",
@@ -1560,7 +1560,7 @@
                  "gid":1451,
                  "height":19.6666666666667,
                  "id":86,
-                  "name":"foxyInAir",
+                 "name":"foxyInAir",
                  "opacity":1,
                  "properties":[
                         {
@@ -1589,7 +1589,7 @@
                  "gid":1433,
                  "height":19.6666666666667,
                  "id":87,
-                  "name":"foxyWalkRight",
+                 "name":"foxyWalkRight",
                  "opacity":1,
                  "properties":[
                         {
@@ -1618,7 +1618,7 @@
                  "gid":1427,
                  "height":19.6666666666667,
                  "id":88,
-                  "name":"foxyStandRight",
+                 "name":"foxyStandRight",
                  "opacity":1,
                  "properties":[
                         {
@@ -1647,7 +1647,7 @@
                  "gid":1506,
                  "height":26,
                  "id":95,
-                  "name":"marioStandRight",
+                 "name":"marioStandRight",
                  "opacity":1,
                  "rotation":0,
                  "type":"player",
@@ -1660,7 +1660,7 @@
                  "gid":1509,
                  "height":26,
                  "id":96,
-                  "name":"marioWalkRight",
+                 "name":"marioWalkRight",
                  "opacity":1,
                  "rotation":0,
                  "type":"player",
@@ -1673,7 +1673,7 @@
                  "gid":1516,
                  "height":26,
                  "id":97,
-                  "name":"marioInAir",
+                 "name":"marioInAir",
                  "opacity":1,
                  "rotation":0,
                  "type":"player",
@@ -1681,6 +1681,45 @@
                  "width":26,
                  "x":632.333333333333,
                  "y":-35.3333333333333
+                }, 
+                {
+                 "gid":1523,
+                 "height":16,
+                 "id":98,
+                 "name":"narutoStandRight",
+                 "opacity":1,
+                 "rotation":0,
+                 "type":"player",
+                 "visible":true,
+                 "width":16,
+                 "x":435,
+                 "y":28
+                }, 
+                {
+                 "gid":1527,
+                 "height":16,
+                 "id":99,
+                 "name":"narutoWalkRight",
+                 "opacity":1,
+                 "rotation":0,
+                 "type":"player",
+                 "visible":true,
+                 "width":16,
+                 "x":539,
+                 "y":27
+                }, 
+                {
+                 "gid":1533,
+                 "height":16,
+                 "id":101,
+                 "name":"narutoInAir",
+                 "opacity":1,
+                 "rotation":0,
+                 "type":"player",
+                 "visible":true,
+                 "width":16,
+                 "x":630,
+                 "y":31.333333333
                 }],
          "opacity":1,
          "type":"objectgroup",
@@ -1689,7 +1728,7 @@
          "y":0
         }],
  "nextlayerid":6,
- "nextobjectid":98,
+ "nextobjectid":102,
  "orientation":"orthogonal",
  "renderorder":"left-up",
  "tiledversion":"1.12.1",
@@ -1865,6 +1904,10 @@
         {
          "firstgid":1519,
          "source":"Enemies3.tsj"
+        }, 
+        {
+         "firstgid":1523,
+         "source":"naruto.tsj"
         }],
  "tilewidth":16,
  "type":"map",
