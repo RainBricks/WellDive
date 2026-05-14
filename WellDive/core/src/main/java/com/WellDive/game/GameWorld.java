@@ -13,6 +13,7 @@ import com.WellDive.util.BoundsUtils;
 import com.badlogic.ashley.core.Engine;
 import com.badlogic.ashley.core.Entity;
 import com.badlogic.ashley.core.Family;
+import com.badlogic.ashley.utils.ImmutableArray;
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.graphics.OrthographicCamera;
 import com.badlogic.gdx.graphics.g2d.SpriteBatch;
@@ -25,6 +26,17 @@ import static com.WellDive.util.Constants.*;
 
 public class GameWorld {
     private static final String TAG = "GameWorld";
+    private static final Family BOWSER_FAMILY = Family.all(BowserComponent.class, EnemyComponent.class).get();
+    private static final int[][] DOWNWELL_END_TILES = {
+        {3, 58},
+        {4, 58},
+        {25, 57},
+        {26, 57}
+    };
+    private static final float BOTTOM_TILE_TOUCH_EPSILON = 1f;
+    private static final float END_TILE_STANDING_Y_EPSILON = 2f;
+    private static final float END_TILE_HORIZONTAL_EPSILON = 1f;
+    private static final float END_TILE_MAX_VERTICAL_SPEED = 1f;
 
     private final Engine engine;
     private final MapSystem mapSystem;
@@ -32,6 +44,11 @@ public class GameWorld {
     private final Entity playerEntity;
     private final RenderSystem renderSystem;
     private final Rectangle levelEndZone;
+    private final boolean completeOnBowserDefeat;
+    private final boolean completeOnBottomTiles;
+    private final boolean completeOnDownwellEndTiles;
+    private final float bottomTileCompletionY;
+    private final Rectangle[] downwellEndTileTops;
     private final Array<Rectangle> minimapGemBounds = new Array<>();
     private final Array<Rectangle> minimapAntBounds = new Array<>();
     private double runTimeSeconds;
@@ -40,8 +57,13 @@ public class GameWorld {
         Gdx.app.log(TAG, "Initializing GameWorld");
         this.engine = new Engine();
         this.mapSystem = assets.loadMap(mapName);
+        this.completeOnBowserDefeat = mapName == MapName.MARIO2;
+        this.completeOnBottomTiles = mapName == MapName.MARIO;
+        this.completeOnDownwellEndTiles = mapName == MapName.DOWNWELL;
 
         MapMetrics mapMetrics = mapSystem.getMapMetrics();
+        this.bottomTileCompletionY = mapMetrics.tileHeight + BOTTOM_TILE_TOUCH_EPSILON;
+        this.downwellEndTileTops = createDownwellEndTileTops(mapMetrics);
 
         CollisionSystem collisionSystem = new CollisionSystem(
             mapMetrics.tileWidth, mapMetrics.tileHeight,
@@ -111,8 +133,27 @@ public class GameWorld {
         }
         runTimeSeconds += delta;
         engine.update(delta);
-        checkLevelEndZone();
+        checkCompletionCondition();
         cleanupEntities();
+    }
+
+    private void checkCompletionCondition() {
+        if (completeOnBowserDefeat) {
+            checkBowserDefeated();
+            return;
+        }
+
+        if (completeOnDownwellEndTiles) {
+            checkDownwellEndTilesReached();
+            return;
+        }
+
+        if (completeOnBottomTiles) {
+            checkBottomTilesReached();
+            return;
+        }
+
+        checkLevelEndZone();
     }
 
     private void checkLevelEndZone() {
@@ -125,7 +166,73 @@ public class GameWorld {
         }
     }
 
+    private void checkBottomTilesReached() {
+        if (isGameOver()) {
+            return;
+        }
+
+        Rectangle playerBounds = getPlayerBounds();
+        if (playerBounds.y <= bottomTileCompletionY) {
+            finishLevel();
+        }
+    }
+
+    private void checkDownwellEndTilesReached() {
+        if (isGameOver()) {
+            return;
+        }
+
+        VelocityComponent playerVelocity = playerEntity.getComponent(VelocityComponent.class);
+        if (playerVelocity != null && Math.abs(playerVelocity.vy) > END_TILE_MAX_VERTICAL_SPEED) {
+            return;
+        }
+
+        Rectangle playerBounds = getPlayerBounds();
+        for (Rectangle tileTop : downwellEndTileTops) {
+            if (isStandingOnTileTop(playerBounds, tileTop)) {
+                finishLevel();
+                return;
+            }
+        }
+    }
+
+    private boolean isStandingOnTileTop(Rectangle playerBounds, Rectangle tileTop) {
+        if (Math.abs(playerBounds.y - tileTop.y) > END_TILE_STANDING_Y_EPSILON) {
+            return false;
+        }
+
+        float playerLeft = playerBounds.x;
+        float playerRight = playerBounds.x + playerBounds.width;
+        float tileLeft = tileTop.x + END_TILE_HORIZONTAL_EPSILON;
+        float tileRight = tileTop.x + tileTop.width - END_TILE_HORIZONTAL_EPSILON;
+        return playerRight > tileLeft && playerLeft < tileRight;
+    }
+
+    private void checkBowserDefeated() {
+        if (isGameOver()) {
+            return;
+        }
+
+        ImmutableArray<Entity> bowserEntities = engine.getEntitiesFor(BOWSER_FAMILY);
+        if (bowserEntities.size() == 0) {
+            return;
+        }
+
+        for (int i = 0; i < bowserEntities.size(); i++) {
+            EnemyComponent enemy = bowserEntities.get(i).getComponent(EnemyComponent.class);
+            if (enemy.alive) {
+                return;
+            }
+        }
+
+        finishLevel();
+    }
+
     private void finishLevel() {
+        if (isGameOver()) {
+            return;
+        }
+
         PlayerComponent player = getPlayer();
         GameOverComponent gameOver = new GameOverComponent();
         gameOver.finalScore = ScoreCalculator.calculateFinalScore(player, runTimeSeconds);
@@ -136,6 +243,18 @@ public class GameWorld {
         );
         Gdx.app.log(TAG, "Level complete with HP=" + getPlayerHealth().hp + ", achievements=" + gameOver.unlockedAchievements);
         playerEntity.add(gameOver);
+    }
+
+    private Rectangle[] createDownwellEndTileTops(MapMetrics mapMetrics) {
+        Rectangle[] tileTops = new Rectangle[DOWNWELL_END_TILES.length];
+        for (int i = 0; i < DOWNWELL_END_TILES.length; i++) {
+            int tiledX = DOWNWELL_END_TILES[i][0];
+            int tiledY = DOWNWELL_END_TILES[i][1];
+            float x = tiledX * mapMetrics.tileWidth;
+            float topY = mapMetrics.mapPixelHeight - tiledY * mapMetrics.tileHeight;
+            tileTops[i] = new Rectangle(x, topY, mapMetrics.tileWidth, 0f);
+        }
+        return tileTops;
     }
 
     private void cleanupEntities() {
