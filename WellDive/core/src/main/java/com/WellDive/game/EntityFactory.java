@@ -317,7 +317,7 @@ public class EntityFactory {
         gem.add(collectible);
 
         CoinComponent coic = new CoinComponent();
-        coic.value = 1;
+        coic.value = BoundsUtils.getIntProperty(gemTemplate, "value", 1);
         gem.add(coic);
 
         TransformComponent tc = new TransformComponent();

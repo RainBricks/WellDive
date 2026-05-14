@@ -141,6 +141,13 @@ public class GameAssets {
         loadedGems = objectLoader.getObjects(mapSystem.getObjectsLayer(), "gem", "gem");
         if(loadedGems.size == 0) loadedGems = objectLoader.getObjects(mapSystem.getObjectsLayer(), "gem", "");
 
+        // Create Ramens
+        loadedGems.addAll(objectLoader.getObjects(mapSystem.getObjectsLayer(), "ramen", "gem"));
+        if(loadedGems.size == 0) loadedGems.addAll(objectLoader.getObjects(mapSystem.getObjectsLayer(), "ramen", ""));
+
+        loadedGems.addAll(objectLoader.getObjects(mapSystem.getObjectsLayer(), "mushroom", "gem"));
+        if(loadedGems.size == 0) loadedGems.addAll(objectLoader.getObjects(mapSystem.getObjectsLayer(), "mushroom", ""));
+
         return mapSystem;
     }
 

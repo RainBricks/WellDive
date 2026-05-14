@@ -1405,6 +1405,63 @@
                  "width":15,
                  "x":256.363636363636,
                  "y":919.545454545455
+                }, 
+                {
+                 "gid":1523,
+                 "height":15,
+                 "id":102,
+                 "name":"mushroom",
+                 "opacity":1,
+                 "properties":[
+                        {
+                         "name":"value",
+                         "type":"int",
+                         "value":3
+                        }],
+                 "rotation":0,
+                 "type":"gem",
+                 "visible":true,
+                 "width":15,
+                 "x":192,
+                 "y":544
+                }, 
+                {
+                 "gid":1523,
+                 "height":15,
+                 "id":103,
+                 "name":"mushroom",
+                 "opacity":1,
+                 "properties":[
+                        {
+                         "name":"value",
+                         "type":"int",
+                         "value":3
+                        }],
+                 "rotation":0,
+                 "type":"gem",
+                 "visible":true,
+                 "width":15,
+                 "x":224,
+                 "y":544
+                }, 
+                {
+                 "gid":1523,
+                 "height":15,
+                 "id":104,
+                 "name":"mushroom",
+                 "opacity":1,
+                 "properties":[
+                        {
+                         "name":"value",
+                         "type":"int",
+                         "value":3
+                        }],
+                 "rotation":0,
+                 "type":"gem",
+                 "visible":true,
+                 "width":15,
+                 "x":256,
+                 "y":544
                 }],
          "opacity":1,
          "type":"objectgroup",
@@ -1521,7 +1578,7 @@
          "y":0
         }],
  "nextlayerid":6,
- "nextobjectid":99,
+ "nextobjectid":105,
  "orientation":"orthogonal",
  "renderorder":"left-up",
  "tiledversion":"1.12.1",
@@ -1697,6 +1754,10 @@
         {
          "firstgid":1519,
          "source":"Enemies3.tsj"
+        }, 
+        {
+         "firstgid":1523,
+         "source":"Mushroom.tsj"
         }],
  "tilewidth":16,
  "type":"map",

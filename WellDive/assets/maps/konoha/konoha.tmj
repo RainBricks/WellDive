@@ -728,8 +728,14 @@
                  "gid":88,
                  "height":16,
                  "id":137,
-                 "name":"gem",
+                 "name":"ramen",
                  "opacity":1,
+                 "properties":[
+                        {
+                         "name":"value",
+                         "type":"int",
+                         "value":5
+                        }],
                  "rotation":0,
                  "type":"gem",
                  "visible":true,
@@ -741,8 +747,14 @@
                  "gid":88,
                  "height":16,
                  "id":138,
-                 "name":"gem",
+                 "name":"ramen",
                  "opacity":1,
+                 "properties":[
+                        {
+                         "name":"value",
+                         "type":"int",
+                         "value":5
+                        }],
                  "rotation":0,
                  "type":"gem",
                  "visible":true,
@@ -754,8 +766,14 @@
                  "gid":88,
                  "height":16,
                  "id":141,
-                 "name":"gem",
+                 "name":"ramen",
                  "opacity":1,
+                 "properties":[
+                        {
+                         "name":"value",
+                         "type":"int",
+                         "value":5
+                        }],
                  "rotation":0,
                  "type":"gem",
                  "visible":true,
@@ -767,8 +785,14 @@
                  "gid":88,
                  "height":16,
                  "id":142,
-                 "name":"gem",
+                 "name":"ramen",
                  "opacity":1,
+                 "properties":[
+                        {
+                         "name":"value",
+                         "type":"int",
+                         "value":5
+                        }],
                  "rotation":0,
                  "type":"gem",
                  "visible":true,
@@ -780,8 +804,14 @@
                  "gid":88,
                  "height":16,
                  "id":143,
-                 "name":"gem",
+                 "name":"ramen",
                  "opacity":1,
+                 "properties":[
+                        {
+                         "name":"value",
+                         "type":"int",
+                         "value":5
+                        }],
                  "rotation":0,
                  "type":"gem",
                  "visible":true,
@@ -793,8 +823,14 @@
                  "gid":88,
                  "height":16,
                  "id":144,
-                 "name":"gem",
+                 "name":"ramen",
                  "opacity":1,
+                 "properties":[
+                        {
+                         "name":"value",
+                         "type":"int",
+                         "value":5
+                        }],
                  "rotation":0,
                  "type":"gem",
                  "visible":true,
@@ -806,8 +842,14 @@
                  "gid":88,
                  "height":16,
                  "id":145,
-                 "name":"gem",
+                 "name":"ramen",
                  "opacity":1,
+                 "properties":[
+                        {
+                         "name":"value",
+                         "type":"int",
+                         "value":5
+                        }],
                  "rotation":0,
                  "type":"gem",
                  "visible":true,
@@ -819,8 +861,14 @@
                  "gid":88,
                  "height":16,
                  "id":146,
-                 "name":"gem",
+                 "name":"ramen",
                  "opacity":1,
+                 "properties":[
+                        {
+                         "name":"value",
+                         "type":"int",
+                         "value":5
+                        }],
                  "rotation":0,
                  "type":"gem",
                  "visible":true,
@@ -832,8 +880,14 @@
                  "gid":88,
                  "height":16,
                  "id":147,
-                 "name":"gem",
+                 "name":"ramen",
                  "opacity":1,
+                 "properties":[
+                        {
+                         "name":"value",
+                         "type":"int",
+                         "value":5
+                        }],
                  "rotation":0,
                  "type":"gem",
                  "visible":true,
@@ -845,8 +899,14 @@
                  "gid":88,
                  "height":16,
                  "id":149,
-                 "name":"gem",
+                 "name":"ramen",
                  "opacity":1,
+                 "properties":[
+                        {
+                         "name":"value",
+                         "type":"int",
+                         "value":5
+                        }],
                  "rotation":0,
                  "type":"gem",
                  "visible":true,
@@ -858,8 +918,14 @@
                  "gid":88,
                  "height":16,
                  "id":150,
-                 "name":"gem",
+                 "name":"ramen",
                  "opacity":1,
+                 "properties":[
+                        {
+                         "name":"value",
+                         "type":"int",
+                         "value":5
+                        }],
                  "rotation":0,
                  "type":"gem",
                  "visible":true,
@@ -871,8 +937,14 @@
                  "gid":88,
                  "height":16,
                  "id":151,
-                 "name":"gem",
+                 "name":"ramen",
                  "opacity":1,
+                 "properties":[
+                        {
+                         "name":"value",
+                         "type":"int",
+                         "value":5
+                        }],
                  "rotation":0,
                  "type":"gem",
                  "visible":true,
@@ -884,8 +956,14 @@
                  "gid":88,
                  "height":16,
                  "id":152,
-                 "name":"gem",
+                 "name":"ramen",
                  "opacity":1,
+                 "properties":[
+                        {
+                         "name":"value",
+                         "type":"int",
+                         "value":5
+                        }],
                  "rotation":0,
                  "type":"gem",
                  "visible":true,
@@ -897,8 +975,14 @@
                  "gid":88,
                  "height":16,
                  "id":153,
-                 "name":"gem",
+                 "name":"ramen",
                  "opacity":1,
+                 "properties":[
+                        {
+                         "name":"value",
+                         "type":"int",
+                         "value":5
+                        }],
                  "rotation":0,
                  "type":"gem",
                  "visible":true,
@@ -910,8 +994,14 @@
                  "gid":88,
                  "height":16,
                  "id":155,
-                 "name":"gem",
+                 "name":"ramen",
                  "opacity":1,
+                 "properties":[
+                        {
+                         "name":"value",
+                         "type":"int",
+                         "value":5
+                        }],
                  "rotation":0,
                  "type":"gem",
                  "visible":true,
