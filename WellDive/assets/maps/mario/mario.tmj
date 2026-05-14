@@ -61,7 +61,7 @@
             781, 0, 0, 1338, 1354, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1357, 1341, 0, 0, 799,
             781, 0, 1338, 1354, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1357, 1341, 0, 799,
             781, 1338, 1354, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1357, 1341, 799,
-            781, 1354, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1357, 799,
+            781, 1354, 0, 0, 0, 0, 0, 0, 0, 1312, 1313, 0, 0, 0, 0, 0, 0, 0, 1357, 799,
             813, 814, 814, 814, 814, 814, 814, 814, 814, 814, 814, 814, 814, 814, 814, 814, 814, 814, 814, 815],
          "height":60,
          "id":1,
@@ -1419,7 +1419,7 @@
          "objects":[
                 {
                  "gid":1419,
-                 "height":22.448275862069,
+                 "height":20,
                  "id":76,
                  "name":"ant",
                  "opacity":1,
@@ -1432,32 +1432,13 @@
                  "rotation":0,
                  "type":"enemy",
                  "visible":true,
-                 "width":26.7931034482759,
+                 "width":23.8,
                  "x":272,
                  "y":432
                 }, 
                 {
                  "gid":1419,
-                 "height":22.448275862069,
-                 "id":78,
-                 "name":"ant",
-                 "opacity":1,
-                 "properties":[
-                        {
-                         "name":"HP",
-                         "type":"int",
-                         "value":1
-                        }],
-                 "rotation":0,
-                 "type":"enemy",
-                 "visible":true,
-                 "width":26.7931034482759,
-                 "x":272,
-                 "y":544
-                }, 
-                {
-                 "gid":1419,
-                 "height":22.448275862069,
+                 "height":20,
                  "id":79,
                  "name":"ant",
                  "opacity":1,
@@ -1470,13 +1451,13 @@
                  "rotation":0,
                  "type":"enemy",
                  "visible":true,
-                 "width":26.7931034482759,
+                 "width":23.8,
                  "x":80,
                  "y":544
                 }, 
                 {
                  "gid":1419,
-                 "height":22.448275862069,
+                 "height":20,
                  "id":80,
                  "name":"ant",
                  "opacity":1,
@@ -1489,7 +1470,7 @@
                  "rotation":0,
                  "type":"enemy",
                  "visible":true,
-                 "width":26.7931034482759,
+                 "width":23.8,
                  "x":144,
                  "y":656
                 }],
@@ -1505,120 +1486,10 @@
          "name":"player",
          "objects":[
                 {
-                 "gid":1499,
-                 "height":19.6666666666667,
-                 "id":82,
-                  "name":"bullet_template",
-                 "opacity":1,
-                 "rotation":0,
-                 "type":"bullet_template",
-                 "visible":true,
-                 "width":19.6666666666667,
-                 "x":336,
-                 "y":32
-                }, 
-                {
-                 "gid":1500,
-                 "height":19.6666666666667,
-                 "id":83,
-                 "name":"",
-                 "opacity":1,
-                 "rotation":0,
-                 "type":"",
-                 "visible":true,
-                 "width":19.6666666666667,
-                 "x":355.666666666667,
-                 "y":32
-                }, 
-                {
-                 "gid":1501,
-                 "height":19.6666666666667,
-                 "id":84,
-                 "name":"",
-                 "opacity":1,
-                 "rotation":0,
-                 "type":"",
-                 "visible":true,
-                 "width":19.6666666666667,
-                 "x":375.333333333333,
-                 "y":32
-                }, 
-                {
-                 "gid":1502,
-                 "height":19.6666666666667,
-                 "id":85,
-                 "name":"",
-                 "opacity":1,
-                 "rotation":0,
-                 "type":"",
-                 "visible":true,
-                 "width":19.6666666666667,
-                 "x":395,
-                 "y":32
-                }, 
-                {
-                 "gid":1451,
-                 "height":19.6666666666667,
-                 "id":86,
-                  "name":"foxyInAir",
-                 "opacity":1,
-                 "properties":[
-                        {
-                         "name":"HP",
-                         "type":"int",
-                         "value":6
-                        }, 
-                        {
-                         "name":"MP",
-                         "type":"int",
-                         "value":12
-                        }, 
-                        {
-                         "name":"coins",
-                         "type":"int",
-                         "value":0
-                        }],
-                 "rotation":0,
-                 "type":"player",
-                 "visible":true,
-                 "width":19.6666666666667,
-                 "x":336,
-                 "y":51.6666666666667
-                }, 
-                {
-                 "gid":1433,
-                 "height":19.6666666666667,
-                 "id":87,
-                  "name":"foxyWalkRight",
-                 "opacity":1,
-                 "properties":[
-                        {
-                         "name":"HP",
-                         "type":"int",
-                         "value":6
-                        }, 
-                        {
-                         "name":"MP",
-                         "type":"int",
-                         "value":12
-                        }, 
-                        {
-                         "name":"coins",
-                         "type":"int",
-                         "value":0
-                        }],
-                 "rotation":0,
-                 "type":"player",
-                 "visible":true,
-                 "width":19.6666666666667,
-                 "x":336,
-                 "y":71.3333333333333
-                }, 
-                {
                  "gid":1427,
                  "height":19.6666666666667,
                  "id":88,
-                  "name":"foxyStandRight",
+                 "name":"player",
                  "opacity":1,
                  "properties":[
                         {
@@ -1642,45 +1513,6 @@
                  "width":19.6666666666667,
                  "x":16,
                  "y":80
-                }, 
-                {
-                 "gid":1506,
-                 "height":26,
-                 "id":95,
-                  "name":"marioStandRight",
-                 "opacity":1,
-                 "rotation":0,
-                 "type":"player",
-                 "visible":true,
-                 "width":26,
-                 "x":437.333333333333,
-                 "y":-35.3333333333333
-                }, 
-                {
-                 "gid":1509,
-                 "height":26,
-                 "id":96,
-                  "name":"marioWalkRight",
-                 "opacity":1,
-                 "rotation":0,
-                 "type":"player",
-                 "visible":true,
-                 "width":26,
-                 "x":541.333333333333,
-                 "y":-35.3333333333333
-                }, 
-                {
-                 "gid":1516,
-                 "height":26,
-                 "id":97,
-                  "name":"marioInAir",
-                 "opacity":1,
-                 "rotation":0,
-                 "type":"player",
-                 "visible":true,
-                 "width":26,
-                 "x":632.333333333333,
-                 "y":-35.3333333333333
                 }],
          "opacity":1,
          "type":"objectgroup",
@@ -1689,7 +1521,7 @@
          "y":0
         }],
  "nextlayerid":6,
- "nextobjectid":98,
+ "nextobjectid":99,
  "orientation":"orthogonal",
  "renderorder":"left-up",
  "tiledversion":"1.12.1",

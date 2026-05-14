@@ -20,25 +20,19 @@ import com.badlogic.gdx.graphics.g2d.SpriteBatch;
 import com.badlogic.gdx.math.Rectangle;
 import com.badlogic.gdx.utils.Array;
 
-import static com.WellDive.game.GameConfig.LEVEL_END_ZONE_HEIGHT_TILES;
-import static com.WellDive.game.GameConfig.LEVEL_END_ZONE_WIDTH_TILES;
 import static com.WellDive.util.Constants.*;
 
 public class GameWorld {
     private static final String TAG = "GameWorld";
     private static final Family BOWSER_FAMILY = Family.all(BowserComponent.class, EnemyComponent.class).get();
-    private static final float BOTTOM_TILE_TOUCH_EPSILON = 1f;
 
     private final Engine engine;
     private final MapSystem mapSystem;
     private final CameraSystem cameraSystem;
     private final Entity playerEntity;
     private final RenderSystem renderSystem;
-    private final Rectangle levelEndZone;
     private final boolean completeOnBowserDefeat;
-    private final boolean completeOnBottomTiles;
     private final boolean completeOnTaggedQuitZones;
-    private final float bottomTileCompletionY;
     private final Array<Rectangle> minimapGemBounds = new Array<>();
     private final Array<Rectangle> minimapAntBounds = new Array<>();
     private double runTimeSeconds;
@@ -48,10 +42,8 @@ public class GameWorld {
         this.engine = new Engine();
         this.mapSystem = assets.loadMap(mapName);
         this.completeOnBowserDefeat = mapName == MapName.MARIO2;
-        this.completeOnBottomTiles = mapName == MapName.MARIO;
 
         MapMetrics mapMetrics = mapSystem.getMapMetrics();
-        this.bottomTileCompletionY = mapMetrics.tileHeight + BOTTOM_TILE_TOUCH_EPSILON;
         this.completeOnTaggedQuitZones = QuitZoneSystem.hasQuitZones(
             mapSystem.getBreakableLayer(),
             mapSystem.getUnbreakableLayer()
@@ -64,13 +56,6 @@ public class GameWorld {
         );
 
         EntityFactory entityFactory = new EntityFactory(engine, mapSystem);
-
-        levelEndZone = new Rectangle(
-            0f,
-            0f,
-            mapMetrics.tileWidth * LEVEL_END_ZONE_WIDTH_TILES,
-            mapMetrics.tileHeight * LEVEL_END_ZONE_HEIGHT_TILES
-        );
 
         // System register
         engine.addSystem(new PlayerControlSystem(touchControl, collisionSystem));
@@ -147,34 +132,6 @@ public class GameWorld {
 
         if (completeOnTaggedQuitZones) {
             return;
-        }
-
-        if (completeOnBottomTiles) {
-            checkBottomTilesReached();
-            return;
-        }
-
-        checkLevelEndZone();
-    }
-
-    private void checkLevelEndZone() {
-        if (isGameOver()) {
-            return;
-        }
-
-        if (getPlayerBounds().overlaps(levelEndZone)) {
-            finishLevel();
-        }
-    }
-
-    private void checkBottomTilesReached() {
-        if (isGameOver()) {
-            return;
-        }
-
-        Rectangle playerBounds = getPlayerBounds();
-        if (playerBounds.y <= bottomTileCompletionY) {
-            finishLevel();
         }
     }
 
@@ -315,9 +272,5 @@ public class GameWorld {
             }
         }
         return minimapAntBounds;
-    }
-
-    public Rectangle getLevelEndZoneBounds() {
-        return levelEndZone;
     }
 }

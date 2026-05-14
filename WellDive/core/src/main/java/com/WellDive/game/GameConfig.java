@@ -8,7 +8,7 @@ public final class GameConfig {
 
     // Map / layer / object names
     public static final int MAP_ID = 1;
-    public static final String PLAYER_PATH = "maps/mario/mario.tmj";
+    public static final String PLAYER_PATH = "maps/downwell/player.tmj";
     public static final String MAP1_PATH = "maps/downwell/downwell.tmj";
     public static final String MAP2_PATH = "maps/mario/mario.tmj";
     public static final String MAP3_PATH = "maps/mario/mario2.tmj";

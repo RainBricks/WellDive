@@ -2,9 +2,7 @@ package com.WellDive.assets;
 
 import static com.WellDive.game.GameConfig.BULLET_TEMPLATE_NAME;
 import static com.WellDive.game.GameConfig.PLAYER_IN_AIR_OBJECT_NAME;
-import static com.WellDive.game.GameConfig.PLAYER_STAND_LEFT_OBJECT_NAME;
 import static com.WellDive.game.GameConfig.PLAYER_STAND_RIGHT_OBJECT_NAME;
-import static com.WellDive.game.GameConfig.PLAYER_WALK_LEFT_OBJECT_NAME;
 import static com.WellDive.game.GameConfig.PLAYER_WALK_RIGHT_OBJECT_NAME;
 
 import com.WellDive.ecs.components.types.PlayerName;
@@ -20,6 +18,8 @@ import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.assets.AssetManager;
 import com.badlogic.gdx.audio.Music;
 import com.badlogic.gdx.graphics.Texture;
+import com.badlogic.gdx.maps.MapLayer;
+import com.badlogic.gdx.maps.tiled.TiledMap;
 import com.badlogic.gdx.maps.tiled.TmjMapLoader;
 import com.badlogic.gdx.maps.tiled.objects.TiledMapTileMapObject;
 import com.badlogic.gdx.math.Vector2;
@@ -55,20 +55,21 @@ public class GameAssets {
 
     public void loadTemplates() {
         // This mapsystem is linked to a special map that only contains the player template
-        MapSystem playerMapSystem = new MapSystem(new TmjMapLoader().load(GameConfig.PLAYER_PATH));
+        TiledMap player = new TmjMapLoader().load(GameConfig.PLAYER_PATH);
+        MapLayer playerLayer = player.getLayers().get(GameConfig.PLAYER_LAYER_NAME);
 
         // Using the feature of Enum to load all the player templates
         for(PlayerName playerName : PlayerName.values()){
             PlayerTemplate playerTemplate = new PlayerTemplate();
-            playerTemplate.bullet = objectLoader.getMapObject(playerMapSystem.getPlayerLayer(), BULLET_TEMPLATE_NAME);
+            playerTemplate.bullet = objectLoader.getMapObject(playerLayer, BULLET_TEMPLATE_NAME);
 
-            playerTemplate.standRight = objectLoader.getMapObject(playerMapSystem.getPlayerLayer(), playerName.name().toLowerCase() + PLAYER_STAND_RIGHT_OBJECT_NAME);
+            playerTemplate.standRight = objectLoader.getMapObject(playerLayer, playerName.name().toLowerCase() + PLAYER_STAND_RIGHT_OBJECT_NAME);
             // Because of some inconsistencies between MapRenderer and our Renderer, we have to flip all left templates manually
             playerTemplate.standLeft = objectLoader.createFlippedTemplate(playerTemplate.standRight);
-            playerTemplate.walkRight = objectLoader.getMapObject(playerMapSystem.getPlayerLayer(), playerName.name().toLowerCase() + PLAYER_WALK_RIGHT_OBJECT_NAME);
+            playerTemplate.walkRight = objectLoader.getMapObject(playerLayer, playerName.name().toLowerCase() + PLAYER_WALK_RIGHT_OBJECT_NAME);
             // Same as above
             playerTemplate.walkLeft = objectLoader.createFlippedTemplate(playerTemplate.walkRight );
-            playerTemplate.inAir = objectLoader.getMapObject(playerMapSystem.getPlayerLayer(), playerName.name().toLowerCase() + PLAYER_IN_AIR_OBJECT_NAME);
+            playerTemplate.inAir = objectLoader.getMapObject(playerLayer, playerName.name().toLowerCase() + PLAYER_IN_AIR_OBJECT_NAME);
 
             playerTemplate.hp = BoundsUtils.getIntProperty(playerTemplate.standRight, "HP", 10);
             playerTemplate.mp = BoundsUtils.getIntProperty(playerTemplate.standRight, "MP", 10);
@@ -128,9 +129,9 @@ public class GameAssets {
         return mapSystem;
     }
 
-    // TODO: Rewrite this one!!!
+    // Get the position of the player placeholder
     public Vector2 loadPlayerPosition(MapSystem mapSystem) {
-        TiledMapTileMapObject playerTemplate = objectLoader.getMapObject(mapSystem.getPlayerLayer(), "foxy" + PLAYER_STAND_RIGHT_OBJECT_NAME);
+        TiledMapTileMapObject playerTemplate = objectLoader.getMapObject(mapSystem.getPlayerLayer(), "player");
         return new Vector2(playerTemplate.getX(), playerTemplate.getY());
     }
 
