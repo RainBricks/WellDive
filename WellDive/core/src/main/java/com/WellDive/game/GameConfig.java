@@ -35,12 +35,9 @@ public final class GameConfig {
     public static final float BULLET_SPEED_TILES = 12f;
     public static final float BULLET_MAX_DISTANCE_TILES = 5f;
     public static final float FIRE_INTERVAL_SECONDS = 0.12f;
-    public static final float FIRE_RECOIL_DURATION = 0.5f;
     public static final float PLAYER_INVINCIBILITY_SECONDS = 1f;
     public static final float PLAYER_RECOIL_UPWARD_FORCE = 120f; // Force applied when firing downwards
     public static final float FIREBALL_SPEED = 150f;
-    public static final float LEVEL_END_ZONE_WIDTH_TILES = 2f;
-    public static final float LEVEL_END_ZONE_HEIGHT_TILES = 2f;
 
     // Rendering
 
@@ -48,7 +45,6 @@ public final class GameConfig {
     public static final float HIT_BLINK_TIME = 0.2f;
     public static final float MOTION_STEP = 1f;
     public static final float MOTION_EPSILON = 0.0001f;
-    public static final float VISUAL_DIRECTION_THRESHOLD = 0.01f;
     public static final float GROUND_SENSOR_HEIGHT = 2f;
     public static final float GROUND_SENSOR_INSET = 2f;
     public static final float ANT_LEDGE_CHECK_DEPTH = 4f;
