@@ -1,11 +1,13 @@
 package com.WellDive.ecs.systems;
 
 import com.WellDive.ecs.components.*;
+import com.WellDive.storage.UserDataManager;
 import com.WellDive.util.BoundsUtils;
 import com.badlogic.ashley.core.ComponentMapper;
 import com.badlogic.ashley.core.Entity;
 import com.badlogic.ashley.core.Family;
 import com.badlogic.ashley.systems.IteratingSystem;
+import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.math.Intersector;
 import com.badlogic.gdx.math.Polygon;
 import com.badlogic.gdx.math.Rectangle;
@@ -80,6 +82,12 @@ public class EnemyContactSystem extends IteratingSystem {
                 eh.hp -= 1;
                 pv.vy = jumpLaunchSpeed * PLAYER_STOMP_BOUNCE_FACTOR;
                 stompResolvedThisFrame = true;
+
+                // Vibrate
+                if(UserDataManager.isVibration()){
+                    Gdx.input.vibrate(100);
+                }
+
                 return;
             }
         }
@@ -111,6 +119,11 @@ public class EnemyContactSystem extends IteratingSystem {
             float knockbackDirY = (playerCenterY < enemyCenterY) ? -1f : 1f;
             float verticalKnockback = 120f;
             pv.vy = (knockbackDirY * verticalKnockback) + (ev != null ? ev.vy * 0.5f : 0);
+
+            // Vibration
+            if(UserDataManager.isVibration()){
+                Gdx.input.vibrate(100);
+            }
         }
     }
 }

@@ -2,6 +2,7 @@ package com.WellDive.ecs.systems;
 
 import com.WellDive.ecs.components.*;
 import com.WellDive.ecs.components.types.BulletOwner;
+import com.WellDive.storage.UserDataManager;
 import com.WellDive.util.BoundsUtils;
 import com.badlogic.ashley.core.ComponentMapper;
 import com.badlogic.ashley.core.Entity;
@@ -45,6 +46,12 @@ public class WeaponSystem extends IteratingSystem {
                 // Route based on specific weapon components
                 if (fm.has(entity)) {
                     fireGun(entity, weapon, fm.get(entity), player);
+
+                    // Vibration
+                    if(UserDataManager.isVibration()){
+                        Gdx.input.vibrate(100);
+                    }
+
                 } else {
                     Gdx.app.log(TAG, "Entity wants to attack but has no specific weapon component!");
                 }

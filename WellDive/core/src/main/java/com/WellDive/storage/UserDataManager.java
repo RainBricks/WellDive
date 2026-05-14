@@ -40,6 +40,13 @@ public class UserDataManager {
         Gdx.app.log("UserDataManager", "Login info successfully saved");
     }
 
+    public static void setVibration(boolean vibration) {
+        Preferences prefs = getPrefs();
+        prefs.putBoolean("vibration", vibration);
+        prefs.flush();
+        Gdx.app.log("UserDataManager", "Vibration successfully saved");
+    }
+
     public static void clearLoginInfo() {
         Preferences prefs = getPrefs();
 
@@ -70,4 +77,5 @@ public class UserDataManager {
     public static String getPassword() { return getPrefs().getString("password", ""); }
     public static boolean isSaveUser() { return getPrefs().getBoolean("saveUser", false); }
     public static boolean isSavePass() { return getPrefs().getBoolean("savePass", false); }
+    public static boolean isVibration() { return getPrefs().getBoolean("vibration", true); }
 }

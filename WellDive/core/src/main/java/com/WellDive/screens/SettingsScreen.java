@@ -133,6 +133,14 @@ public class SettingsScreen extends BaseScreen {
         hapticCheckbox.getImage().setScaling(Scaling.fit);
         hapticCheckbox.getImageCell().size(checkboxImgSize, checkboxImgSize).padRight(checkboxImgPad);
         hapticCheckbox.setChecked(true);
+        hapticCheckbox.addListener(new ChangeListener() {
+            @Override
+            public void changed(ChangeEvent event, Actor actor) {
+                UserDataManager.setVibration(hapticCheckbox.isChecked());
+                Gdx.app.log("SettingsScreen", "Vibration changed to: " + hapticCheckbox.isChecked());
+            }
+        });
+
 
         generalTable.add(volumeLabel).align(Align.left).padBottom(padSmall).row();
         generalTable.add(volumeSlider).expandX().fillX().height(sliderHeight).padBottom(padLarge).row();
