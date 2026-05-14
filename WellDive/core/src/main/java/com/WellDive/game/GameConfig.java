@@ -7,7 +7,6 @@ public final class GameConfig {
     public static final int WORLD_HEIGHT = 480;
 
     // Map / layer / object names
-    public static final int MAP_ID = 1;
     public static final String PLAYER_PATH = "maps/downwell/player.tmj";
     public static final String MAP1_PATH = "maps/downwell/downwell.tmj";
     public static final String MAP2_PATH = "maps/mario/mario.tmj";
@@ -19,8 +18,6 @@ public final class GameConfig {
     public static final String ENEMIES_LAYER_NAME = "enemies";
     public static final String PLAYER_LAYER_NAME = "player";
     public static final String PLAYER_STAND_RIGHT_OBJECT_NAME = "StandRight";
-    public static final String PLAYER_STAND_LEFT_OBJECT_NAME = "StandLeft";
-    public static final String PLAYER_WALK_LEFT_OBJECT_NAME = "WalkLeft";
     public static final String PLAYER_WALK_RIGHT_OBJECT_NAME = "WalkRight";
     public static final String PLAYER_IN_AIR_OBJECT_NAME = "InAir";
     public static final String BULLET_TEMPLATE_NAME = "bullet_template";
@@ -48,6 +45,7 @@ public final class GameConfig {
     // Rendering
 
     // Motion / collision / gameplay helpers
+    public static final float HIT_BLINK_TIME = 0.2f;
     public static final float MOTION_STEP = 1f;
     public static final float MOTION_EPSILON = 0.0001f;
     public static final float VISUAL_DIRECTION_THRESHOLD = 0.01f;
@@ -59,8 +57,6 @@ public final class GameConfig {
     public static final float PLAYER_STOMP_BOUNCE_FACTOR = 0.45f;
     public static final float INVINCIBILITY_BLINK_RATE = 12f;
 
-    // Limits
-    public static final int MAX_ACTIVE_BULLETS = 6;
 
     // Score formula
     public static final int SCORE_BASE = 3000;

@@ -12,10 +12,11 @@ import com.badlogic.ashley.systems.IteratingSystem;
 public class TimerSystem extends IteratingSystem {
     private final ComponentMapper<HealthComponent> hm = ComponentMapper.getFor(HealthComponent.class);
     private final ComponentMapper<WeaponComponent> wm = ComponentMapper.getFor(WeaponComponent.class);
+    private final ComponentMapper<HitBlinkComponent> hbm = ComponentMapper.getFor(HitBlinkComponent.class);
 
     public TimerSystem() {
         // Match entities that have any of these time-based components
-        super(Family.one(HealthComponent.class, WeaponComponent.class, StateComponent.class).get());
+        super(Family.one(HealthComponent.class, WeaponComponent.class).get());
     }
 
     @Override
@@ -39,6 +40,15 @@ public class TimerSystem extends IteratingSystem {
             if (weapon.recoilTimeRemaining > 0) {
                 weapon.recoilTimeRemaining -= deltaTime;
                 if (weapon.recoilTimeRemaining < 0) weapon.recoilTimeRemaining = 0;
+            }
+        }
+
+        // Update hit blink timers
+        if(hbm.has(entity)){
+            HitBlinkComponent hitBlink = hbm.get(entity);
+            if(hitBlink.blinkTimer > 0){
+                hitBlink.blinkTimer -= deltaTime;
+                if(hitBlink.blinkTimer < 0) hitBlink.blinkTimer = 0;
             }
         }
     }

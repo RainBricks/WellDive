@@ -1,6 +1,7 @@
 package com.WellDive.ecs.systems;
 
 import com.WellDive.ecs.components.*;
+import com.WellDive.game.GameConfig;
 import com.WellDive.storage.UserDataManager;
 import com.WellDive.util.BoundsUtils;
 import com.badlogic.ashley.core.ComponentMapper;
@@ -82,6 +83,9 @@ public class EnemyContactSystem extends IteratingSystem {
                 eh.hp -= 1;
                 pv.vy = jumpLaunchSpeed * PLAYER_STOMP_BOUNCE_FACTOR;
                 stompResolvedThisFrame = true;
+
+                HitBlinkComponent hbc = enemyEntity.getComponent(HitBlinkComponent.class);
+                if(hbc != null)hbc.blinkTimer = GameConfig.HIT_BLINK_TIME;
 
                 // Vibrate
                 if(UserDataManager.isVibration()){

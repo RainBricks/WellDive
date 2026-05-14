@@ -21,7 +21,7 @@ public class RenderSystem extends IteratingSystem {
     private final ComponentMapper<StateComponent> sm = ComponentMapper.getFor(StateComponent.class);
     private final ComponentMapper<CollisionComponent> cm = ComponentMapper.getFor(CollisionComponent.class);
     private final ComponentMapper<HealthComponent> hm = ComponentMapper.getFor(HealthComponent.class);
-
+    private final ComponentMapper<HitBlinkComponent> hbm = ComponentMapper.getFor(HitBlinkComponent.class);
     private final SpriteBatch batch;
 
     public RenderSystem(SpriteBatch batch) {
@@ -56,6 +56,7 @@ public class RenderSystem extends IteratingSystem {
         StateComponent state = sm.get(entity);
         CollisionComponent collision = cm.get(entity);
         HealthComponent health = hm.get(entity);
+        HitBlinkComponent blink = hbm.get(entity);
 
         // Handle Invincibility Blinking
         if (health != null && shouldHideForBlink(health.invincibilityRemaining)) {
@@ -70,6 +71,10 @@ public class RenderSystem extends IteratingSystem {
         float drawWidth = collision.width;
         float drawHeight = collision.height;
 
+        if(blink != null && blink.blinkTimer > 0) {
+            batch.setColor(1f, 0.3f, 0.3f, 1f);
+        }
+
         batch.draw(
             template.getTile().getTextureRegion(),
             drawX,
@@ -77,6 +82,7 @@ public class RenderSystem extends IteratingSystem {
             drawWidth,
             drawHeight
         );
+        batch.setColor(com.badlogic.gdx.graphics.Color.WHITE);
     }
 
     private boolean shouldHideForBlink(float invincibilityRemaining) {

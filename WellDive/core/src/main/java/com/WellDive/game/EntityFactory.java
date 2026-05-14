@@ -295,6 +295,7 @@ public class EntityFactory {
         bowser.add(new VelocityComponent());
         bowser.add(new GravityComponent());
         bowser.add(new BowserComponent());
+        bowser.add(new HitBlinkComponent());
 
         StateComponent sc = new StateComponent();
         sc.visualState = VisualState.WALK;

@@ -1,5 +1,7 @@
 package com.WellDive.ecs.systems;
 
+import com.WellDive.game.GameConfig;
+
 import com.WellDive.ecs.components.*;
 import com.WellDive.ecs.components.types.BulletOwner;
 import com.WellDive.game.map.TileHit;
@@ -74,8 +76,10 @@ public class BulletCollisionSystem extends IteratingSystem {
 
                 if (Intersector.overlapConvexPolygons(currentBulletWorldPoly, enemyHitPoly)) {
                     HealthComponent eh = hm.get(enemyEntity);
+                    HitBlinkComponent hbc = enemyEntity.getComponent(HitBlinkComponent.class);
                     enemy.lastDamageSource = EnemyComponent.DamageSource.SHOT;
                     eh.hp -= 1;
+                    if(hbc != null)hbc.blinkTimer = GameConfig.HIT_BLINK_TIME;
                     getEngine().removeEntity(bulletEntity);
                     return;
                 }
