@@ -6,6 +6,7 @@ import com.WellDive.ecs.components.*;
 import com.WellDive.game.map.MapMetrics;
 import com.WellDive.game.state.VisualState;
 import com.WellDive.game.template.BowserTemplate;
+import com.WellDive.game.template.EnemyTemplate;
 import com.WellDive.game.template.PlayerTemplate;
 import com.WellDive.systems.MapSystem;
 import com.WellDive.util.BoundsUtils;
@@ -102,22 +103,28 @@ public class EntityFactory {
         return player;
     }
 
-    public void createAnt(TiledMapTileMapObject enemyTemplate) {
+    public void createAnt(EnemyTemplate enemyTemplate) {
         Entity ant = engine.createEntity();
 
         VisualComponent vc = new VisualComponent();
-        vc.standRightTemplate = enemyTemplate;
+        vc.standRightTemplate = enemyTemplate.walkRight;
+        vc.walkLeftTemplate = enemyTemplate.walkLeft;
+        vc.walkRightTemplate = enemyTemplate.walkRight;
         ant.add(vc);
 
-        CollisionComponent cc = new CollisionComponent();
-        cc.width = BoundsUtils.getObjectWidth(enemyTemplate);
-        cc.height = BoundsUtils.getObjectHeight(enemyTemplate);
+        StateComponent sc = new StateComponent();
+        sc.visualState = VisualState.WALK;
+        ant.add(sc);
 
-        Polygon top = BoundsUtils.getNamedLocalPolygon(enemyTemplate.getTile(), cc.width, cc.height, "top");
-        Polygon bottom = BoundsUtils.getNamedLocalPolygon(enemyTemplate.getTile(), cc.width, cc.height, "bottom");
+        CollisionComponent cc = new CollisionComponent();
+        cc.width = BoundsUtils.getObjectWidth(vc.standRightTemplate);
+        cc.height = BoundsUtils.getObjectHeight(vc.standRightTemplate);
+
+        Polygon top = BoundsUtils.getNamedLocalPolygon(vc.standRightTemplate.getTile(), cc.width, cc.height, "top");
+        Polygon bottom = BoundsUtils.getNamedLocalPolygon(vc.standRightTemplate.getTile(), cc.width, cc.height, "bottom");
 
         if (bottom == null) {
-            bottom = BoundsUtils.getCombinedLocalPolygon(enemyTemplate.getTile(), cc.width, cc.height);
+            bottom = BoundsUtils.getCombinedLocalPolygon(vc.standRightTemplate.getTile(), cc.width, cc.height);
         }
         if (top == null) {
             top = BoundsUtils.createRectanglePolygon(0, cc.height * 0.55f, cc.width, cc.height * 0.45f);
@@ -139,18 +146,18 @@ public class EntityFactory {
         ant.add(enemy);
 
         TransformComponent tc = new TransformComponent();
-        tc.x = enemyTemplate.getX();
-        tc.y = enemyTemplate.getY();
-        tc.setFacingLeft(enemyTemplate.isFlipHorizontally());
+        tc.x = vc.standRightTemplate.getX();
+        tc.y = vc.standRightTemplate.getY();
+        tc.setFacingLeft(true);// Facing left by default
         ant.add(tc);
 
         HealthComponent hc = new HealthComponent();
-        hc.hp = 1;
-        hc.maxHp = 1;
+        hc.hp = enemyTemplate.hp;
+        hc.maxHp = hc.hp;
         ant.add(hc);
 
         CoinComponent coic = new CoinComponent();
-        coic.value = 5;
+        coic.value = enemyTemplate.coins;
         ant.add(coic);
 
         ant.add(new VelocityComponent());

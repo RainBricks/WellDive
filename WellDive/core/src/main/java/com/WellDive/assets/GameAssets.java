@@ -9,6 +9,7 @@ import com.WellDive.ecs.components.types.PlayerName;
 import com.WellDive.game.GameConfig;
 import com.WellDive.ecs.components.types.MapName;
 import com.WellDive.game.template.BowserTemplate;
+import com.WellDive.game.template.EnemyTemplate;
 import com.WellDive.game.template.PlayerTemplate;
 import com.WellDive.systems.MapSystem;
 import com.WellDive.systems.ObjectLoader;
@@ -32,7 +33,7 @@ public class GameAssets {
     private final ObjectLoader objectLoader = new ObjectLoader();
     private MapSystem mapSystem;
     private final Array<PlayerTemplate> playerTemplates = new Array<>();
-    private Array<TiledMapTileMapObject> loadedAnts;
+    private Array<EnemyTemplate> loadedAnts;
     private Array<TiledMapTileMapObject> loadedBombs;
     private Array<TiledMapTileMapObject> loadedFireballs;
     private BowserTemplate loadedBowser;
@@ -54,7 +55,7 @@ public class GameAssets {
     }
 
     public void loadTemplates() {
-        // This mapsystem is linked to a special map that only contains the player template
+        // This map is a special map that only contains the player templates
         TiledMap player = new TmjMapLoader().load(GameConfig.PLAYER_PATH);
         MapLayer playerLayer = player.getLayers().get(GameConfig.PLAYER_LAYER_NAME);
 
@@ -97,7 +98,10 @@ public class GameAssets {
 
         // Load enemies
         // Ant
-        loadedAnts = objectLoader.getObjects(mapSystem.getEnemiesLayer(), "ant", "enemy");
+        loadedAnts = new Array<>();
+        objectLoader.getObjects(mapSystem.getEnemiesLayer(), "ant", "enemy").forEach(enemyObject -> {
+            loadedAnts.add(loadEnemyTemplate(enemyObject));
+        });
 
         // Bomb
         loadedBombs = objectLoader.getObjects(mapSystem.getEnemiesLayer(), "bomb", "enemy");
@@ -152,6 +156,15 @@ public class GameAssets {
         }
     }
 
+    private EnemyTemplate loadEnemyTemplate(TiledMapTileMapObject enemyObject) {
+        EnemyTemplate template = new EnemyTemplate();
+        template.walkLeft = objectLoader.getMapObject(mapSystem.getEnemiesLayer(), "ant");
+        template.walkRight = objectLoader.createFlippedTemplate(template.walkLeft);
+        template.hp = BoundsUtils.getIntProperty(template.walkLeft, "HP", 1);
+        template.coins = BoundsUtils.getIntProperty(template.walkLeft, "coins", 1);
+        return template;
+    }
+
     // Getters
     public Skin getUiSkin() {
         return assetManager.get(Constants.LOGIN_UI_SKIN_PATH, Skin.class);
@@ -173,7 +186,7 @@ public class GameAssets {
         return assetManager.get(Constants.JUMP_HEART_PATH, Texture.class);
     }
 
-    public Array<TiledMapTileMapObject> getLoadedAnts() {
+    public Array<EnemyTemplate> getLoadedAnts() {
         return loadedAnts;
     }
     public Array<TiledMapTileMapObject> getLoadedBombs() {

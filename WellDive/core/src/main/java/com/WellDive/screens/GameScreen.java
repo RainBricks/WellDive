@@ -55,8 +55,8 @@ public class GameScreen extends BaseScreen {
     }
 
     private void restartGame() {
-        game.setScreen(new GameScreen(game, mapName, playerName));
         dispose();
+        game.setScreen(new GameScreen(game, mapName, playerName));
     }
 
     private void returnToMainMenu() {

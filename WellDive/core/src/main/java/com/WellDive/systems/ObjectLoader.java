@@ -1,5 +1,6 @@
 package com.WellDive.systems;
 
+import com.WellDive.util.BoundsUtils;
 import com.badlogic.gdx.graphics.g2d.TextureRegion;
 import com.badlogic.gdx.maps.MapLayer;
 import com.badlogic.gdx.maps.MapObject;
@@ -7,6 +8,7 @@ import com.badlogic.gdx.maps.tiled.TiledMapTile;
 import com.badlogic.gdx.maps.tiled.objects.TiledMapTileMapObject;
 import com.badlogic.gdx.maps.tiled.tiles.AnimatedTiledMapTile;
 import com.badlogic.gdx.maps.tiled.tiles.StaticTiledMapTile;
+import com.badlogic.gdx.math.Polygon;
 import com.badlogic.gdx.utils.Array;
 import com.badlogic.gdx.utils.IntArray;
 
@@ -46,10 +48,21 @@ public class ObjectLoader {
         flippedObject.setName(original.getName() + "_Left");
         flippedObject.setX(original.getX());
         flippedObject.setY(original.getY());
+
         flippedObject.getProperties().putAll(original.getProperties());
+
+        if (original.getProperties().containsKey("cb")) {
+            Polygon originalPoly = (Polygon) original.getProperties().get("cb");
+
+            float textureWidth = original.getTile().getTextureRegion().getRegionWidth();
+
+            Polygon flippedPoly = BoundsUtils.flipPolygonHorizontally(originalPoly, textureWidth);
+
+            flippedObject.getProperties().put("cb", flippedPoly);
+        }
+
         return flippedObject;
     }
-
     private TiledMapTile createFlippedTile(TiledMapTile originalTile) {
         if (originalTile instanceof AnimatedTiledMapTile animatedTile) {
             StaticTiledMapTile[] originalFrames = animatedTile.getFrameTiles();

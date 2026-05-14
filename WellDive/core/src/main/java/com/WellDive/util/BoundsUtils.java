@@ -73,6 +73,27 @@ public final class BoundsUtils {
         });
     }
 
+    /**
+        Flip polygon
+     */
+    public static Polygon flipPolygonHorizontally(Polygon original, float spriteWidth) {
+        float[] vertices = original.getVertices();
+        float[] flippedVertices = new float[vertices.length];
+
+        int j = 0;
+        for (int i = vertices.length - 2; i >= 0; i -= 2) {
+            float x = vertices[i];
+            float y = vertices[i + 1];
+
+            flippedVertices[j] = spriteWidth - x;
+            flippedVertices[j + 1] = y;
+
+            j += 2;
+        }
+
+        return new Polygon(flippedVertices);
+    }
+
     public static float getObjectWidth(TiledMapTileMapObject object) {
         return getFloatProperty(object, "width", object.getTile().getTextureRegion().getRegionWidth());
     }
