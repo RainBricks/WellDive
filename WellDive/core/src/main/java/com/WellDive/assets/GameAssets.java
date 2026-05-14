@@ -18,6 +18,7 @@ import com.WellDive.util.BoundsUtils;
 import com.WellDive.util.Constants;
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.assets.AssetManager;
+import com.badlogic.gdx.audio.Music;
 import com.badlogic.gdx.graphics.Texture;
 import com.badlogic.gdx.maps.tiled.TmjMapLoader;
 import com.badlogic.gdx.maps.tiled.objects.TiledMapTileMapObject;
@@ -36,6 +37,7 @@ public class GameAssets {
     private Array<TiledMapTileMapObject> loadedFireballs;
     private BowserTemplate loadedBowser;
     private Array<TiledMapTileMapObject> loadedGems;
+    private Music gameBackgroundMusic;
 
 
     // Load assets
@@ -62,10 +64,10 @@ public class GameAssets {
 
             playerTemplate.standRight = objectLoader.getMapObject(playerMapSystem.getPlayerLayer(), playerName.name().toLowerCase() + PLAYER_STAND_RIGHT_OBJECT_NAME);
             // Because of some inconsistencies between MapRenderer and our Renderer, we have to flip all left templates manually
-            playerTemplate.standLeft = objectLoader.createFlippedTemplate(playerTemplate.standRight);
+            playerTemplate.standLeft = objectLoader.createFlippedTemplate(objectLoader.getMapObject(playerMapSystem.getPlayerLayer(), playerName.name().toLowerCase() + PLAYER_STAND_LEFT_OBJECT_NAME));
             playerTemplate.walkRight = objectLoader.getMapObject(playerMapSystem.getPlayerLayer(), playerName.name().toLowerCase() + PLAYER_WALK_RIGHT_OBJECT_NAME);
             // Same as above
-            playerTemplate.walkLeft = objectLoader.createFlippedTemplate(playerTemplate.walkRight);
+            playerTemplate.walkLeft = objectLoader.createFlippedTemplate(objectLoader.getMapObject(playerMapSystem.getPlayerLayer(), playerName.name().toLowerCase() + PLAYER_WALK_LEFT_OBJECT_NAME));
             playerTemplate.inAir = objectLoader.getMapObject(playerMapSystem.getPlayerLayer(), playerName.name().toLowerCase() + PLAYER_IN_AIR_OBJECT_NAME);
 
             playerTemplate.hp = BoundsUtils.getIntProperty(playerTemplate.standRight, "HP", 10);
@@ -87,6 +89,10 @@ public class GameAssets {
             case MARIO2 -> mapSystem = new MapSystem(new TmjMapLoader().load(GameConfig.MAP3_PATH));
             case KONOHA -> mapSystem = new MapSystem(new TmjMapLoader().load(GameConfig.MAP4_PATH));
         }
+
+        String bgmPath = "sounds/" + mapName.name().toLowerCase() + ".mp3";
+
+        loadMapMusic(bgmPath);
 
         // Load enemies
         // Ant
@@ -126,6 +132,23 @@ public class GameAssets {
     public Vector2 loadPlayerPosition(MapSystem mapSystem) {
         TiledMapTileMapObject playerTemplate = objectLoader.getMapObject(mapSystem.getPlayerLayer(), "foxy" + PLAYER_STAND_RIGHT_OBJECT_NAME);
         return new Vector2(playerTemplate.getX(), playerTemplate.getY());
+    }
+
+    private void loadMapMusic(String bgmPath) {
+        if (gameBackgroundMusic != null) {
+            gameBackgroundMusic.stop();
+            gameBackgroundMusic.dispose();
+            gameBackgroundMusic = null;
+        }
+
+        if (bgmPath != null && !bgmPath.isEmpty()) {
+            try {
+                gameBackgroundMusic = Gdx.audio.newMusic(Gdx.files.internal(bgmPath));
+                gameBackgroundMusic.setLooping(true);
+            } catch (Exception e) {
+                Gdx.app.error("GameAssets", "BGM file not found at: " + bgmPath);
+            }
+        }
     }
 
     // Getters
@@ -170,8 +193,16 @@ public class GameAssets {
         return playerTemplates.get(playerName.ordinal());
     }
 
+    public Music getGameBackgroundMusic() {
+        return gameBackgroundMusic;
+    }
+
 
     public void dispose() {
         assetManager.dispose();
+        if (gameBackgroundMusic != null) {
+            gameBackgroundMusic.dispose();
+            gameBackgroundMusic = null;
+        }
     }
 }
