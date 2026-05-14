@@ -14128,6 +14128,19 @@
         }, 
         {
          "id":602,
+         "class":"quitZone",
+         "type":"quitZone",
+         "properties":[
+                {
+                 "name":"quitZone",
+                 "type":"bool",
+                 "value":true
+                }, 
+                {
+                 "name":"tag",
+                 "type":"string",
+                 "value":"quitZone"
+                }],
          "objectgroup":
             {
              "draworder":"index",
@@ -14154,6 +14167,19 @@
         }, 
         {
          "id":603,
+         "class":"quitZone",
+         "type":"quitZone",
+         "properties":[
+                {
+                 "name":"quitZone",
+                 "type":"bool",
+                 "value":true
+                }, 
+                {
+                 "name":"tag",
+                 "type":"string",
+                 "value":"quitZone"
+                }],
          "objectgroup":
             {
              "draworder":"index",
