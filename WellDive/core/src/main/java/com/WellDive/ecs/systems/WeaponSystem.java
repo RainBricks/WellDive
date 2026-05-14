@@ -69,15 +69,26 @@ public class WeaponSystem extends IteratingSystem {
         CollisionComponent sc = cm.get(shooter);
         VelocityComponent sv = vm.get(shooter);
 
-        // Calculate spawn position
+
         Polygon pPoly = BoundsUtils.getWorldPolygon(st.x, st.y, sc.localPolygon);
         Rectangle pBounds = pPoly.getBoundingRectangle();
 
-        float bulletWidth = firearm.bulletTemplate.getTile().getTextureRegion().getRegionWidth();
-        float bulletHeight = firearm.bulletTemplate.getTile().getTextureRegion().getRegionHeight();
 
-        float spawnX = pBounds.x + pBounds.width * 0.5f - bulletWidth * 0.5f;
-        float spawnY = pBounds.y - bulletHeight - BULLET_SPAWN_OFFSET;
+        float bulletTextureWidth = firearm.bulletTemplate.getTile().getTextureRegion().getRegionWidth();
+        float bulletTextureHeight = firearm.bulletTemplate.getTile().getTextureRegion().getRegionHeight();
+
+
+        Polygon bulletLocalPoly = BoundsUtils.getNamedLocalPolygon(firearm.bulletTemplate.getTile(), bulletTextureWidth, bulletTextureHeight, "cb");
+        Rectangle bulletPolyBounds = bulletLocalPoly.getBoundingRectangle();
+
+
+        float playerCenterX = pBounds.x + pBounds.width * 0.5f;
+
+
+        float spawnX = playerCenterX - (bulletPolyBounds.x + bulletPolyBounds.width * 0.5f);
+
+
+        float spawnY = pBounds.y - bulletTextureHeight - BULLET_SPAWN_OFFSET;
 
         // Create Bullet Entity
         Entity bullet = getEngine().createEntity();
@@ -97,9 +108,11 @@ public class WeaponSystem extends IteratingSystem {
         bullet.add(bvc);
 
         CollisionComponent bcc = new CollisionComponent();
-        bcc.width = bulletWidth;
-        bcc.height = bulletHeight;
-        bcc.localPolygon = BoundsUtils.getCombinedLocalPolygon(firearm.bulletTemplate.getTile(), bulletWidth, bulletHeight);
+
+        bcc.width = bulletTextureWidth;
+        bcc.height = bulletTextureHeight;
+
+        bcc.localPolygon = bulletLocalPoly;
         bullet.add(bcc);
 
         VisualComponent bvic = new VisualComponent();

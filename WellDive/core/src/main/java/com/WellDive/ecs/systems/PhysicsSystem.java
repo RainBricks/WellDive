@@ -1,5 +1,6 @@
 package com.WellDive.ecs.systems;
 
+import com.WellDive.ecs.components.BulletComponent;
 import com.WellDive.ecs.components.CollisionComponent;
 import com.WellDive.ecs.components.GravityComponent;
 import com.WellDive.ecs.components.TransformComponent;
@@ -26,7 +27,7 @@ public class PhysicsSystem extends IteratingSystem {
     private float maxFallSpeed;
 
     public PhysicsSystem(CollisionSystem collisionSystem, float gravity, float maxFallSpeed) {
-        super(Family.all(TransformComponent.class, VelocityComponent.class, CollisionComponent.class).get());
+        super(Family.all(TransformComponent.class, VelocityComponent.class, CollisionComponent.class).exclude(BulletComponent.class).get());
         this.collisionSystem = collisionSystem;
         this.gravity = gravity;
         this.maxFallSpeed = maxFallSpeed;
@@ -80,7 +81,7 @@ public class PhysicsSystem extends IteratingSystem {
                     );
 
                     if (!collisionSystem.collidesWithTerrain(testPolygon)) {
-                        transform.y += climbY; // 【修复Bug 1】：真正把你的人往上提
+                        transform.y += climbY;
                         climbed = true;
                         break;
                     }
