@@ -113,6 +113,45 @@
                  "width":20.5,
                  "x":431.428280623082,
                  "y":150.0193720557
+                }, 
+                {
+                 "gid":91,
+                 "height":14,
+                 "id":8,
+                 "name":"narutoStandRight",
+                 "opacity":1,
+                 "rotation":0,
+                 "type":"player",
+                 "visible":true,
+                 "width":14,
+                 "x":336.333333333667,
+                 "y":273.999999999667
+                }, 
+                {
+                 "gid":95,
+                 "height":14,
+                 "id":9,
+                 "name":"narutoWalkRight",
+                 "opacity":1,
+                 "rotation":0,
+                 "type":"player",
+                 "visible":true,
+                 "width":14,
+                 "x":394.333333333667,
+                 "y":274.666666666333
+                }, 
+                {
+                 "gid":101,
+                 "height":14,
+                 "id":10,
+                 "name":"narutoInAir",
+                 "opacity":1,
+                 "rotation":0,
+                 "type":"player",
+                 "visible":true,
+                 "width":14,
+                 "x":443.666666667,
+                 "y":275.666666666333
                 }],
          "opacity":1,
          "type":"objectgroup",
@@ -121,7 +160,7 @@
          "y":0
         }],
  "nextlayerid":5,
- "nextobjectid":8,
+ "nextobjectid":11,
  "orientation":"orthogonal",
  "renderorder":"right-down",
  "tiledversion":"1.12.1",
@@ -138,6 +177,10 @@
         {
          "firstgid":19,
          "source":"foxy.tsj"
+        }, 
+        {
+         "firstgid":91,
+         "source":"..\/konoha\/naruto.tsj"
         }],
  "tilewidth":32,
  "type":"map",
