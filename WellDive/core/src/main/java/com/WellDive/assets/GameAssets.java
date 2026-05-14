@@ -34,7 +34,7 @@ public class GameAssets {
     private MapSystem mapSystem;
     private final Array<PlayerTemplate> playerTemplates = new Array<>();
     private Array<EnemyTemplate> loadedAnts;
-    private Array<TiledMapTileMapObject> loadedBombs;
+    private Array<EnemyTemplate> loadedBombs;
     private Array<TiledMapTileMapObject> loadedFireballs;
     private BowserTemplate loadedBowser;
     private Array<TiledMapTileMapObject> loadedGems;
@@ -100,11 +100,22 @@ public class GameAssets {
         // Ant
         loadedAnts = new Array<>();
         objectLoader.getObjects(mapSystem.getEnemiesLayer(), "ant", "enemy").forEach(enemyObject -> {
-            loadedAnts.add(loadEnemyTemplate(enemyObject));
+            EnemyTemplate template = new EnemyTemplate();
+            template.walkLeft = enemyObject;
+            template.walkRight = objectLoader.createFlippedTemplate(template.walkLeft);
+            template.hp = BoundsUtils.getIntProperty(template.walkLeft, "HP", 1);
+            template.coins = BoundsUtils.getIntProperty(template.walkLeft, "coins", 1);
+            loadedAnts.add(template);
         });
 
         // Bomb
-        loadedBombs = objectLoader.getObjects(mapSystem.getEnemiesLayer(), "bomb", "enemy");
+        loadedBombs = new Array<>();
+        objectLoader.getObjects(mapSystem.getEnemiesLayer(), "bomb", "enemy").forEach(enemyObject -> {
+            EnemyTemplate template = new EnemyTemplate();
+            template.walkLeft = enemyObject;
+            template.walkRight = objectLoader.createFlippedTemplate(template.walkLeft);
+            loadedBombs.add(template);
+        });
 
         // Fireball
         loadedFireballs = objectLoader.getObjects(mapSystem.getEnemiesLayer(), "fireball", "enemy");
@@ -156,15 +167,6 @@ public class GameAssets {
         }
     }
 
-    private EnemyTemplate loadEnemyTemplate(TiledMapTileMapObject enemyObject) {
-        EnemyTemplate template = new EnemyTemplate();
-        template.walkLeft = objectLoader.getMapObject(mapSystem.getEnemiesLayer(), "ant");
-        template.walkRight = objectLoader.createFlippedTemplate(template.walkLeft);
-        template.hp = BoundsUtils.getIntProperty(template.walkLeft, "HP", 1);
-        template.coins = BoundsUtils.getIntProperty(template.walkLeft, "coins", 1);
-        return template;
-    }
-
     // Getters
     public Skin getUiSkin() {
         return assetManager.get(Constants.LOGIN_UI_SKIN_PATH, Skin.class);
@@ -189,7 +191,7 @@ public class GameAssets {
     public Array<EnemyTemplate> getLoadedAnts() {
         return loadedAnts;
     }
-    public Array<TiledMapTileMapObject> getLoadedBombs() {
+    public Array<EnemyTemplate> getLoadedBombs() {
         return loadedBombs;
     }
     public Array<TiledMapTileMapObject> getLoadedFireballs() {

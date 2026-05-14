@@ -79,7 +79,7 @@ public class EntityFactory {
         CollisionComponent cc = new CollisionComponent();
         cc.width = playerTemplate.width;
         cc.height = playerTemplate.height;
-        cc.localPolygon = BoundsUtils.getCombinedLocalPolygon(playerTemplate.standRight.getTile(), playerTemplate.width, playerTemplate.height);
+        cc.localPolygon = BoundsUtils.getNamedLocalPolygon(playerTemplate.standRight.getTile(), playerTemplate.width, playerTemplate.height,"cb");
         player.add(cc);
 
         // Hitbox for hit detection
@@ -117,14 +117,14 @@ public class EntityFactory {
         ant.add(sc);
 
         CollisionComponent cc = new CollisionComponent();
-        cc.width = BoundsUtils.getObjectWidth(vc.standRightTemplate);
-        cc.height = BoundsUtils.getObjectHeight(vc.standRightTemplate);
+        cc.width = BoundsUtils.getObjectWidth(vc.walkLeftTemplate);
+        cc.height = BoundsUtils.getObjectHeight(vc.walkLeftTemplate);
 
-        Polygon top = BoundsUtils.getNamedLocalPolygon(vc.standRightTemplate.getTile(), cc.width, cc.height, "top");
-        Polygon bottom = BoundsUtils.getNamedLocalPolygon(vc.standRightTemplate.getTile(), cc.width, cc.height, "bottom");
+        Polygon top = BoundsUtils.getNamedLocalPolygon(vc.walkLeftTemplate.getTile(), cc.width, cc.height, "top");
+        Polygon bottom = BoundsUtils.getNamedLocalPolygon(vc.walkLeftTemplate.getTile(), cc.width, cc.height, "bottom");
 
         if (bottom == null) {
-            bottom = BoundsUtils.getCombinedLocalPolygon(vc.standRightTemplate.getTile(), cc.width, cc.height);
+            bottom = BoundsUtils.getCombinedLocalPolygon(vc.walkLeftTemplate.getTile(), cc.width, cc.height);
         }
         if (top == null) {
             top = BoundsUtils.createRectanglePolygon(0, cc.height * 0.55f, cc.width, cc.height * 0.45f);
@@ -146,8 +146,8 @@ public class EntityFactory {
         ant.add(enemy);
 
         TransformComponent tc = new TransformComponent();
-        tc.x = vc.standRightTemplate.getX();
-        tc.y = vc.standRightTemplate.getY();
+        tc.x = vc.walkLeftTemplate.getX();
+        tc.y = vc.walkLeftTemplate.getY();
         tc.setFacingLeft(true);// Facing left by default
         ant.add(tc);
 
@@ -167,21 +167,27 @@ public class EntityFactory {
         engine.addEntity(ant);
     }
 
-    public void createBomb(TiledMapTileMapObject enemyTemplate) {
+    public void createBomb(EnemyTemplate enemyTemplate) {
         Entity bomb = engine.createEntity();
 
         VisualComponent vc = new VisualComponent();
-        vc.standRightTemplate = enemyTemplate;
+        vc.standRightTemplate = enemyTemplate.walkRight;
+        vc.walkLeftTemplate = enemyTemplate.walkLeft;
+        vc.walkRightTemplate = enemyTemplate.walkRight;
         bomb.add(vc);
 
+        StateComponent sc = new StateComponent();
+        sc.visualState = VisualState.WALK;
+        bomb.add(sc);
+
         CollisionComponent cc = new CollisionComponent();
-        cc.width = BoundsUtils.getObjectWidth(enemyTemplate);
-        cc.height = BoundsUtils.getObjectHeight(enemyTemplate);
+        cc.width = BoundsUtils.getObjectWidth(vc.walkLeftTemplate);
+        cc.height = BoundsUtils.getObjectHeight(vc.walkLeftTemplate);
 
-        Polygon body1 = BoundsUtils.getNamedLocalPolygon(enemyTemplate.getTile(), cc.width, cc.height, "body1");
-        Polygon body2 = BoundsUtils.getNamedLocalPolygon(enemyTemplate.getTile(), cc.width, cc.height, "body2");
+        Polygon body1 = BoundsUtils.getNamedLocalPolygon(vc.walkLeftTemplate.getTile(), cc.width, cc.height, "body1");
+        Polygon body2 = BoundsUtils.getNamedLocalPolygon(vc.walkLeftTemplate.getTile(), cc.width, cc.height, "body2");
 
-        if (body1 == null) body1 = BoundsUtils.getCombinedLocalPolygon(enemyTemplate.getTile(), cc.width, cc.height);
+        if (body1 == null) body1 = BoundsUtils.getCombinedLocalPolygon(vc.walkLeftTemplate.getTile(), cc.width, cc.height);
         if (body2 == null) body2 = BoundsUtils.createRectanglePolygon(0, cc.height * 0.55f, cc.width, cc.height * 0.45f);
 
         cc.localPolygon = BoundsUtils.getBoundingBoxPolygon(body1, body2);
@@ -199,8 +205,8 @@ public class EntityFactory {
         bomb.add(enemy);
 
         TransformComponent tc = new TransformComponent();
-        tc.x = enemyTemplate.getX();
-        tc.y = enemyTemplate.getY();
+        tc.x = vc.walkLeftTemplate.getX();
+        tc.y = vc.walkLeftTemplate.getY();
         tc.setFacingLeft(true);// Facing left by default
         bomb.add(tc);
 
