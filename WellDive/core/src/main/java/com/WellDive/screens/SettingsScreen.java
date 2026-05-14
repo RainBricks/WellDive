@@ -119,10 +119,11 @@ public class SettingsScreen extends BaseScreen {
             style.knobDown.setMinHeight(60f);
         }
 
-        volumeSlider.setValue(50f);
+        volumeSlider.setValue(UserDataManager.getVolume() * 100);
         volumeSlider.addListener(new ChangeListener() {
             @Override
             public void changed(ChangeEvent event, Actor actor) {
+                UserDataManager.setVolume(volumeSlider.getValue()/100);
                 Gdx.app.log("SettingsScreen", "Volume changed to: " + volumeSlider.getValue());
             }
         });
@@ -132,7 +133,7 @@ public class SettingsScreen extends BaseScreen {
         hapticCheckbox.getLabel().setFontScale(2.5f);
         hapticCheckbox.getImage().setScaling(Scaling.fit);
         hapticCheckbox.getImageCell().size(checkboxImgSize, checkboxImgSize).padRight(checkboxImgPad);
-        hapticCheckbox.setChecked(true);
+        hapticCheckbox.setChecked(UserDataManager.isVibration());
         hapticCheckbox.addListener(new ChangeListener() {
             @Override
             public void changed(ChangeEvent event, Actor actor) {

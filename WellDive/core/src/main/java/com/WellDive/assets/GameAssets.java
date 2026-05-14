@@ -18,6 +18,7 @@ import com.WellDive.util.BoundsUtils;
 import com.WellDive.util.Constants;
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.assets.AssetManager;
+import com.badlogic.gdx.audio.Music;
 import com.badlogic.gdx.graphics.Texture;
 import com.badlogic.gdx.maps.tiled.TmjMapLoader;
 import com.badlogic.gdx.maps.tiled.objects.TiledMapTileMapObject;
@@ -36,6 +37,7 @@ public class GameAssets {
     private Array<TiledMapTileMapObject> loadedFireballs;
     private BowserTemplate loadedBowser;
     private Array<TiledMapTileMapObject> loadedGems;
+    private Music gameBackgroundMusic;
 
 
     // Load assets
@@ -88,6 +90,10 @@ public class GameAssets {
             case KONOHA -> mapSystem = new MapSystem(new TmjMapLoader().load(GameConfig.MAP4_PATH));
         }
 
+        String bgmPath = "sounds/" + mapName.name().toLowerCase() + ".mp3";
+
+        loadMapMusic(bgmPath);
+
         // Load enemies
         // Ant
         loadedAnts = objectLoader.getObjects(mapSystem.getEnemiesLayer(), "ant", "enemy");
@@ -126,6 +132,23 @@ public class GameAssets {
     public Vector2 loadPlayerPosition(MapSystem mapSystem) {
         TiledMapTileMapObject playerTemplate = objectLoader.getMapObject(mapSystem.getPlayerLayer(), "foxy" + PLAYER_STAND_RIGHT_OBJECT_NAME);
         return new Vector2(playerTemplate.getX(), playerTemplate.getY());
+    }
+
+    private void loadMapMusic(String bgmPath) {
+        if (gameBackgroundMusic != null) {
+            gameBackgroundMusic.stop();
+            gameBackgroundMusic.dispose();
+            gameBackgroundMusic = null;
+        }
+
+        if (bgmPath != null && !bgmPath.isEmpty()) {
+            try {
+                gameBackgroundMusic = Gdx.audio.newMusic(Gdx.files.internal(bgmPath));
+                gameBackgroundMusic.setLooping(true);
+            } catch (Exception e) {
+                Gdx.app.error("GameAssets", "BGM file not found at: " + bgmPath);
+            }
+        }
     }
 
     // Getters
@@ -170,8 +193,16 @@ public class GameAssets {
         return playerTemplates.get(playerName.ordinal());
     }
 
+    public Music getGameBackgroundMusic() {
+        return gameBackgroundMusic;
+    }
+
 
     public void dispose() {
         assetManager.dispose();
+        if (gameBackgroundMusic != null) {
+            gameBackgroundMusic.dispose();
+            gameBackgroundMusic = null;
+        }
     }
 }

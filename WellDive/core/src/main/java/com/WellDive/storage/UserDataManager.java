@@ -47,6 +47,13 @@ public class UserDataManager {
         Gdx.app.log("UserDataManager", "Vibration successfully saved");
     }
 
+    public static void setVolume(float volume) {
+        Preferences prefs = getPrefs();
+        prefs.putFloat("volume", volume);
+        prefs.flush();
+        Gdx.app.log("UserDataManager", "Volume successfully saved");
+    }
+
     public static void clearLoginInfo() {
         Preferences prefs = getPrefs();
 
@@ -75,6 +82,7 @@ public class UserDataManager {
     public static String getUserName() { return getPrefs().getString("userName","");}
     public static String getEmail() { return getPrefs().getString("email", ""); }
     public static String getPassword() { return getPrefs().getString("password", ""); }
+    public static float getVolume() { return getPrefs().getFloat("volume", 0.5f); }
     public static boolean isSaveUser() { return getPrefs().getBoolean("saveUser", false); }
     public static boolean isSavePass() { return getPrefs().getBoolean("savePass", false); }
     public static boolean isVibration() { return getPrefs().getBoolean("vibration", true); }

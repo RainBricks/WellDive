@@ -70,6 +70,7 @@ public class GameScreen extends BaseScreen {
     }
 
     private void showPauseScreen() {
+        game.getAssets().getGameBackgroundMusic().pause();
         if (world.isGameOver()) {
             return;
         }
@@ -78,6 +79,7 @@ public class GameScreen extends BaseScreen {
     }
 
     private void hidePauseScreen() {
+        game.getAssets().getGameBackgroundMusic().play();
         paused = false;
         pauseScreenOverlay.hide();
     }
@@ -297,6 +299,10 @@ public class GameScreen extends BaseScreen {
         multiplexer.addProcessor(pauseScreenOverlay.getStage());
         Gdx.input.setInputProcessor(multiplexer);
         Gdx.input.setCatchKey(Input.Keys.BACK, true);
+
+        // BGM
+        game.getAssets().getGameBackgroundMusic().setVolume(UserDataManager.getVolume());
+        game.getAssets().getGameBackgroundMusic().play();
     }
 
     @Override
@@ -328,6 +334,7 @@ public class GameScreen extends BaseScreen {
         minimapRenderer.dispose();
         touchControl.dispose();
         world.dispose();
+        game.getAssets().getGameBackgroundMusic().stop();
     }
 
     private void drawUi() {
