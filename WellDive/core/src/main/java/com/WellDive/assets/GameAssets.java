@@ -64,10 +64,10 @@ public class GameAssets {
 
             playerTemplate.standRight = objectLoader.getMapObject(playerMapSystem.getPlayerLayer(), playerName.name().toLowerCase() + PLAYER_STAND_RIGHT_OBJECT_NAME);
             // Because of some inconsistencies between MapRenderer and our Renderer, we have to flip all left templates manually
-            playerTemplate.standLeft = objectLoader.createFlippedTemplate(playerTemplate.standRight);
+            playerTemplate.standLeft = objectLoader.createFlippedTemplate(objectLoader.getMapObject(playerMapSystem.getPlayerLayer(), playerName.name().toLowerCase() + PLAYER_STAND_LEFT_OBJECT_NAME));
             playerTemplate.walkRight = objectLoader.getMapObject(playerMapSystem.getPlayerLayer(), playerName.name().toLowerCase() + PLAYER_WALK_RIGHT_OBJECT_NAME);
             // Same as above
-            playerTemplate.walkLeft = objectLoader.createFlippedTemplate(playerTemplate.walkRight);
+            playerTemplate.walkLeft = objectLoader.createFlippedTemplate(objectLoader.getMapObject(playerMapSystem.getPlayerLayer(), playerName.name().toLowerCase() + PLAYER_WALK_LEFT_OBJECT_NAME));
             playerTemplate.inAir = objectLoader.getMapObject(playerMapSystem.getPlayerLayer(), playerName.name().toLowerCase() + PLAYER_IN_AIR_OBJECT_NAME);
 
             playerTemplate.hp = BoundsUtils.getIntProperty(playerTemplate.standRight, "HP", 10);
