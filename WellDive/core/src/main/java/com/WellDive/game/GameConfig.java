@@ -37,7 +37,12 @@ public final class GameConfig {
     public static final float FIRE_INTERVAL_SECONDS = 0.12f;
     public static final float PLAYER_INVINCIBILITY_SECONDS = 1f;
     public static final float PLAYER_RECOIL_UPWARD_FORCE = 120f; // Force applied when firing downwards
-    public static final float FIREBALL_SPEED = 150f;
+    public static final float FLOATING_MIN_SPEED = 90f;
+    public static final float FLOATING_MAX_SPEED = 150f;
+    public static final float FLOATING_MAX_TURN_DEGREES_PER_SECOND = 90f;
+    public static final float FLOATING_BOUNCE_SPEED_MULTIPLIER = 1.35f;
+    public static final float FLOATING_BOUNCE_MAX_SPEED = 220f;
+    public static final float FLOATING_COLLISION_SEPARATION = 0.5f;
 
     // Rendering
 

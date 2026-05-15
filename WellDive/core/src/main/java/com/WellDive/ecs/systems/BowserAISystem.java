@@ -1,9 +1,9 @@
 package com.WellDive.ecs.systems;
 
-import static com.WellDive.game.GameConfig.FIREBALL_SPEED;
 import com.WellDive.ecs.components.BowserComponent;
 import com.WellDive.ecs.components.EnemyComponent;
 import com.WellDive.ecs.components.FireballComponent;
+import com.WellDive.ecs.components.FloatingMovementComponent;
 import com.WellDive.ecs.components.StateComponent;
 import com.WellDive.ecs.components.TransformComponent;
 import com.WellDive.ecs.components.VelocityComponent;
@@ -22,11 +22,16 @@ public class BowserAISystem extends IteratingSystem {
     private final ComponentMapper<VelocityComponent> vm = ComponentMapper.getFor(VelocityComponent.class);
     private final ComponentMapper<EnemyComponent> em = ComponentMapper.getFor(EnemyComponent.class);
     private final ComponentMapper<TransformComponent> tm = ComponentMapper.getFor(TransformComponent.class);
+    private final ComponentMapper<FloatingMovementComponent> fmm = ComponentMapper.getFor(FloatingMovementComponent.class);
     private final Family fireballFamily;
 
     public BowserAISystem() {
         super(Family.all(BowserComponent.class, StateComponent.class).get());
-        this.fireballFamily = Family.all(FireballComponent.class, VelocityComponent.class).get();
+        this.fireballFamily = Family.all(
+            FireballComponent.class,
+            FloatingMovementComponent.class,
+            VelocityComponent.class
+        ).get();
     }
 
     @Override
@@ -56,30 +61,42 @@ public class BowserAISystem extends IteratingSystem {
                 state.visualState = VisualState.ATTACK;
 
                 bowserVel.vx = 0;
+                activateFireballs();
             }
         } else {
-
-            float fireballVy;
-            if (bowser.skillActiveTimer > 2.0f) {
-                // Move Up
-                fireballVy = FIREBALL_SPEED;
-            } else if (bowser.skillActiveTimer > 0f) {
-                // Move Down
-                fireballVy = -FIREBALL_SPEED;
+            if (bowser.skillActiveTimer > 0f) {
+                activateFireballs();
             } else {
                 // End Skill
                 bowser.skillCycleTimer = 10f;
                 state.visualState = VisualState.IDLE;
-                fireballVy = 0;
+                deactivateFireballs();
 
                 bowser.wanderTimer = 0f;
             }
+        }
+    }
 
-            // Update all fireballs
-            for (Entity fireball : getEngine().getEntitiesFor(fireballFamily)) {
-                VelocityComponent fvc = vm.get(fireball);
-                fvc.vy = fireballVy;
+    private void activateFireballs() {
+        for (Entity fireball : getEngine().getEntitiesFor(fireballFamily)) {
+            FloatingMovementComponent movement = fmm.get(fireball);
+            if (!movement.active) {
+                movement.initialized = false;
             }
+            movement.active = true;
+            movement.homing = true;
+        }
+    }
+
+    private void deactivateFireballs() {
+        for (Entity fireball : getEngine().getEntitiesFor(fireballFamily)) {
+            VelocityComponent fireballVelocity = vm.get(fireball);
+            FloatingMovementComponent movement = fmm.get(fireball);
+            fireballVelocity.vx = 0f;
+            fireballVelocity.vy = 0f;
+            movement.active = false;
+            movement.homing = false;
+            movement.initialized = false;
         }
     }
 }

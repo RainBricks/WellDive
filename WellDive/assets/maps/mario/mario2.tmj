@@ -704,6 +704,12 @@
                  "id":95,
                  "name":"bowserwalk",
                  "opacity":1,
+                 "properties":[
+                        {
+                         "name":"HP",
+                         "type":"int",
+                         "value":20
+                        }],
                  "rotation":0,
                  "type":"",
                  "visible":true,
@@ -1243,6 +1249,19 @@
                  "width":32,
                  "x":2400,
                  "y":5088
+                }, 
+                {
+                 "gid":1242,
+                 "height":27.2852664576803,
+                 "id":148,
+                 "name":"enemybullet",
+                 "opacity":1,
+                 "rotation":0,
+                 "type":"enemy",
+                 "visible":true,
+                 "width":27.2852664576803,
+                 "x":1568,
+                 "y":5200
                 }],
          "opacity":1,
          "type":"objectgroup",
@@ -1267,6 +1286,71 @@
                  "width":32,
                  "x":176,
                  "y":112
+                }, 
+                {
+                 "gid":1451,
+                 "height":32,
+                 "id":143,
+                 "name":"foxyfall",
+                 "opacity":1,
+                 "rotation":0,
+                 "type":"player",
+                 "visible":true,
+                 "width":32,
+                 "x":240,
+                 "y":-16
+                }, 
+                {
+                 "gid":1433,
+                 "height":32,
+                 "id":144,
+                 "name":"foxywalk",
+                 "opacity":1,
+                 "rotation":0,
+                 "type":"player",
+                 "visible":true,
+                 "width":32,
+                 "x":320,
+                 "y":-16
+                }, 
+                {
+                 "gid":1542,
+                 "height":32,
+                 "id":145,
+                 "name":"mariostand",
+                 "opacity":1,
+                 "rotation":0,
+                 "type":"player",
+                 "visible":true,
+                 "width":32,
+                 "x":512,
+                 "y":-64
+                }, 
+                {
+                 "gid":1545,
+                 "height":32,
+                 "id":146,
+                 "name":"mariowalk",
+                 "opacity":1,
+                 "rotation":0,
+                 "type":"player",
+                 "visible":true,
+                 "width":32,
+                 "x":640,
+                 "y":-64
+                }, 
+                {
+                 "gid":1552,
+                 "height":32,
+                 "id":147,
+                 "name":"mariofall",
+                 "opacity":1,
+                 "rotation":0,
+                 "type":"player",
+                 "visible":true,
+                 "width":32,
+                 "x":752,
+                 "y":-64
                 }],
          "opacity":1,
          "type":"objectgroup",
@@ -1275,7 +1359,7 @@
          "y":0
         }],
  "nextlayerid":8,
- "nextobjectid":148,
+ "nextobjectid":149,
  "orientation":"orthogonal",
  "renderorder":"left-up",
  "tiledversion":"1.12.1",
