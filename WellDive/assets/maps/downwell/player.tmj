@@ -81,6 +81,22 @@
                  "id":5,
                  "name":"marioStandRight",
                  "opacity":1,
+                 "properties":[
+                        {
+                         "name":"HP",
+                         "type":"int",
+                         "value":4
+                        }, 
+                        {
+                         "name":"MP",
+                         "type":"int",
+                         "value":8
+                        }, 
+                        {
+                         "name":"coins",
+                         "type":"int",
+                         "value":0
+                        }],
                  "rotation":0,
                  "type":"player",
                  "visible":true,
@@ -120,6 +136,22 @@
                  "id":8,
                  "name":"narutoStandRight",
                  "opacity":1,
+                 "properties":[
+                        {
+                         "name":"HP",
+                         "type":"int",
+                         "value":6
+                        }, 
+                        {
+                         "name":"MP",
+                         "type":"int",
+                         "value":10
+                        }, 
+                        {
+                         "name":"coins",
+                         "type":"int",
+                         "value":10
+                        }],
                  "rotation":0,
                  "type":"player",
                  "visible":true,

@@ -59,12 +59,18 @@ public class PlayerControlSystem extends IteratingSystem {
         if (touchControl.isMoveRightPressed()) horizontalDirection += 1f;
 
         if (horizontalDirection != 0f) {
-            velocity.vx = horizontalDirection * PLAYER_MOVE_SPEED;
+            //velocity.vx = horizontalDirection * PLAYER_MOVE_SPEED;
+            velocity.vx = com.badlogic.gdx.math.MathUtils.lerp(velocity.vx,
+                horizontalDirection * PLAYER_MOVE_SPEED,
+                Math.abs(velocity.vx) > PLAYER_MOVE_SPEED? 0.01f : 0.2f);// If external force is applied, recover slower
+
             transform.setFacingLeft(horizontalDirection < 0);
         }
         else{
             // Speed attenuate
-            velocity.vx = com.badlogic.gdx.math.MathUtils.lerp(velocity.vx, 0, 0.2f);
+            velocity.vx = com.badlogic.gdx.math.MathUtils.lerp(velocity.vx,
+                0,
+                Math.abs(velocity.vx) > PLAYER_MOVE_SPEED? 0.01f : 0.2f);
         }
 
         // Grounded Check & Logical Action State

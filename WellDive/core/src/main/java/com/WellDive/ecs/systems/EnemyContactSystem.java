@@ -117,12 +117,12 @@ public class EnemyContactSystem extends IteratingSystem {
             // Horizontal knockback
             float knockbackDirX = (playerCenterX < enemyCenterX) ? -1f : 1f;
             float horizontalKnockback = 150f;
-            pv.vx = (knockbackDirX * horizontalKnockback) + (ev != null ? ev.vx * 0.5f : 0);
+            pv.vx = (knockbackDirX * horizontalKnockback) + ev.vx * 0.5f;
 
             // Vertical knockback
             float knockbackDirY = (playerCenterY < enemyCenterY) ? -1f : 1f;
             float verticalKnockback = 120f;
-            pv.vy = (knockbackDirY * verticalKnockback) + (ev != null ? ev.vy * 0.5f : 0);
+            pv.vy = (knockbackDirY * verticalKnockback) + ev.vy * 0.5f;
 
             // Vibration
             if(UserDataManager.isVibration()){
