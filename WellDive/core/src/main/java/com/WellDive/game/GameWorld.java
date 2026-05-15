@@ -56,7 +56,6 @@ public class GameWorld {
         engine.addSystem(new PhysicsSystem(collisionSystem, mapMetrics.gravityAcceleration, mapMetrics.maxFallSpeed));
         engine.addSystem(new BulletCollisionSystem(collisionSystem));
         engine.addSystem(new EnemyDeathSystem());
-        engine.addSystem(new BowserAISystem());
 
         renderSystem = new RenderSystem(batch);
         engine.addSystem(renderSystem);
@@ -67,6 +66,9 @@ public class GameWorld {
         playerEntity = entityFactory.createPlayer(assets.getPlayerTemplate(playerName),assets.loadPlayerPosition(mapSystem));
 
         // Dependent system
+        engine.addSystem(new BowserAISystem());
+        engine.addSystem(new FloatingMovementSystem(playerEntity, collisionSystem));
+        engine.addSystem(new FloatingCollisionSystem());
         engine.addSystem(new EnemyContactSystem(playerEntity, mapMetrics.jumpLaunchSpeed));
         engine.addSystem(new CollectionSystem(playerEntity));
         engine.addSystem(new GameOverSystem());

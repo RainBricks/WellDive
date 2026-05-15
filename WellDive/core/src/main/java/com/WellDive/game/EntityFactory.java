@@ -247,6 +247,7 @@ public class EntityFactory {
 
         fireball.add(new VelocityComponent());
         fireball.add(new FireballComponent());
+        fireball.add(new FloatingMovementComponent());
 
         engine.addEntity(fireball);
     }
