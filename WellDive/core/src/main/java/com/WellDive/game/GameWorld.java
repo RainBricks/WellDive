@@ -31,7 +31,6 @@ public class GameWorld {
     private final CameraSystem cameraSystem;
     private final Entity playerEntity;
     private final RenderSystem renderSystem;
-    private final boolean completeOnBowserDefeat;
     private final boolean completeOnTaggedQuitZones;
     private final Array<Rectangle> minimapGemBounds = new Array<>();
     private final Array<Rectangle> minimapAntBounds = new Array<>();
@@ -41,7 +40,6 @@ public class GameWorld {
         Gdx.app.log(TAG, "Initializing GameWorld");
         this.engine = new Engine();
         this.mapSystem = assets.loadMap(mapName);
-        this.completeOnBowserDefeat = mapName == MapName.MARIO2;
 
         MapMetrics mapMetrics = mapSystem.getMapMetrics();
         this.completeOnTaggedQuitZones = QuitZoneSystem.hasQuitZones(
@@ -99,7 +97,7 @@ public class GameWorld {
         assets.getLoadedFireballs().forEach(entityFactory::createFireball);
 
         // Bowser
-        entityFactory.createBowser(assets.getLoadedBowser());
+        entityFactory.createBowser(assets.getLoadedBowser(),this::finishLevel);
 
 
         // Create gems
@@ -116,42 +114,6 @@ public class GameWorld {
         }
         runTimeSeconds += delta;
         engine.update(delta);
-        checkCompletionCondition();
-    }
-
-    private void checkCompletionCondition() {
-        if (isGameOver()) {
-            return;
-        }
-
-        if (completeOnBowserDefeat) {
-            checkBowserDefeated();
-            return;
-        }
-
-        if (completeOnTaggedQuitZones) {
-            return;
-        }
-    }
-
-    private void checkBowserDefeated() {
-        if (isGameOver()) {
-            return;
-        }
-
-        ImmutableArray<Entity> bowserEntities = engine.getEntitiesFor(BOWSER_FAMILY);
-        if (bowserEntities.size() == 0) {
-            return;
-        }
-
-        for (int i = 0; i < bowserEntities.size(); i++) {
-            EnemyComponent enemy = bowserEntities.get(i).getComponent(EnemyComponent.class);
-            if (enemy.alive) {
-                return;
-            }
-        }
-
-        finishLevel();
     }
 
     private void finishLevel() {

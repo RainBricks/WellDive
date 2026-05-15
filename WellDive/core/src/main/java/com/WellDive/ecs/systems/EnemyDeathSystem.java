@@ -37,6 +37,9 @@ public class EnemyDeathSystem extends IteratingSystem {
         if (enemy.alive && health.hp <= 0) {
             enemy.alive = false;
             awardKill(enemy, coin);
+            if (enemy.deathStrategy != null) {
+                enemy.deathStrategy.run();
+            }
             getEngine().removeEntity(enemyEntity);
         }
     }

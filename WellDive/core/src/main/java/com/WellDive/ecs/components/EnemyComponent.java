@@ -16,4 +16,5 @@ public class EnemyComponent implements Component {
     public boolean alive = true;
     public int contactDamage = 1;
     public DamageSource lastDamageSource = DamageSource.UNKNOWN;
+    public Runnable deathStrategy;
 }

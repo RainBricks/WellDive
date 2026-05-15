@@ -251,7 +251,7 @@ public class EntityFactory {
         engine.addEntity(fireball);
     }
 
-    public void createBowser(BowserTemplate bowserTemplate) {
+    public void createBowser(BowserTemplate bowserTemplate,Runnable deathStrategy) {
         if (bowserTemplate == null) return;
         Entity bowser = engine.createEntity();
 
@@ -275,6 +275,7 @@ public class EntityFactory {
 
         EnemyComponent enemy = new EnemyComponent();
         enemy.moveSpeed = mapSystem.getMapMetrics().enemyMoveSpeed;
+        enemy.deathStrategy = deathStrategy;
         bowser.add(enemy);
 
         TransformComponent tc = new TransformComponent();
