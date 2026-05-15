@@ -746,25 +746,6 @@
                 {
                  "gid":88,
                  "height":16,
-                 "id":138,
-                 "name":"ramen",
-                 "opacity":1,
-                 "properties":[
-                        {
-                         "name":"value",
-                         "type":"int",
-                         "value":5
-                        }],
-                 "rotation":0,
-                 "type":"gem",
-                 "visible":true,
-                 "width":16,
-                 "x":16,
-                 "y":480
-                }, 
-                {
-                 "gid":88,
-                 "height":16,
                  "id":141,
                  "name":"ramen",
                  "opacity":1,
