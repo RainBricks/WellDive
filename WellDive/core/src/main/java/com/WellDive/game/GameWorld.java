@@ -13,7 +13,6 @@ import com.WellDive.util.BoundsUtils;
 import com.badlogic.ashley.core.Engine;
 import com.badlogic.ashley.core.Entity;
 import com.badlogic.ashley.core.Family;
-import com.badlogic.ashley.utils.ImmutableArray;
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.graphics.OrthographicCamera;
 import com.badlogic.gdx.graphics.g2d.SpriteBatch;
@@ -24,14 +23,12 @@ import static com.WellDive.util.Constants.*;
 
 public class GameWorld {
     private static final String TAG = "GameWorld";
-    private static final Family BOWSER_FAMILY = Family.all(BowserComponent.class, EnemyComponent.class).get();
 
     private final Engine engine;
     private final MapSystem mapSystem;
     private final CameraSystem cameraSystem;
     private final Entity playerEntity;
     private final RenderSystem renderSystem;
-    private final boolean completeOnTaggedQuitZones;
     private final Array<Rectangle> minimapGemBounds = new Array<>();
     private final Array<Rectangle> minimapAntBounds = new Array<>();
     private double runTimeSeconds;
@@ -42,10 +39,6 @@ public class GameWorld {
         this.mapSystem = assets.loadMap(mapName);
 
         MapMetrics mapMetrics = mapSystem.getMapMetrics();
-        this.completeOnTaggedQuitZones = QuitZoneSystem.hasQuitZones(
-            mapSystem.getBreakableLayer(),
-            mapSystem.getUnbreakableLayer()
-        );
 
         CollisionSystem collisionSystem = new CollisionSystem(
             mapMetrics.tileWidth, mapMetrics.tileHeight,
