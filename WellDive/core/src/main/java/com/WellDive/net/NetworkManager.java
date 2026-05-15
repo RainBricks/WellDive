@@ -1,6 +1,7 @@
 package com.WellDive.net;
 
 import com.WellDive.ecs.components.types.AchievementName;
+import com.WellDive.game.AchievementEvaluator;
 import com.WellDive.util.Constants;
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.Net;
@@ -171,6 +172,10 @@ public class NetworkManager {
         sendGetRequest(Constants.GET_USER_ACHIEVEMENTS_URL + "/" + encodePathSegment(email), callback);
     }
 
+    public static void getCompletedMaps(String email, final NetworkCallback callback) {
+        sendGetRequest(Constants.GET_COMPLETED_MAPS_URL + "/" + encodePathSegment(email), callback);
+    }
+
     public static void downloadAvatar(final String avatarName, final NetworkCallback callback) {
         sendGetRequest(Constants.GET_AVATAR_URL + "/" + avatarName, new NetworkCallbackByte() {
             @Override
@@ -274,6 +279,7 @@ public class NetworkManager {
         public double clearTime;
         public int finalScore;
         public int finalKills;
+        public boolean levelComplete;
         public Array<AchievementName> achievements;
     }
 
@@ -282,16 +288,29 @@ public class NetworkManager {
     }
 
     public static void submitFullRunData(final RunStatisticsData data, final FullSyncCallback callback) {
+        if (!data.levelComplete) {
+            unlockAchievements(data.email, data.achievements);
+            leaderboard(data.mapId, new NetworkCallback() {
+                @Override
+                public void onSuccess(String leaderboardResponse) {
+                    if (callback != null) callback.onComplete(true, leaderboardResponse, null);
+                }
+
+                @Override
+                public void onFailure(String error) {
+                    if (callback != null) callback.onComplete(false, null, "Failed to get ranking: " + error);
+                }
+            });
+            return;
+        }
+
         submitLevelRecord(data.email, data.mapId, data.clearTime, data.finalScore, new NetworkCallback() {
             @Override
             public void onSuccess(String response) {
 
                 updateUserStats(data.email, data.mapId, data.finalKills, null);
-                if (data.achievements != null) {
-                    for (int i = 0; i < data.achievements.size; i++) {
-                        unlockAchievement(data.email, data.achievements.get(i).getStorageName(), null);
-                    }
-                }
+                unlockAchievements(data.email, data.achievements);
+                unlockJourneyToTheCoreIfComplete(data.email);
 
                 leaderboard(data.mapId, new NetworkCallback() {
                     @Override
@@ -309,6 +328,36 @@ public class NetworkManager {
             @Override
             public void onFailure(String errorMessage) {
                 if (callback != null) callback.onComplete(false, null, "成绩上传失败: " + errorMessage);
+            }
+        });
+    }
+
+    private static void unlockAchievements(String email, Array<AchievementName> achievements) {
+        if (achievements == null) {
+            return;
+        }
+        for (int i = 0; i < achievements.size; i++) {
+            unlockAchievement(email, achievements.get(i).getStorageName(), null);
+        }
+    }
+
+    private static void unlockJourneyToTheCoreIfComplete(String email) {
+        getCompletedMaps(email, new NetworkCallback() {
+            @Override
+            public void onSuccess(String response) {
+                try {
+                    Array<AchievementName> achievements = AchievementEvaluator.evaluateCompletedMaps(response);
+                    for (int i = 0; i < achievements.size; i++) {
+                        unlockAchievement(email, achievements.get(i).getStorageName(), null);
+                    }
+                } catch (Exception e) {
+                    Gdx.app.error("NetworkManager", "Failed to evaluate JourneyToTheCore from completed maps: " + response, e);
+                }
+            }
+
+            @Override
+            public void onFailure(String errorMessage) {
+                Gdx.app.error("NetworkManager", "Failed to fetch completed maps for JourneyToTheCore: " + errorMessage);
             }
         });
     }

@@ -86,4 +86,21 @@ public class UserDataManager {
     public static boolean isSaveUser() { return getPrefs().getBoolean("saveUser", false); }
     public static boolean isSavePass() { return getPrefs().getBoolean("savePass", false); }
     public static boolean isVibration() { return getPrefs().getBoolean("vibration", true); }
+
+    public static int incrementDeathCount() {
+        Preferences prefs = getPrefs();
+        String key = getDeathCountKey();
+        int deathCount = prefs.getInteger(key, 0) + 1;
+        prefs.putInteger(key, deathCount);
+        prefs.flush();
+        return deathCount;
+    }
+
+    private static String getDeathCountKey() {
+        String email = getEmail();
+        if (email == null || email.isEmpty()) {
+            return "deathCount";
+        }
+        return "deathCount_" + email.replaceAll("[^A-Za-z0-9]", "_");
+    }
 }

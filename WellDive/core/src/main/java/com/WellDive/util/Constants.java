@@ -15,6 +15,7 @@ public final class Constants {
     public static final String LEADERBOARD_URL = "https://studev.groept.be/api/a25pt301/leaderboard";
     public static final String UNLOCK_ACHIEVEMENT_URL = "https://studev.groept.be/api/a25pt301/unlock_achievement";
     public static final String GET_USER_ACHIEVEMENTS_URL = "https://studev.groept.be/api/a25pt301/get_user_achievements";
+    public static final String GET_COMPLETED_MAPS_URL = "https://studev.groept.be/api/a25pt301/get_completed_maps";
     public static final String POST_URL = "https://a25pt301.studev.groept.be/upload.php";
     public static final String GET_AVATAR_URL = "https://a25pt301.studev.groept.be/images/avatar";
     public static final String GET_ACHIEVEMENT_URL = "https://a25pt301.studev.groept.be/images/achievement";

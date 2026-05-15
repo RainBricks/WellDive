@@ -45,6 +45,9 @@ public class WeaponSystem extends IteratingSystem {
 
                 // Route based on specific weapon components
                 if (fm.has(entity)) {
+                    if (player != null) {
+                        player.stompKillStreak = 0;
+                    }
                     fireGun(entity, weapon, fm.get(entity), player);
 
                     // Vibration

@@ -26,6 +26,7 @@ public class GameWorld {
 
     private final Engine engine;
     private final MapSystem mapSystem;
+    private final MapName mapName;
     private final CameraSystem cameraSystem;
     private final Entity playerEntity;
     private final RenderSystem renderSystem;
@@ -36,6 +37,7 @@ public class GameWorld {
     public GameWorld(GameAssets assets, TouchControl touchControl, SpriteBatch batch, MapName mapName, PlayerName playerName) {
         Gdx.app.log(TAG, "Initializing GameWorld");
         this.engine = new Engine();
+        this.mapName = mapName;
         this.mapSystem = assets.loadMap(mapName);
 
         MapMetrics mapMetrics = mapSystem.getMapMetrics();
@@ -120,7 +122,7 @@ public class GameWorld {
         gameOver.finalKills = player.kills;
         gameOver.levelComplete = true;
         gameOver.unlockedAchievements.addAll(
-            AchievementEvaluator.evaluateLevelComplete(player, getPlayerHealth(), runTimeSeconds)
+            AchievementEvaluator.evaluateLevelComplete(player, getPlayerHealth(), runTimeSeconds, mapName)
         );
         Gdx.app.log(TAG, "Level complete with HP=" + getPlayerHealth().hp + ", achievements=" + gameOver.unlockedAchievements);
         playerEntity.add(gameOver);
@@ -162,12 +164,12 @@ public class GameWorld {
 
     public Array<AchievementName> getFinalAchievements() {
         GameOverComponent gameOver = playerEntity.getComponent(GameOverComponent.class);
-        if (gameOver == null || !gameOver.levelComplete) {
+        if (gameOver == null) {
             return new Array<>();
         }
-        if (gameOver.unlockedAchievements.size == 0) {
+        if (gameOver.levelComplete && gameOver.unlockedAchievements.size == 0) {
             gameOver.unlockedAchievements.addAll(
-                AchievementEvaluator.evaluateLevelComplete(getPlayer(), getPlayerHealth(), runTimeSeconds)
+                AchievementEvaluator.evaluateLevelComplete(getPlayer(), getPlayerHealth(), runTimeSeconds, mapName)
             );
         }
         return gameOver.unlockedAchievements;
