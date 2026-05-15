@@ -28,6 +28,15 @@ public final class Constants {
     public static final String LOCAL_AVATAR_PATH = "avatars";
     public static final String LOCAL_ACHIEVEMENT_PATH = "achievements";
 
+    public static final String FOXY_PREVIEW_PATH = "ui/previews/foxy.png";
+    public static final String NARUTO_PREVIEW_PATH = "ui/previews/naruto.png";
+    public static final String MARIO_PLAYER_PREVIEW_PATH = "ui/previews/mario.png";
+
+    public static final String DOWNWELL_MAP_PREVIEW_PATH = "ui/previews/downwellmap.png";
+    public static final String MARIO_MAP_PREVIEW_PATH = "ui/previews/mariomap.png";
+    public static final String MARIO_MAP2_PREVIEW_PATH = "ui/previews/mariomap2.png";
+    public static final String KONOHA_MAP_PREVIEW_PATH = "ui/previews/konohamap.png";
+
     // HUD
     public static final float HUD_FONT_SCALE = 2.7f;
     public static final float HUD_TEXT_SHADOW_OFFSET = 3f;
