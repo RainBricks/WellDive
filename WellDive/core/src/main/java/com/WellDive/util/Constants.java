@@ -15,6 +15,7 @@ public final class Constants {
     public static final String LEADERBOARD_URL = "https://studev.groept.be/api/a25pt301/leaderboard";
     public static final String UNLOCK_ACHIEVEMENT_URL = "https://studev.groept.be/api/a25pt301/unlock_achievement";
     public static final String GET_USER_ACHIEVEMENTS_URL = "https://studev.groept.be/api/a25pt301/get_user_achievements";
+    public static final String GET_COMPLETED_MAPS_URL = "https://studev.groept.be/api/a25pt301/get_completed_maps";
     public static final String POST_URL = "https://a25pt301.studev.groept.be/upload.php";
     public static final String GET_AVATAR_URL = "https://a25pt301.studev.groept.be/images/avatar";
     public static final String GET_ACHIEVEMENT_URL = "https://a25pt301.studev.groept.be/images/achievement";
@@ -27,6 +28,15 @@ public final class Constants {
     public static final String LOGIN_UI_SKIN_PATH = "ui/commodore-64/uiskin.json";
     public static final String LOCAL_AVATAR_PATH = "avatars";
     public static final String LOCAL_ACHIEVEMENT_PATH = "achievements";
+
+    public static final String FOXY_PREVIEW_PATH = "ui/previews/foxy.png";
+    public static final String NARUTO_PREVIEW_PATH = "ui/previews/naruto.png";
+    public static final String MARIO_PLAYER_PREVIEW_PATH = "ui/previews/mario.png";
+
+    public static final String DOWNWELL_MAP_PREVIEW_PATH = "ui/previews/downwellmap.png";
+    public static final String MARIO_MAP_PREVIEW_PATH = "ui/previews/mariomap.png";
+    public static final String MARIO_MAP2_PREVIEW_PATH = "ui/previews/mariomap2.png";
+    public static final String KONOHA_MAP_PREVIEW_PATH = "ui/previews/konohamap.png";
 
     // HUD
     public static final float HUD_FONT_SCALE = 2.7f;

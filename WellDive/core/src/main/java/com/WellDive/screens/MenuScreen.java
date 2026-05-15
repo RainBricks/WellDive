@@ -18,6 +18,8 @@ import com.badlogic.gdx.scenes.scene2d.utils.ClickListener;
 import com.badlogic.gdx.scenes.scene2d.utils.TextureRegionDrawable;
 import com.badlogic.gdx.utils.Align;
 import com.badlogic.gdx.utils.Scaling;
+import com.WellDive.ui.ItemSelectorImageOption;
+import com.WellDive.ui.ItemSelectorWidgetImage;
 
 public class MenuScreen extends BaseScreen {
     private final Stage stage;
@@ -26,8 +28,8 @@ public class MenuScreen extends BaseScreen {
     private UserInfoWidget userInfoWidget;
 
     // Status of selections
-    private String selectedCharacter = "Default Char";
-    private String selectedMap = "Default Map";
+    private PlayerName selectedCharacter = PlayerName.FOXY; //default
+    private MapName selectedMap = MapName.DOWNWELL; //default
 
     public MenuScreen(Main game) {
         super(game);
@@ -46,32 +48,48 @@ public class MenuScreen extends BaseScreen {
 
         // Middle, Character select
         PlayerName[] playerNames = PlayerName.values();
-        String[] players = new String[playerNames.length];
+        @SuppressWarnings("unchecked")
+        ItemSelectorImageOption<PlayerName>[] playerOptions = new ItemSelectorImageOption[playerNames.length];
+
         for (int i = 0; i < playerNames.length; i++) {
-            players[i] = playerNames[i].name();
+            PlayerName playerName = playerNames[i];
+            Texture texture = game.getAssets().getPlayerPreview(playerName);
+
+            playerOptions[i] = new ItemSelectorImageOption<>(
+                playerName,
+                playerName.name(),
+                new TextureRegionDrawable(new TextureRegion(texture))
+            );
         }
 
-        ItemSelectorWidget charSelector = new ItemSelectorWidget(
+        ItemSelectorWidgetImage<PlayerName> charSelector = new ItemSelectorWidgetImage<>(
             "SELECT CHARACTER",
-            players,
+            playerOptions,
             skin,
-            selectedItem -> {
-                selectedCharacter = selectedItem;// Update the variable automatically
-            }
+            selectedPlayer -> selectedCharacter = selectedPlayer
         );
 
         // Middle, Map select
         MapName[] mapNames = MapName.values();
-        String[] maps = new String[mapNames.length];
+        @SuppressWarnings("unchecked")
+        ItemSelectorImageOption<MapName>[] mapOptions = new ItemSelectorImageOption[mapNames.length];
+
         for (int i = 0; i < mapNames.length; i++) {
-            maps[i] = mapNames[i].name();
+            MapName mapName = mapNames[i];
+            Texture texture = game.getAssets().getMapPreview(mapName);
+
+            mapOptions[i] = new ItemSelectorImageOption<>(
+                mapName,
+                mapName.name(),
+                new TextureRegionDrawable(new TextureRegion(texture))
+            );
         }
 
-        ItemSelectorWidget mapSelector = new ItemSelectorWidget(
+        ItemSelectorWidgetImage<MapName> mapSelector = new ItemSelectorWidgetImage<>(
             "SELECT MAP",
-            maps,
+            mapOptions,
             skin,
-            selectedItem -> selectedMap = selectedItem
+            selectedMapValue -> selectedMap = selectedMapValue
         );
 
         // Bottom, buttons
@@ -132,8 +150,8 @@ public class MenuScreen extends BaseScreen {
         Value settingsBtnWidth = Value.percentWidth(0.1f, rootTable);
         Value settingsBtnHeight = Value.percentHeight(0.1f, rootTable);
 
-        Value selectorWidgetWidth = Value.percentWidth(0.65f, rootTable);
-        Value selectorWidgetHeight = Value.percentHeight(0.07f, rootTable);
+        Value selectorWidgetWidth = Value.percentWidth(0.75f, rootTable);
+        Value selectorWidgetHeight = Value.percentHeight(0.22f, rootTable);
 
         Value infoWidgetWidth = Value.percentWidth(0.45f, rootTable);
         Value infoWidgetHeight = Value.percentHeight(0.07f, rootTable);
@@ -174,7 +192,7 @@ public class MenuScreen extends BaseScreen {
 
     private void handleStart() {
         Gdx.app.log("Menu", "Starting game with " + selectedCharacter + " on " + selectedMap);
-        game.setScreen(new GameScreen(game,MapName.valueOf(selectedMap),PlayerName.valueOf(selectedCharacter)));
+        game.setScreen(new GameScreen(game, selectedMap, selectedCharacter));
         dispose();
     }
 

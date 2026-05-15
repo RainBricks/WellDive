@@ -75,11 +75,18 @@ public class PlayerControlSystem extends IteratingSystem {
 
         // Grounded Check & Logical Action State
         boolean grounded = isGrounded(transform, collision) && velocity.vy <= 0;
+        boolean groundedOnBarrier = isGroundedOnBarrier(transform, collision) && velocity.vy <= 0;
         boolean jumpJustPressed = touchControl.isJumpJustPressed();
         boolean jumpPressed = touchControl.isJumpPressed();
 
         // On the ground
         if (grounded) {
+            if (stats.defyingGravityTrackingStarted && groundedOnBarrier) {
+                stats.touchedBarrier = true;
+            }
+            stats.grounded = true;
+            stats.airborneKillStreak = 0;
+            stats.airborneTime = 0f;
             jump.isJumping = false;
             jump.jumpHoldRemaining = 0f;
             mana.mp = mana.maxMp;
@@ -95,6 +102,10 @@ public class PlayerControlSystem extends IteratingSystem {
             // Set WALK or IDLE action
             state.visualState = (horizontalDirection != 0f) ? VisualState.WALK : VisualState.IDLE;
         } else {// In the air
+            stats.grounded = false;
+            stats.defyingGravityTrackingStarted = true;
+            stats.airborneTime += deltaTime;
+            stats.maxAirborneTime = Math.max(stats.maxAirborneTime, stats.airborneTime);
             state.visualState = VisualState.AIR;
 
             // Jump maintain logic
@@ -126,14 +137,21 @@ public class PlayerControlSystem extends IteratingSystem {
     }
 
     private boolean isGrounded(TransformComponent transform, CollisionComponent collision) {
+        return collisionSystem.collidesWithTerrain(createGroundSensor(transform, collision));
+    }
+
+    private boolean isGroundedOnBarrier(TransformComponent transform, CollisionComponent collision) {
+        return collisionSystem.findTerrainHit(createGroundSensor(transform, collision), collisionSystem.getBreakableLayer(), true) != null;
+    }
+
+    private Polygon createGroundSensor(TransformComponent transform, CollisionComponent collision) {
         Polygon playerPoly = BoundsUtils.getWorldPolygon(transform.x, transform.y, collision.localPolygon);
         Rectangle bounds = playerPoly.getBoundingRectangle();
-        Polygon sensorPoly = BoundsUtils.createRectanglePolygon(
+        return BoundsUtils.createRectanglePolygon(
             bounds.x + GROUND_SENSOR_INSET,
             bounds.y - GROUND_SENSOR_HEIGHT,
             Math.max(1f, bounds.width - GROUND_SENSOR_INSET * 2f),
             GROUND_SENSOR_HEIGHT
         );
-        return collisionSystem.collidesWithTerrain(sensorPoly);
     }
 }

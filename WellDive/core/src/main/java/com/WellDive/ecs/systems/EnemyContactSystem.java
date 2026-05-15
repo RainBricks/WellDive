@@ -59,6 +59,7 @@ public class EnemyContactSystem extends IteratingSystem {
         HitboxComponent phi = him.get(playerEntity);
         VelocityComponent pv = vm.get(playerEntity);
         HealthComponent ph = hm.get(playerEntity);
+        PlayerComponent player = playerEntity.getComponent(PlayerComponent.class);
 
         Polygon playerHitPoly = BoundsUtils.getWorldPolygon(pt.x, pt.y, phi.hitLocalPolygon);
         Rectangle playerBounds = playerHitPoly.getBoundingRectangle();
@@ -105,6 +106,9 @@ public class EnemyContactSystem extends IteratingSystem {
         VelocityComponent ev = vm.get(enemyEntity);
         if (Intersector.overlapConvexPolygons(playerHitPoly, enemyBodyPoly)) {
             ph.hp = Math.max(0, ph.hp - enemy.contactDamage);
+            if (player != null && enemy.contactDamage > 0) {
+                player.tookDamage = true;
+            }
             ph.invincibilityRemaining = PLAYER_INVINCIBILITY_SECONDS;
 
             // Center positions for knockback calculation

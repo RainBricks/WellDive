@@ -48,6 +48,15 @@ public class GameAssets {
         assetManager.load(Constants.LEFT_HEART_PATH, Texture.class);
         assetManager.load(Constants.RIGHT_HEART_PATH, Texture.class);
         assetManager.load(Constants.JUMP_HEART_PATH, Texture.class);
+
+        assetManager.load(Constants.FOXY_PREVIEW_PATH, Texture.class);
+        assetManager.load(Constants.NARUTO_PREVIEW_PATH, Texture.class);
+        assetManager.load(Constants.MARIO_PLAYER_PREVIEW_PATH, Texture.class);
+
+        assetManager.load(Constants.DOWNWELL_MAP_PREVIEW_PATH, Texture.class);
+        assetManager.load(Constants.MARIO_MAP_PREVIEW_PATH, Texture.class);
+        assetManager.load(Constants.MARIO_MAP2_PREVIEW_PATH, Texture.class);
+        assetManager.load(Constants.KONOHA_MAP_PREVIEW_PATH, Texture.class);
     }
 
     public void finishLoading() {
@@ -214,6 +223,23 @@ public class GameAssets {
 
     public PlayerTemplate getPlayerTemplate(PlayerName playerName){
         return playerTemplates.get(playerName.ordinal());
+    }
+
+    public Texture getPlayerPreview(PlayerName playerName) {
+        return switch (playerName) {
+            case FOXY -> assetManager.get(Constants.FOXY_PREVIEW_PATH, Texture.class);
+            case NARUTO -> assetManager.get(Constants.NARUTO_PREVIEW_PATH, Texture.class);
+            case MARIO -> assetManager.get(Constants.MARIO_PLAYER_PREVIEW_PATH, Texture.class);
+        };
+    }
+
+    public Texture getMapPreview(MapName mapName) {
+        return switch (mapName) {
+            case DOWNWELL -> assetManager.get(Constants.DOWNWELL_MAP_PREVIEW_PATH, Texture.class);
+            case MARIO -> assetManager.get(Constants.MARIO_MAP_PREVIEW_PATH, Texture.class);
+            case MARIO2 -> assetManager.get(Constants.MARIO_MAP2_PREVIEW_PATH, Texture.class);
+            case KONOHA -> assetManager.get(Constants.KONOHA_MAP_PREVIEW_PATH, Texture.class);
+        };
     }
 
     public Music getGameBackgroundMusic() {

@@ -7,19 +7,17 @@ public enum AchievementName {
     FrequentFlyer("Frequent Flyer", "Frequent_Flyer.png"),
     HangTimeMaster("Hang Time Master", "Hang_Time_Master.png"),
     IntoTheAbyss("Into the Abyss", "Into_the_Abyss.png"),
-    JourneyToTheCore("Journey to the Core", "Journey_to_the_Core.png"),
+    JourneyToTheCore("Journey to the Core!", "Journey_to_the_Core.png"),
     LoadedWithLoot("Loaded with Loot", "Loaded_with_Loot.png"),
     NoviceAcrobat("Novice Acrobat", "Novice_Acrobat.png"),
     Pacifist("Pacifist", "Pacifist.png"),
-    PiercingStrike("Piercing Strike", "Piercing_Strike.png"),
     RookieSlayer("Rookie Slayer", "Rookie_Slayer.png"),
     SerialStomper("Serial Stomper", "Serial_Stomper.png"),
-    SoClose("So Close", "So_Close.png"),
+    SoClose("So Close!", "So_Close.png"),
     SpeedDiver("Speed Diver", "Speed_Diver.png"),
     ThatWasFast("That Was Fast", "That_Was_Fast.png"),
-    Untouchable("Untouchable", "Untouchable.png"),
-    WeaponEnthusiast("Weapon Enthusiast", "Weapon_Enthusiast.png"),
-    WindowShopper("Window Shopper", "Window_Shopper.png");
+    Untouchable("Untouchable", "Untouchable.png");
+
 
     private final String displayName;
     private final String imageFileName;
