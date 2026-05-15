@@ -709,6 +709,11 @@
                          "name":"HP",
                          "type":"int",
                          "value":20
+                        }, 
+                        {
+                         "name":"coins",
+                         "type":"int",
+                         "value":40
                         }],
                  "rotation":0,
                  "type":"",
