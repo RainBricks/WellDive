@@ -38,10 +38,8 @@ public class BowserAISystem extends IteratingSystem {
         TransformComponent tc = tm.get(entity);
 
         if (state.visualState != VisualState.ATTACK) {
-            bowser.skillCycleTimer -= deltaTime;
 
             // Wander logic
-            bowser.wanderTimer -= deltaTime;
             if (bowser.wanderTimer <= 0) {
                 float direction = MathUtils.randomBoolean() ? 1f : -1f;
                 state.visualState = VisualState.WALK;
@@ -54,19 +52,18 @@ public class BowserAISystem extends IteratingSystem {
 
             if (bowser.skillCycleTimer <= 0) {
                 // Start Skill
-                bowser.skillActiveTimer = 0;
+                bowser.skillActiveTimer = 4;
                 state.visualState = VisualState.ATTACK;
 
                 bowserVel.vx = 0;
             }
         } else {
-            bowser.skillActiveTimer += deltaTime;
 
             float fireballVy;
-            if (bowser.skillActiveTimer <= 2.0f) {
+            if (bowser.skillActiveTimer > 2.0f) {
                 // Move Up
                 fireballVy = FIREBALL_SPEED;
-            } else if (bowser.skillActiveTimer <= 4.0f) {
+            } else if (bowser.skillActiveTimer > 0f) {
                 // Move Down
                 fireballVy = -FIREBALL_SPEED;
             } else {

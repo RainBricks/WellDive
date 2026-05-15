@@ -13,10 +13,11 @@ public class TimerSystem extends IteratingSystem {
     private final ComponentMapper<HealthComponent> hm = ComponentMapper.getFor(HealthComponent.class);
     private final ComponentMapper<WeaponComponent> wm = ComponentMapper.getFor(WeaponComponent.class);
     private final ComponentMapper<HitBlinkComponent> hbm = ComponentMapper.getFor(HitBlinkComponent.class);
+    private final ComponentMapper<BowserComponent> bm = ComponentMapper.getFor(BowserComponent.class);
 
     public TimerSystem() {
         // Match entities that have any of these time-based components
-        super(Family.one(HealthComponent.class, WeaponComponent.class).get());
+        super(Family.one(HealthComponent.class, WeaponComponent.class, HitBlinkComponent.class, BowserComponent.class).get());
     }
 
     @Override
@@ -49,6 +50,23 @@ public class TimerSystem extends IteratingSystem {
             if(hitBlink.blinkTimer > 0){
                 hitBlink.blinkTimer -= deltaTime;
                 if(hitBlink.blinkTimer < 0) hitBlink.blinkTimer = 0;
+            }
+        }
+
+        // Update Bowser-related timers
+        if(bm.has(entity)){
+            BowserComponent bowser = bm.get(entity);
+            if(bowser.wanderTimer > 0){
+                bowser.wanderTimer -= deltaTime;
+                if(bowser.wanderTimer < 0) bowser.wanderTimer = 0;
+            }
+            if(bowser.skillActiveTimer > 0) {
+                bowser.skillActiveTimer -= deltaTime;
+                if (bowser.skillActiveTimer < 0) bowser.skillActiveTimer = 0;
+            }
+            if(bowser.skillCycleTimer > 0) {
+                bowser.skillCycleTimer -= deltaTime;
+                if (bowser.skillCycleTimer < 0) bowser.skillCycleTimer = 0;
             }
         }
     }
