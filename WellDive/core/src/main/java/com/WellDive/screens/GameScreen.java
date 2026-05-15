@@ -123,6 +123,7 @@ public class GameScreen extends BaseScreen {
         data.clearTime = world.getFinalClearTime();
         data.finalScore = world.getFinalScore();
         data.finalKills = world.getFinalKills();
+        data.levelComplete = world.isLevelComplete();
         data.achievements = world.getFinalAchievements();
 
         NetworkManager.submitFullRunData(data, (isSuccess, leaderboardJson, errorMessage) -> {

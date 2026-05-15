@@ -50,12 +50,32 @@ public class EnemyDeathSystem extends IteratingSystem {
             PlayerComponent player = pm.get(players.first());
             player.coins += coin.value;
             player.kills++;
+            updateAirborneKillStreak(player);
             if (enemy.lastDamageSource == EnemyComponent.DamageSource.STOMP) {
                 player.stompKills++;
+                updateStompKillStreak(player);
             } else if (enemy.lastDamageSource == EnemyComponent.DamageSource.SHOT) {
                 player.shotKills++;
+                player.stompKillStreak = 0;
+            } else {
+                player.stompKillStreak = 0;
             }
         }
+    }
+
+    private void updateStompKillStreak(PlayerComponent player) {
+        player.stompKillStreak++;
+        player.maxStompKillStreak = Math.max(player.maxStompKillStreak, player.stompKillStreak);
+    }
+
+    private void updateAirborneKillStreak(PlayerComponent player) {
+        if (player.grounded) {
+            player.airborneKillStreak = 0;
+            return;
+        }
+
+        player.airborneKillStreak++;
+        player.maxAirborneKillStreak = Math.max(player.maxAirborneKillStreak, player.airborneKillStreak);
     }
 
 }
