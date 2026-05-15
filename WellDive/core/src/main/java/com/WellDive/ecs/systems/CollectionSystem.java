@@ -67,6 +67,7 @@ public class CollectionSystem extends IteratingSystem {
             if (player != null) {
                 player.coins += coin.value;
                 player.gemsCollected++;
+                getEngine().removeEntity(collectibleEntity);
             }
         }
     }

@@ -117,7 +117,6 @@ public class GameWorld {
         runTimeSeconds += delta;
         engine.update(delta);
         checkCompletionCondition();
-        cleanupEntities();
     }
 
     private void checkCompletionCondition() {
@@ -170,19 +169,6 @@ public class GameWorld {
         );
         Gdx.app.log(TAG, "Level complete with HP=" + getPlayerHealth().hp + ", achievements=" + gameOver.unlockedAchievements);
         playerEntity.add(gameOver);
-    }
-
-    private void cleanupEntities() {
-        for (Entity enemyEntity : engine.getEntitiesFor(Family.all(EnemyComponent.class).get())) {
-            if (!enemyEntity.getComponent(EnemyComponent.class).alive) {
-                engine.removeEntity(enemyEntity);
-            }
-        }
-        for (Entity gemEntity : engine.getEntitiesFor(Family.all(CollectibleComponent.class).get())) {
-            if (gemEntity.getComponent(CollectibleComponent.class).collected) {
-                engine.removeEntity(gemEntity);
-            }
-        }
     }
 
     public void render(OrthographicCamera camera) {
