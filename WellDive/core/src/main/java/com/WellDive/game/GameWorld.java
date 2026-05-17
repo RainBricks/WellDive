@@ -16,7 +16,7 @@ import com.WellDive.game.factory.params.PlayerParams;
 import com.WellDive.game.map.MapMetrics;
 import com.WellDive.ecs.components.types.MapName;
 import com.WellDive.systems.*;
-import com.WellDive.ui.TouchControl;
+import com.WellDive.ui.PlayerUI;
 import com.WellDive.util.BoundsUtils;
 import com.badlogic.ashley.core.Engine;
 import com.badlogic.ashley.core.Entity;
@@ -42,7 +42,7 @@ public class GameWorld {
     private final Array<Rectangle> minimapAntBounds = new Array<>();
     private double runTimeSeconds;
 
-    public GameWorld(TouchControl touchControl, SpriteBatch batch, MapName mapName, PlayerName playerName) {
+    public GameWorld(PlayerUI touchControl, SpriteBatch batch, MapName mapName, PlayerName playerName) {
         Gdx.app.log(TAG, "Initializing GameWorld");
         this.engine = new Engine();
         this.mapName = mapName;
@@ -133,15 +133,15 @@ public class GameWorld {
             return;
         }
 
-        PlayerComponent player = getPlayer();
+        PlayerComponent player = playerEntity.getComponent(PlayerComponent.class);
         GameOverComponent gameOver = new GameOverComponent();
         gameOver.finalScore = ScoreCalculator.calculateFinalScore(player, runTimeSeconds);
         gameOver.finalKills = player.kills;
         gameOver.levelComplete = true;
         gameOver.unlockedAchievements.addAll(
-            AchievementEvaluator.evaluateLevelComplete(player, getPlayerHealth(), runTimeSeconds, mapName)
+            AchievementEvaluator.evaluateLevelComplete(player, playerEntity.getComponent(HealthComponent.class), runTimeSeconds, mapName)
         );
-        Gdx.app.log(TAG, "Level complete with HP=" + getPlayerHealth().hp + ", achievements=" + gameOver.unlockedAchievements);
+        Gdx.app.log(TAG, "Level complete with HP=" + getPlayerHP() + ", achievements=" + gameOver.unlockedAchievements);
         playerEntity.add(gameOver);
     }
 
@@ -157,9 +157,9 @@ public class GameWorld {
     }
 
     // Getters
-    public HealthComponent getPlayerHealth() { return playerEntity.getComponent(HealthComponent.class); }
-    public ManaComponent getPlayerMana() { return playerEntity.getComponent(ManaComponent.class); }
-    public PlayerComponent getPlayer() { return playerEntity.getComponent(PlayerComponent.class); }
+    public int getPlayerHP() { return playerEntity.getComponent(HealthComponent.class).hp; }
+    public int getPlayerMP() { return playerEntity.getComponent(ManaComponent.class).mp; }
+    public int getPlayerCoins() {return playerEntity.getComponent(PlayerComponent.class).coins;}
     public MapSystem getMapSystem() { return mapSystem; }
     public boolean isGameOver() { return playerEntity.getComponent(GameOverComponent.class) != null; }
     public boolean isLevelComplete() {
@@ -171,12 +171,12 @@ public class GameWorld {
         if (gameOver != null) {
             return gameOver.finalScore;
         }
-        return ScoreCalculator.calculateFinalScore(getPlayer(), runTimeSeconds);
+        return ScoreCalculator.calculateFinalScore(playerEntity.getComponent(PlayerComponent.class), runTimeSeconds);
     }
 
     public int getFinalKills() {
         GameOverComponent gameOver = playerEntity.getComponent(GameOverComponent.class);
-        return gameOver != null ? gameOver.finalKills : getPlayer().kills;
+        return gameOver != null ? gameOver.finalKills : playerEntity.getComponent(PlayerComponent.class).kills;
     }
 
     public Array<AchievementName> getFinalAchievements() {
@@ -186,7 +186,7 @@ public class GameWorld {
         }
         if (gameOver.levelComplete && gameOver.unlockedAchievements.size == 0) {
             gameOver.unlockedAchievements.addAll(
-                AchievementEvaluator.evaluateLevelComplete(getPlayer(), getPlayerHealth(), runTimeSeconds, mapName)
+                AchievementEvaluator.evaluateLevelComplete(playerEntity.getComponent(PlayerComponent.class), playerEntity.getComponent(HealthComponent.class), runTimeSeconds, mapName)
             );
         }
         return gameOver.unlockedAchievements;

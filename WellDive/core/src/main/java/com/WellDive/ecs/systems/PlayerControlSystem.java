@@ -2,7 +2,7 @@ package com.WellDive.ecs.systems;
 
 import com.WellDive.ecs.components.*;
 import com.WellDive.game.state.VisualState;
-import com.WellDive.ui.TouchControl;
+import com.WellDive.ui.PlayerUI;
 import com.WellDive.systems.CollisionSystem;
 import com.WellDive.util.BoundsUtils;
 import com.badlogic.ashley.core.ComponentMapper;
@@ -24,10 +24,10 @@ public class PlayerControlSystem extends IteratingSystem {
     private final ComponentMapper<CollisionComponent> cm = ComponentMapper.getFor(CollisionComponent.class);
     private final ComponentMapper<WeaponComponent> wm = ComponentMapper.getFor(WeaponComponent.class);
 
-    private final TouchControl touchControl;
+    private final PlayerUI playerUI;
     private final CollisionSystem collisionSystem;
 
-    public PlayerControlSystem(TouchControl touchControl, CollisionSystem collisionSystem) {
+    public PlayerControlSystem(PlayerUI playerUI, CollisionSystem collisionSystem) {
         super(Family.all(
             PlayerComponent.class,
             TransformComponent.class,
@@ -38,7 +38,7 @@ public class PlayerControlSystem extends IteratingSystem {
             StateComponent.class,
             WeaponComponent.class
         ).get());
-        this.touchControl = touchControl;
+        this.playerUI = playerUI;
         this.collisionSystem = collisionSystem;
     }
 
@@ -55,8 +55,8 @@ public class PlayerControlSystem extends IteratingSystem {
 
         // Horizontal Input & Logical Direction
         float horizontalDirection = 0f;
-        if (touchControl.isMoveLeftPressed()) horizontalDirection -= 1f;
-        if (touchControl.isMoveRightPressed()) horizontalDirection += 1f;
+        if (playerUI.isMoveLeftPressed()) horizontalDirection -= 1f;
+        if (playerUI.isMoveRightPressed()) horizontalDirection += 1f;
 
         if (horizontalDirection != 0f) {
             //velocity.vx = horizontalDirection * PLAYER_MOVE_SPEED;
@@ -76,8 +76,8 @@ public class PlayerControlSystem extends IteratingSystem {
         // Grounded Check & Logical Action State
         boolean grounded = isGrounded(transform, collision) && velocity.vy <= 0;
         boolean groundedOnBarrier = isGroundedOnBarrier(transform, collision) && velocity.vy <= 0;
-        boolean jumpJustPressed = touchControl.isJumpJustPressed();
-        boolean jumpPressed = touchControl.isJumpPressed();
+        boolean jumpJustPressed = playerUI.isJumpJustPressed();
+        boolean jumpPressed = playerUI.isJumpPressed();
 
         // On the ground
         if (grounded) {

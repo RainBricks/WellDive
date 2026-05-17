@@ -7,8 +7,7 @@ import com.WellDive.ecs.components.types.PlayerName;
 import com.WellDive.game.GameWorld;
 import com.WellDive.net.NetworkManager;
 import com.WellDive.storage.UserDataManager;
-import com.WellDive.ui.Hud;
-import com.WellDive.ui.TouchControl;
+import com.WellDive.ui.PlayerUI;
 import com.WellDive.ui.MinimapRenderer;
 import com.WellDive.ui.PauseScreenOverlay;
 import com.WellDive.ui.SettlementComponent;
@@ -21,8 +20,7 @@ import com.badlogic.gdx.scenes.scene2d.ui.Skin;
 
 public class GameScreen extends BaseScreen {
 
-    private final TouchControl touchControl;
-    private final Hud hud = new Hud();
+    private final PlayerUI controlUI;
     private final OrthographicCamera uiCamera = new OrthographicCamera();
     private final MinimapRenderer minimapRenderer = new MinimapRenderer();
 
@@ -41,8 +39,8 @@ public class GameScreen extends BaseScreen {
         this.mapName = mapName;
         this.playerName = playerName;
 
-        this.touchControl = new TouchControl();
-        this.world = new GameWorld(touchControl, game.getBatch(), mapName, playerName);
+        this.controlUI = new PlayerUI();
+        this.world = new GameWorld(controlUI, game.getBatch(), mapName, playerName);
         Skin skin = GameAssets.getGameAssets().getUiSkin();
 
         this.settlementComponent = new SettlementComponent(game, this::restartGame, this::returnToMainMenu);
@@ -131,7 +129,7 @@ public class GameScreen extends BaseScreen {
     }
 
     private void updateGameState(float delta) {
-        touchControl.update();
+        controlUI.update();
         world.update(delta);
     }
 
@@ -142,7 +140,7 @@ public class GameScreen extends BaseScreen {
 
         multiplexer.addProcessor(settlementComponent.getStage());
         multiplexer.addProcessor(pauseScreenOverlay.getStage());
-        multiplexer.addProcessor(touchControl.getStage());
+        multiplexer.addProcessor(controlUI.getStage());
         multiplexer.addProcessor(new InputAdapter() {
             @Override
             public boolean keyDown(int keycode) {
@@ -167,7 +165,7 @@ public class GameScreen extends BaseScreen {
         super.resize(width, height);
         uiCamera.setToOrtho(false, width, height);
         uiCamera.update();
-        touchControl.resize(width, height);
+        controlUI.resize(width, height);
         pauseScreenOverlay.resize(width, height);
         settlementComponent.resize(width, height);
     }
@@ -187,9 +185,8 @@ public class GameScreen extends BaseScreen {
         super.dispose();
         pauseScreenOverlay.dispose();
         settlementComponent.dispose();
-        hud.dispose();
         minimapRenderer.dispose();
-        touchControl.dispose();
+        controlUI.dispose();
         world.dispose();
         GameAssets.getGameAssets().getGameBackgroundMusic().stop();
     }
@@ -197,15 +194,10 @@ public class GameScreen extends BaseScreen {
     private void drawUi() {
         game.getBatch().setProjectionMatrix(uiCamera.combined);
         game.getBatch().begin();
-        hud.draw(
-            game.getBatch(),
-            uiCamera.viewportWidth, uiCamera.viewportHeight,
-            world.getPlayerHealth().hp, world.getPlayerMana().mp, world.getPlayer().coins
-        );
         game.getBatch().end();
 
         if (!paused && !world.isGameOver()) {
-            touchControl.draw();
+            controlUI.draw(world.getPlayerHP(), world.getPlayerMP(), world.getPlayerCoins());
             minimapRenderer.draw(
                 uiCamera, (OrthographicCamera) viewport.getCamera(),
                 world.getMapSystem().getMapMetrics().mapPixelWidth,
