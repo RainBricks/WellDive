@@ -6,8 +6,16 @@ import com.badlogic.gdx.utils.Timer;
 
 public class HeartbeatManager {
     private Timer.Task pingTask;
+    private static HeartbeatManager heartbeatManager;
 
-    public HeartbeatManager() {
+    private HeartbeatManager() {
+    }
+
+    public static HeartbeatManager getHeartbeatManager() {
+        if(heartbeatManager == null) {
+            heartbeatManager = new HeartbeatManager();
+        }
+        return heartbeatManager;
     }
 
     public void start(String email) {

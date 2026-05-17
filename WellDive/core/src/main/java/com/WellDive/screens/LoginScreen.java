@@ -2,6 +2,7 @@ package com.WellDive.screens;
 
 import com.WellDive.Main;
 import com.WellDive.assets.GameAssets;
+import com.WellDive.net.HeartbeatManager;
 import com.WellDive.net.NetworkManager;
 import com.WellDive.storage.UserDataManager;
 import com.badlogic.gdx.Gdx;
@@ -219,7 +220,7 @@ public class LoginScreen extends BaseScreen {
                                     // Save info
                                     UserDataManager.getUserDataManager().saveLoginInfo(userName, email, pass, avatarName, saveEmailCheck.isChecked(), savePassCheck.isChecked());
                                     // Start auto heartbeat
-                                    game.getHeartbeatManager().start(email);
+                                    HeartbeatManager.getHeartbeatManager().start(email);
                                     // Download avatar
                                     statusLabel.setText("DOWNLOADING USER INFO...");
                                     statusLabel.setColor(Color.WHITE);

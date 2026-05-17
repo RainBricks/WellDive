@@ -2,6 +2,7 @@ package com.WellDive.screens;
 
 import com.WellDive.Main;
 import com.WellDive.assets.GameAssets;
+import com.WellDive.net.HeartbeatManager;
 import com.WellDive.net.NetworkManager;
 import com.WellDive.platform.ImagePickerCallback;
 import com.WellDive.storage.UserDataManager;
@@ -204,7 +205,7 @@ public class SettingsScreen extends BaseScreen {
             public void onSuccess(String response) {
                 Gdx.app.log("SettingsScreen", "Logged out");
                 // Stop auto heartbeat
-                game.getHeartbeatManager().stop();
+                HeartbeatManager.getHeartbeatManager().stop();
                 // Clear info stored locally
                 UserDataManager.getUserDataManager().clearLoginInfo();
                 // Go back to LoginScreen

@@ -14,12 +14,10 @@ public class Main extends Game {
     private SpriteBatch batch;
     private BitmapFont font;
     private final ImagePicker imagePicker;
-    private final HeartbeatManager heartbeatManager;
 
     public Main(ImagePicker imagePicker){
         super();
         this.imagePicker = imagePicker;
-        heartbeatManager = new HeartbeatManager();
     }
 
     @Override
@@ -37,9 +35,6 @@ public class Main extends Game {
         return imagePicker;
     }
 
-    public HeartbeatManager getHeartbeatManager() {
-        return heartbeatManager;
-    }
 
     @Override
     public void dispose() {
@@ -47,8 +42,6 @@ public class Main extends Game {
         GameAssets.getGameAssets().dispose();
         font.dispose();
         batch.dispose();
-        if(heartbeatManager != null){
-            heartbeatManager.stop();
-        }
+        HeartbeatManager.getHeartbeatManager().stop();
     }
 }
