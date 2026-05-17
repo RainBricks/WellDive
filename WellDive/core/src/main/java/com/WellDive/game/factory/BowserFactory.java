@@ -51,6 +51,7 @@ public class BowserFactory extends AbstractEntityFactory<BowserParams> {
 
         HealthComponent hc = new HealthComponent();
         hc.hp = hc.maxHp = params.template().hp;
+        hc.isHealthVisible = true;
         bowser.add(hc);
 
         CoinComponent coic = new CoinComponent();

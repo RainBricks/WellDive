@@ -146,13 +146,6 @@ public class FloatingCollisionSystem extends EntitySystem {
         FloatingMotion.syncFromVelocity(secondMovement, secondVelocity, secondSpeed);
     }
 
-    private static class CollisionNormal {
-        private final float x;
-        private final float y;
-
-        private CollisionNormal(float x, float y) {
-            this.x = x;
-            this.y = y;
-        }
+    private record CollisionNormal(float x, float y) {
     }
 }

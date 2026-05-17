@@ -6,7 +6,10 @@ import com.badlogic.ashley.core.ComponentMapper;
 import com.badlogic.ashley.core.Entity;
 import com.badlogic.ashley.core.Family;
 import com.badlogic.ashley.systems.IteratingSystem;
+import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.graphics.OrthographicCamera;
+import com.badlogic.gdx.graphics.Pixmap;
+import com.badlogic.gdx.graphics.Texture;
 import com.badlogic.gdx.graphics.g2d.SpriteBatch;
 import com.badlogic.gdx.maps.tiled.objects.TiledMapTileMapObject;
 
@@ -23,13 +26,22 @@ public class RenderSystem extends IteratingSystem {
     private final ComponentMapper<HealthComponent> hm = ComponentMapper.getFor(HealthComponent.class);
     private final ComponentMapper<HitBlinkComponent> hbm = ComponentMapper.getFor(HitBlinkComponent.class);
     private final SpriteBatch batch;
+    private final Texture whitePixel;
 
     public RenderSystem(SpriteBatch batch) {
         super(Family.all(TransformComponent.class, VisualComponent.class).get());
         this.batch = batch;
+
         // Disable automatic processing by engine.update(delta)
         // as rendering must happen in the render phase with a camera.
         setProcessing(false);
+
+        // Init health bar background
+        Pixmap pixmap = new Pixmap(1, 1, Pixmap.Format.RGBA8888);
+        pixmap.setColor(Color.WHITE);
+        pixmap.fill();
+        whitePixel = new Texture(pixmap);
+        pixmap.dispose();
     }
 
     /**
@@ -82,7 +94,48 @@ public class RenderSystem extends IteratingSystem {
             drawWidth,
             drawHeight
         );
-        batch.setColor(com.badlogic.gdx.graphics.Color.WHITE);
+        batch.setColor(Color.WHITE);
+
+        if (health != null && health.isHealthVisible && health.maxHp > 0) {
+            drawHealthBar(drawX, transform.y, drawWidth, drawHeight, health);
+        }
+    }
+
+    private void drawHealthBar(float x, float y, float width, float height, HealthComponent health) {
+        // Y coordinate is calculated from the bottom of the world
+        float barHeight = height * 0.12f;// Height of the bar is 12% of the original entity
+        float barYOffset = height * 0.05f;// Offset is 5% of the original entity height
+        float barY = y + height + barYOffset;// Y coordinate of entity plus height of entity plus offset
+
+        // Ratio of health
+        float hpRatio = Math.max(0, (float)health.hp / health.maxHp);
+
+        batch.setColor(Color.DARK_GRAY);// Default color
+        batch.draw(whitePixel, x, barY, width, barHeight);
+
+        // Current health
+        if (hpRatio < 0.3f) {
+            batch.setColor(Color.RED);
+        } else {
+            batch.setColor(Color.GREEN);
+        }
+
+        float currentHpWidth = width * hpRatio;// Assume full health width equals to the entity width
+        if (currentHpWidth > 0) {
+            batch.draw(whitePixel, x, barY, currentHpWidth, barHeight);// Draw health
+        }
+
+        batch.setColor(Color.BLACK);
+        float borderThickness = Math.max(width * 0.02f, 0.5f);
+
+        // Draw edges
+        batch.draw(whitePixel, x, barY, width, borderThickness);
+        batch.draw(whitePixel, x, barY + barHeight - borderThickness, width, borderThickness);
+        batch.draw(whitePixel, x, barY, borderThickness, barHeight);
+        batch.draw(whitePixel, x + width - borderThickness, barY, borderThickness, barHeight);
+
+        // Color reset
+        batch.setColor(Color.WHITE);
     }
 
     private boolean shouldHideForBlink(float invincibilityRemaining) {
@@ -101,5 +154,11 @@ public class RenderSystem extends IteratingSystem {
             case ATTACK -> visual.attackTemplate;
             default -> facingLeft ? visual.standLeftTemplate : visual.standRightTemplate;
         };
+    }
+
+    public void dispose() {
+        if (whitePixel != null) {
+            whitePixel.dispose();
+        }
     }
 }

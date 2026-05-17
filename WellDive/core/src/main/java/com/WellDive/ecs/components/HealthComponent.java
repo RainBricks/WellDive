@@ -9,4 +9,5 @@ public class HealthComponent implements Component {
     public int hp;
     public int maxHp;
     public float invincibilityRemaining;
+    public boolean isHealthVisible = false;
 }
