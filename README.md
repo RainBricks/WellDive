@@ -15,7 +15,5 @@ A [libGDX](https://libgdx.com/) project.
 
 
 ## Running the App
-* Ensure you have the Android SDK and a compatible JDK installed.
-* Use the Gradle wrapper to build and run the application.
-* `lwjgl3:run`: Start the desktop version.
-* For Android, use `android:assembleDebug` to build the APK.
+* All the dependencies have been added in the gradle file.
+* Normally, you only need to clone the repository and build/run it.
