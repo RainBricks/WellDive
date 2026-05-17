@@ -128,6 +128,10 @@ public class EnemyContactSystem extends IteratingSystem {
             float verticalKnockback = 120f;
             pv.vy = (knockbackDirY * verticalKnockback) + ev.vy * 0.5f;
 
+            if(enemy.disposeAfterDamage){
+                getEngine().removeEntity(enemyEntity);
+            }
+
             // Vibration
             if(UserDataManager.getUserDataManager().isVibration()){
                 Gdx.input.vibrate(100);

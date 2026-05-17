@@ -34,6 +34,7 @@ public class FireballFactory extends AbstractEntityFactory<TiledMapTileMapObject
 
         EnemyComponent enemy = new EnemyComponent();
         enemy.moveSpeed = 0; // It won't be affected by enemyAISystem
+        enemy.disposeAfterDamage = true;
         fireball.add(enemy);
 
         TransformComponent tc = new TransformComponent();

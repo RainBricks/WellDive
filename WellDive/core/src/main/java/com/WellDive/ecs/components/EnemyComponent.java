@@ -17,4 +17,5 @@ public class EnemyComponent implements Component {
     public int contactDamage = 1;
     public DamageSource lastDamageSource = DamageSource.UNKNOWN;
     public Runnable deathStrategy;
+    public boolean disposeAfterDamage = false;
 }
