@@ -244,7 +244,6 @@ public class SettingsScreen extends BaseScreen {
             @Override
             public void onFailure(String errorMessage) {
                 Gdx.app.error("SettingsScreen", "Failed logging out: " + errorMessage);
-                // TODO: Add a status label here
             }
         });
     }
