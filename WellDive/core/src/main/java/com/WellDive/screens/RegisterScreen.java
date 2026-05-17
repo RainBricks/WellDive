@@ -210,9 +210,12 @@ public class RegisterScreen extends BaseScreen {
                         statusLabel.setColor(Color.GREEN);
 
                         Timer.schedule(new Timer.Task() {
-                            @Override public void run() { game.setScreen(new LoginScreen(game)); }
+                            @Override public void run() {
+                                game.setScreen(new LoginScreen(game));
+                                dispose();
+                            }
                         }, 1.0f);
-                        dispose();
+
 
                     } else {
                         // Server Error
