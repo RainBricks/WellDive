@@ -11,7 +11,7 @@ A [libGDX](https://libgdx.com/) project.
 * The account below has completed all levels and achieved some of the achievements.
 * Email: test@a.com
 * Password: 123456
-* If you want to start over from the beginning, you can just register an account (Email does not need to be an real one).
+* If you want to start over from the beginning, you can just register an account (Email does not need to be a real one).
 
 
 ## Running the App
