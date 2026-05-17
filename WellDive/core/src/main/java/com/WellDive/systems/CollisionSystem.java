@@ -35,9 +35,6 @@ public class CollisionSystem {
         return breakableLayer;
     }
 
-//    public TiledMapTileLayer getUnbreakableLayer() {
-//        return unbreakableLayer;
-//    }
 
     public boolean collidesWithTerrain(Polygon bounds) {
         Rectangle bbox = bounds.getBoundingRectangle();

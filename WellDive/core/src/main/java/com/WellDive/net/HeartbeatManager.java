@@ -38,7 +38,6 @@ public class HeartbeatManager {
             @Override
             public void onFailure(String errorMessage) {
                 Gdx.app.error("HeartbeatManager", "Ping failed");
-                // TODO: What should we do when we are disconnected?
             }
         });
     }

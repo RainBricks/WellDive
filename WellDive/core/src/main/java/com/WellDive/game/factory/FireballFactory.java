@@ -1,7 +1,6 @@
 package com.WellDive.game.factory;
 
 import com.WellDive.ecs.components.*;
-import com.WellDive.game.factory.AbstractEntityFactory;
 import com.WellDive.systems.MapSystem;
 import com.WellDive.util.BoundsUtils;
 import com.badlogic.ashley.core.Engine;
