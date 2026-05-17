@@ -51,7 +51,7 @@ public class WeaponSystem extends IteratingSystem {
                     fireGun(entity, weapon, fm.get(entity), player);
 
                     // Vibration
-                    if(UserDataManager.isVibration()){
+                    if(UserDataManager.getUserDataManager().isVibration()){
                         Gdx.input.vibrate(100);
                     }
 

@@ -236,17 +236,17 @@ public class EndScreenOverlay {
     }
 
     private String getPlayerName() {
-        String username = UserDataManager.getUserName();
+        String username = UserDataManager.getUserDataManager().getUserName();
         return username == null || username.isEmpty() ? "Guest" : username;
     }
 
     private void showLocalEntry(int score) {
         clearLeaderboardRows();
-        addLeaderboardRow(1, getPlayerName(), UserDataManager.getEmail(), score);
+        addLeaderboardRow(1, getPlayerName(), UserDataManager.getUserDataManager().getEmail(), score);
     }
 
     private void updateBestScore(Array<LeaderboardEntry> entries) {
-        String currentEmail = UserDataManager.getEmail();
+        String currentEmail = UserDataManager.getUserDataManager().getEmail();
         if (isBlank(currentEmail)) {
             bestScoreLabel.setText("BEST N/A");
             return;

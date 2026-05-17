@@ -294,7 +294,7 @@ public class AchievementScreen extends BaseScreen {
     }
 
     private void loadUnlockedAchievements() {
-        String email = UserDataManager.getEmail();
+        String email = UserDataManager.getUserDataManager().getEmail();
         if (email == null || email.isEmpty()) {
             Gdx.app.error("AchievementScreen", "Cannot load achievements: missing user email");
             return;

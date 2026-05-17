@@ -111,7 +111,7 @@ public class GameScreen extends BaseScreen {
 
         settlementComponent.showLoading(world.getFinalScore(), world.isLevelComplete());
 
-        String email = UserDataManager.getEmail();
+        String email = UserDataManager.getUserDataManager().getEmail();
         if (email == null || email.isEmpty()) {
             settlementComponent.showError("LOGIN REQUIRED");
             return;
@@ -151,7 +151,7 @@ public class GameScreen extends BaseScreen {
         Gdx.input.setInputProcessor(multiplexer);
         Gdx.input.setCatchKey(Input.Keys.BACK, true);
 
-        game.getAssets().getGameBackgroundMusic().setVolume(UserDataManager.getVolume());
+        game.getAssets().getGameBackgroundMusic().setVolume(UserDataManager.getUserDataManager().getVolume());
         game.getAssets().getGameBackgroundMusic().play();
     }
 

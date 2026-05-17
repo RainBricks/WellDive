@@ -4,99 +4,103 @@ import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.Preferences;
 
 public class UserDataManager {
-    private static final String PREF_NAME = "WellDive_UserData";
 
-    private static Preferences getPrefs() {
-        return Gdx.app.getPreferences(PREF_NAME);
+    private static UserDataManager userDataManager;
+    private final Preferences preferences;
+
+    private UserDataManager() {
+        preferences = Gdx.app.getPreferences("WellDive_UserData");
+    }
+
+    public static UserDataManager getUserDataManager(){
+        if(userDataManager == null){
+            userDataManager = new UserDataManager();
+        }
+        return userDataManager;
     }
 
     // Save all login information
-    public static void saveLoginInfo(String userName, String email, String password, String avatarName, boolean saveUser, boolean savePass) {
-        Preferences prefs = getPrefs();
+    public void saveLoginInfo(String userName, String email, String password, String avatarName, boolean saveUser, boolean savePass) {
 
         // UserName
-        prefs.putString("userName", userName);
+        preferences.putString("userName", userName);
 
         // Email
         if (saveUser) {
-            prefs.putString("email", email);
+            preferences.putString("email", email);
         } else {
-            prefs.remove("email");
+            preferences.remove("email");
         }
-        prefs.putBoolean("saveUser", saveUser);
+        preferences.putBoolean("saveUser", saveUser);
 
         // Password
         if (savePass) {
-            prefs.putString("password", password);
+            preferences.putString("password", password);
         } else {
-            prefs.remove("password");
+            preferences.remove("password");
         }
-        prefs.putBoolean("savePass", savePass);
+        preferences.putBoolean("savePass", savePass);
 
         // Avatar
-        prefs.putString("avatarName", avatarName);
+        preferences.putString("avatarName", avatarName);
 
-        prefs.flush();
+        preferences.flush();
         Gdx.app.log("UserDataManager", "Login info successfully saved");
     }
 
-    public static void setVibration(boolean vibration) {
-        Preferences prefs = getPrefs();
-        prefs.putBoolean("vibration", vibration);
-        prefs.flush();
+    public void setVibration(boolean vibration) {
+        preferences.putBoolean("vibration", vibration);
+        preferences.flush();
         Gdx.app.log("UserDataManager", "Vibration successfully saved");
     }
 
-    public static void setVolume(float volume) {
-        Preferences prefs = getPrefs();
-        prefs.putFloat("volume", volume);
-        prefs.flush();
+    public void setVolume(float volume) {
+        preferences.putFloat("volume", volume);
+        preferences.flush();
         Gdx.app.log("UserDataManager", "Volume successfully saved");
     }
 
-    public static void clearLoginInfo() {
-        Preferences prefs = getPrefs();
+    public void clearLoginInfo() {
 
         // UserName
-        prefs.remove("userName");
+        preferences.remove("userName");
 
         // Email
         if (!isSaveUser()) {
-            prefs.remove("email");
+            preferences.remove("email");
         }
 
         // Password
         if (!isSavePass()) {
-            prefs.remove("password");
+            preferences.remove("password");
         }
 
         // Avatar
-        prefs.remove("avatarName");
+        preferences.remove("avatarName");
 
-        prefs.flush();
+        preferences.flush();
         Gdx.app.log("UserDataManager", "Login info successfully cleared");
 
     }
 
-    public static String getAvatarName() { return getPrefs().getString("avatarName","");}
-    public static String getUserName() { return getPrefs().getString("userName","");}
-    public static String getEmail() { return getPrefs().getString("email", ""); }
-    public static String getPassword() { return getPrefs().getString("password", ""); }
-    public static float getVolume() { return getPrefs().getFloat("volume", 0.5f); }
-    public static boolean isSaveUser() { return getPrefs().getBoolean("saveUser", false); }
-    public static boolean isSavePass() { return getPrefs().getBoolean("savePass", false); }
-    public static boolean isVibration() { return getPrefs().getBoolean("vibration", true); }
+    public String getAvatarName() { return preferences.getString("avatarName","");}
+    public String getUserName() { return preferences.getString("userName","");}
+    public String getEmail() { return preferences.getString("email", ""); }
+    public String getPassword() { return preferences.getString("password", ""); }
+    public float getVolume() { return preferences.getFloat("volume", 0.5f); }
+    public boolean isSaveUser() { return preferences.getBoolean("saveUser", false); }
+    public boolean isSavePass() { return preferences.getBoolean("savePass", false); }
+    public boolean isVibration() { return preferences.getBoolean("vibration", true); }
 
-    public static int incrementDeathCount() {
-        Preferences prefs = getPrefs();
+    public int incrementDeathCount() {
         String key = getDeathCountKey();
-        int deathCount = prefs.getInteger(key, 0) + 1;
-        prefs.putInteger(key, deathCount);
-        prefs.flush();
+        int deathCount = preferences.getInteger(key, 0) + 1;
+        preferences.putInteger(key, deathCount);
+        preferences.flush();
         return deathCount;
     }
 
-    private static String getDeathCountKey() {
+    private String getDeathCountKey() {
         String email = getEmail();
         if (email == null || email.isEmpty()) {
             return "deathCount";

@@ -31,7 +31,7 @@ public class UserInfoWidget extends Table implements Disposable {
         this.align(Align.left);
 
         // Get data
-        String username = UserDataManager.getUserName();
+        String username = UserDataManager.getUserDataManager().getUserName();
         // If no username, show a guest(Normally this should not happen!)
         if (username == null || username.isEmpty()) {
             username = "Guest";
@@ -72,7 +72,7 @@ public class UserInfoWidget extends Table implements Disposable {
 
 
     private void loadAvatarTexture(){
-        String avatarName = UserDataManager.getAvatarName();
+        String avatarName = UserDataManager.getUserDataManager().getAvatarName();
 
         if (avatarName != null && !avatarName.isEmpty()) {
             FileHandle avatarFile = Gdx.files.local(Constants.LOCAL_AVATAR_PATH + "/" + avatarName);

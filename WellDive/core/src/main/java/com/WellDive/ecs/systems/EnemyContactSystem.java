@@ -89,7 +89,7 @@ public class EnemyContactSystem extends IteratingSystem {
                 if(hbc != null)hbc.blinkTimer = GameConfig.HIT_BLINK_TIME;
 
                 // Vibrate
-                if(UserDataManager.isVibration()){
+                if(UserDataManager.getUserDataManager().isVibration()){
                     Gdx.input.vibrate(100);
                 }
 
@@ -129,7 +129,7 @@ public class EnemyContactSystem extends IteratingSystem {
             pv.vy = (knockbackDirY * verticalKnockback) + ev.vy * 0.5f;
 
             // Vibration
-            if(UserDataManager.isVibration()){
+            if(UserDataManager.getUserDataManager().isVibration()){
                 Gdx.input.vibrate(100);
             }
         }

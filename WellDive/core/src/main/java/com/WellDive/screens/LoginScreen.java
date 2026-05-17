@@ -104,15 +104,15 @@ public class LoginScreen extends BaseScreen {
         saveEmailCheck.getImage().setScaling(Scaling.fit);
         savePassCheck.getImage().setScaling(Scaling.fit);
 
-        saveEmailCheck.setChecked(UserDataManager.isSaveUser());
-        savePassCheck.setChecked(UserDataManager.isSavePass());
+        saveEmailCheck.setChecked(UserDataManager.getUserDataManager().isSaveUser());
+        savePassCheck.setChecked(UserDataManager.getUserDataManager().isSavePass());
 
         // If Email and password is saved, fill it
         if (saveEmailCheck.isChecked()) {
-            useremailField.setText(UserDataManager.getEmail());
+            useremailField.setText(UserDataManager.getUserDataManager().getEmail());
         }
         if (savePassCheck.isChecked()) {
-            passwordField.setText(UserDataManager.getPassword());
+            passwordField.setText(UserDataManager.getUserDataManager().getPassword());
         }
 
         Value padLarge = Value.percentHeight(0.08f, table);  // Large padding
@@ -216,7 +216,7 @@ public class LoginScreen extends BaseScreen {
                                 case "success":
                                     Gdx.app.log("Login", "Authentication successful for user: " + userName);
                                     // Save info
-                                    UserDataManager.saveLoginInfo(userName, email, pass, avatarName, saveEmailCheck.isChecked(), savePassCheck.isChecked());
+                                    UserDataManager.getUserDataManager().saveLoginInfo(userName, email, pass, avatarName, saveEmailCheck.isChecked(), savePassCheck.isChecked());
                                     // Start auto heartbeat
                                     game.getHeartbeatManager().start(email);
                                     // Download avatar

@@ -119,11 +119,11 @@ public class SettingsScreen extends BaseScreen {
             style.knobDown.setMinHeight(60f);
         }
 
-        volumeSlider.setValue(UserDataManager.getVolume() * 100);
+        volumeSlider.setValue(UserDataManager.getUserDataManager().getVolume() * 100);
         volumeSlider.addListener(new ChangeListener() {
             @Override
             public void changed(ChangeEvent event, Actor actor) {
-                UserDataManager.setVolume(volumeSlider.getValue()/100);
+                UserDataManager.getUserDataManager().setVolume(volumeSlider.getValue()/100);
                 Gdx.app.log("SettingsScreen", "Volume changed to: " + volumeSlider.getValue());
             }
         });
@@ -133,11 +133,11 @@ public class SettingsScreen extends BaseScreen {
         hapticCheckbox.getLabel().setFontScale(2.5f);
         hapticCheckbox.getImage().setScaling(Scaling.fit);
         hapticCheckbox.getImageCell().size(checkboxImgSize, checkboxImgSize).padRight(checkboxImgPad);
-        hapticCheckbox.setChecked(UserDataManager.isVibration());
+        hapticCheckbox.setChecked(UserDataManager.getUserDataManager().isVibration());
         hapticCheckbox.addListener(new ChangeListener() {
             @Override
             public void changed(ChangeEvent event, Actor actor) {
-                UserDataManager.setVibration(hapticCheckbox.isChecked());
+                UserDataManager.getUserDataManager().setVibration(hapticCheckbox.isChecked());
                 Gdx.app.log("SettingsScreen", "Vibration changed to: " + hapticCheckbox.isChecked());
             }
         });
@@ -175,7 +175,7 @@ public class SettingsScreen extends BaseScreen {
         this.game.getImagePicker().pickImage(new ImagePickerCallback() {
             @Override
             public void onImagePicked(String absoluteFilePath) {
-                NetworkManager.postAvatar(UserDataManager.getAvatarName(), absoluteFilePath, new NetworkManager.NetworkCallback() {
+                NetworkManager.postAvatar(UserDataManager.getUserDataManager().getAvatarName(), absoluteFilePath, new NetworkManager.NetworkCallback() {
                     @Override
                     public void onSuccess(String response) {
                         Gdx.app.log("SettingsScreen", "Avatar changed!" + response);
@@ -198,14 +198,14 @@ public class SettingsScreen extends BaseScreen {
 
     private void handleLogout() {
         Gdx.app.log("SettingsScreen", "Logging out...");
-        NetworkManager.logout(UserDataManager.getEmail(), new NetworkManager.NetworkCallback() {
+        NetworkManager.logout(UserDataManager.getUserDataManager().getEmail(), new NetworkManager.NetworkCallback() {
             @Override
             public void onSuccess(String response) {
                 Gdx.app.log("SettingsScreen", "Logged out");
                 // Stop auto heartbeat
                 game.getHeartbeatManager().stop();
                 // Clear info stored locally
-                UserDataManager.clearLoginInfo();
+                UserDataManager.getUserDataManager().clearLoginInfo();
                 // Go back to LoginScreen
                 game.setScreen(new LoginScreen(game));
                 dispose();

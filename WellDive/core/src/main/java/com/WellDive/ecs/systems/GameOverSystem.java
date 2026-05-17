@@ -38,7 +38,7 @@ public class GameOverSystem extends IteratingSystem {
         gameOver.finalScore = ScoreCalculator.calculateFinalScore(player, runTimeSeconds);
         gameOver.finalKills = player.kills;
         gameOver.unlockedAchievements.addAll(
-            AchievementEvaluator.evaluateRunFailed(player, runTimeSeconds, UserDataManager.incrementDeathCount(), getBossHealth())
+            AchievementEvaluator.evaluateRunFailed(player, runTimeSeconds, UserDataManager.getUserDataManager().incrementDeathCount(), getBossHealth())
         );
         playerEntity.add(gameOver);
     }

@@ -175,7 +175,7 @@ public class StatisticsScreen extends BaseScreen {
     }
 
     private void loadStatistics() {
-        NetworkManager.statistics(UserDataManager.getEmail(), new NetworkManager.NetworkCallback() {
+        NetworkManager.statistics(UserDataManager.getUserDataManager().getEmail(), new NetworkManager.NetworkCallback() {
             @Override
             public void onSuccess(String response) {
                 try {
