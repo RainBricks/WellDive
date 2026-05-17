@@ -1,6 +1,7 @@
 package com.WellDive.screens;
 
 import com.WellDive.Main;
+import com.WellDive.assets.GameAssets;
 import com.WellDive.ecs.components.types.AchievementName;
 import com.WellDive.net.NetworkManager;
 import com.WellDive.storage.UserDataManager;
@@ -62,7 +63,7 @@ public class AchievementScreen extends BaseScreen {
     public AchievementScreen(Main game) {
         super(game);
         this.stage = new Stage(viewport, game.getBatch());
-        this.skin = game.getAssets().getUiSkin();
+        this.skin = GameAssets.getGameAssets().getUiSkin();
 
         initUI();
         loadUnlockedAchievements();
@@ -84,7 +85,7 @@ public class AchievementScreen extends BaseScreen {
 
         userInfoWidget = new UserInfoWidget(skin);
 
-        Texture settingsTexture = game.getAssets().getSettingsIcon();
+        Texture settingsTexture = GameAssets.getGameAssets().getSettingsIcon();
         TextureRegionDrawable settingsDrawable = new TextureRegionDrawable(new TextureRegion(settingsTexture));
         ImageButton settingsBtn = new ImageButton(settingsDrawable);
         settingsBtn.getImage().setScaling(Scaling.fit);

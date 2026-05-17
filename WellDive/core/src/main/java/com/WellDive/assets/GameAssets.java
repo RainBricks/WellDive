@@ -29,6 +29,7 @@ import com.badlogic.gdx.utils.Array;
 
 /** Central place for registering and loading shared game assets. */
 public class GameAssets {
+    private static GameAssets gameAssets;
     private final AssetManager assetManager = new AssetManager();
     private final ObjectLoader objectLoader = new ObjectLoader();
     private MapSystem mapSystem;
@@ -40,9 +41,22 @@ public class GameAssets {
     private Array<TiledMapTileMapObject> loadedGems;
     private Music gameBackgroundMusic;
 
+    private GameAssets() {
+        loadTemplates();
+        queueCommonAssets();
+        finishLoading();
+    }
+
+    public static GameAssets getGameAssets(){
+        if(gameAssets == null){
+            gameAssets = new GameAssets();
+        }
+        return gameAssets;
+    }
+
 
     // Load assets
-    public void queueCommonAssets() {
+    private void queueCommonAssets() {
         assetManager.load(Constants.LOGIN_UI_SKIN_PATH, Skin.class);
         assetManager.load(Constants.SETTINGS_ICON_PATH, Texture.class);
         assetManager.load(Constants.LEFT_HEART_PATH, Texture.class);
@@ -59,11 +73,11 @@ public class GameAssets {
         assetManager.load(Constants.KONOHA_MAP_PREVIEW_PATH, Texture.class);
     }
 
-    public void finishLoading() {
+    private void finishLoading() {
         assetManager.finishLoading();
     }
 
-    public void loadTemplates() {
+    private void loadTemplates() {
         // This map is a special map that only contains the player templates
         TiledMap player = new TmjMapLoader().load(GameConfig.PLAYER_PATH);
         MapLayer playerLayer = player.getLayers().get(GameConfig.PLAYER_LAYER_NAME);
@@ -252,6 +266,10 @@ public class GameAssets {
         if (gameBackgroundMusic != null) {
             gameBackgroundMusic.dispose();
             gameBackgroundMusic = null;
+        }
+        if(mapSystem != null){
+            mapSystem.dispose();
+            mapSystem = null;
         }
     }
 }

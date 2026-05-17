@@ -1,6 +1,7 @@
 package com.WellDive.screens;
 
 import com.WellDive.Main;
+import com.WellDive.assets.GameAssets;
 import com.WellDive.net.NetworkManager;
 import com.WellDive.storage.UserDataManager;
 import com.WellDive.ui.UserInfoWidget;
@@ -49,7 +50,7 @@ public class StatisticsScreen extends BaseScreen {
         super(game);
         this.stage = new Stage(viewport, game.getBatch());
 
-        this.skin = game.getAssets().getUiSkin();
+        this.skin = GameAssets.getGameAssets().getUiSkin();
 
         initUI();
         loadStatistics();
@@ -72,7 +73,7 @@ public class StatisticsScreen extends BaseScreen {
 
         userInfoWidget = new UserInfoWidget(skin);
 
-        Texture settingsTexture = game.getAssets().getSettingsIcon();
+        Texture settingsTexture = GameAssets.getGameAssets().getSettingsIcon();
         TextureRegionDrawable settingsDrawable = new TextureRegionDrawable(new TextureRegion(settingsTexture));
         ImageButton settingsBtn = new ImageButton(settingsDrawable);
         settingsBtn.getImage().setScaling(Scaling.fit);

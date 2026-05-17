@@ -1,6 +1,7 @@
 package com.WellDive.screens;
 
 import com.WellDive.Main;
+import com.WellDive.assets.GameAssets;
 import com.WellDive.net.NetworkManager;
 import com.WellDive.storage.UserDataManager;
 import com.badlogic.gdx.Gdx;
@@ -31,7 +32,7 @@ public class LoginScreen extends BaseScreen {
 
         // Initialize the Stage
         this.stage = new Stage(viewport, game.getBatch());
-        this.skin = game.getAssets().getUiSkin();
+        this.skin = GameAssets.getGameAssets().getUiSkin();
 
         // Scale TextFields Font
         TextField.TextFieldStyle textFieldStyle = skin.get(TextField.TextFieldStyle.class);

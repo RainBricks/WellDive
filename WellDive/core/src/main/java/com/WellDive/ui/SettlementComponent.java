@@ -1,6 +1,7 @@
 package com.WellDive.ui;
 
 import com.WellDive.Main;
+import com.WellDive.assets.GameAssets;
 import com.WellDive.net.NetworkManager;
 import com.WellDive.util.Constants;
 import com.badlogic.gdx.Gdx;
@@ -17,7 +18,7 @@ public class SettlementComponent {
     private boolean isShown;
 
     public SettlementComponent(Main game, Runnable onRestart, Runnable onMainMenu) {
-        Skin skin = game.getAssets().getUiSkin();
+        Skin skin = GameAssets.getGameAssets().getUiSkin();
         this.overlay = new EndScreenOverlay(game.getBatch(), skin, onRestart, onMainMenu);
     }
 

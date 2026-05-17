@@ -21,10 +21,10 @@ public class TouchControl {
     private final PlayerInputState inputState = new PlayerInputState();
     private boolean jumpPressedLastFrame;
 
-    public TouchControl(GameAssets assets) {
-        leftButtonTexture = assets.getLeftHeartTexture();
-        rightButtonTexture = assets.getRightHeartTexture();
-        jumpButtonTexture = assets.getJumpHeartTexture();
+    public TouchControl() {
+        leftButtonTexture = GameAssets.getGameAssets().getLeftHeartTexture();
+        rightButtonTexture = GameAssets.getGameAssets().getRightHeartTexture();
+        jumpButtonTexture = GameAssets.getGameAssets().getJumpHeartTexture();
     }
 
     public void update() {

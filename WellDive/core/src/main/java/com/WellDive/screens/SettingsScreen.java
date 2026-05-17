@@ -1,6 +1,7 @@
 package com.WellDive.screens;
 
 import com.WellDive.Main;
+import com.WellDive.assets.GameAssets;
 import com.WellDive.net.NetworkManager;
 import com.WellDive.platform.ImagePickerCallback;
 import com.WellDive.storage.UserDataManager;
@@ -28,7 +29,7 @@ public class SettingsScreen extends BaseScreen {
     public SettingsScreen(Main game) {
         super(game);
         this.stage = new Stage(viewport, game.getBatch());
-        this.skin = game.getAssets().getUiSkin();
+        this.skin = GameAssets.getGameAssets().getUiSkin();
 
         initUI();
     }

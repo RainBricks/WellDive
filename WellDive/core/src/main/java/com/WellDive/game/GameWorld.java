@@ -34,11 +34,11 @@ public class GameWorld {
     private final Array<Rectangle> minimapAntBounds = new Array<>();
     private double runTimeSeconds;
 
-    public GameWorld(GameAssets assets, TouchControl touchControl, SpriteBatch batch, MapName mapName, PlayerName playerName) {
+    public GameWorld(TouchControl touchControl, SpriteBatch batch, MapName mapName, PlayerName playerName) {
         Gdx.app.log(TAG, "Initializing GameWorld");
         this.engine = new Engine();
         this.mapName = mapName;
-        this.mapSystem = assets.loadMap(mapName);
+        this.mapSystem =  GameAssets.getGameAssets().loadMap(mapName);
 
         MapMetrics mapMetrics = mapSystem.getMapMetrics();
 
@@ -65,7 +65,7 @@ public class GameWorld {
         // Create entities
 
         // Create player
-        playerEntity = entityFactory.createPlayer(assets.getPlayerTemplate(playerName),assets.loadPlayerPosition(mapSystem));
+        playerEntity = entityFactory.createPlayer(GameAssets.getGameAssets().getPlayerTemplate(playerName),GameAssets.getGameAssets().loadPlayerPosition(mapSystem));
 
         // Dependent system
         engine.addSystem(new BowserAISystem());
@@ -85,20 +85,20 @@ public class GameWorld {
 
         // Create enemies
         // Ant
-        assets.getLoadedAnts().forEach(entityFactory::createAnt);
+        GameAssets.getGameAssets().getLoadedAnts().forEach(entityFactory::createAnt);
 
         // Bomb
-        assets.getLoadedBombs().forEach(entityFactory::createBomb);
+        GameAssets.getGameAssets().getLoadedBombs().forEach(entityFactory::createBomb);
 
         // Fireball
-        assets.getLoadedFireballs().forEach(entityFactory::createFireball);
+        GameAssets.getGameAssets().getLoadedFireballs().forEach(entityFactory::createFireball);
 
         // Bowser
-        entityFactory.createBowser(assets.getLoadedBowser(),this::finishLevel);
+        entityFactory.createBowser(GameAssets.getGameAssets().getLoadedBowser(),this::finishLevel);
 
 
         // Create gems
-        assets.getLoadedGems().forEach(entityFactory::createGem);
+        GameAssets.getGameAssets().getLoadedGems().forEach(entityFactory::createGem);
 
         // This line is used to hide all the entities like enemy, gems, they were on the map originally, just like drafts
         mapSystem.hideObjectLayers();

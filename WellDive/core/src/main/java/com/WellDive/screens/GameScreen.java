@@ -1,6 +1,7 @@
 package com.WellDive.screens;
 
 import com.WellDive.Main;
+import com.WellDive.assets.GameAssets;
 import com.WellDive.ecs.components.types.MapName;
 import com.WellDive.ecs.components.types.PlayerName;
 import com.WellDive.input.InputHandler;
@@ -41,9 +42,9 @@ public class GameScreen extends BaseScreen {
         this.mapName = mapName;
         this.playerName = playerName;
 
-        this.touchControl = new TouchControl(game.getAssets());
-        this.world = new GameWorld(game.getAssets(), touchControl, game.getBatch(), mapName, playerName);
-        Skin skin = game.getAssets().getUiSkin();
+        this.touchControl = new TouchControl();
+        this.world = new GameWorld(touchControl, game.getBatch(), mapName, playerName);
+        Skin skin = GameAssets.getGameAssets().getUiSkin();
 
         this.settlementComponent = new SettlementComponent(game, this::restartGame, this::returnToMainMenu);
 
@@ -65,14 +66,14 @@ public class GameScreen extends BaseScreen {
     }
 
     private void showPauseScreen() {
-        game.getAssets().getGameBackgroundMusic().pause();
+        GameAssets.getGameAssets().getGameBackgroundMusic().pause();
         if (world.isGameOver()) return;
         paused = true;
         pauseScreenOverlay.show();
     }
 
     private void hidePauseScreen() {
-        game.getAssets().getGameBackgroundMusic().play();
+        GameAssets.getGameAssets().getGameBackgroundMusic().play();
         paused = false;
         pauseScreenOverlay.hide();
     }
@@ -151,8 +152,8 @@ public class GameScreen extends BaseScreen {
         Gdx.input.setInputProcessor(multiplexer);
         Gdx.input.setCatchKey(Input.Keys.BACK, true);
 
-        game.getAssets().getGameBackgroundMusic().setVolume(UserDataManager.getUserDataManager().getVolume());
-        game.getAssets().getGameBackgroundMusic().play();
+        GameAssets.getGameAssets().getGameBackgroundMusic().setVolume(UserDataManager.getUserDataManager().getVolume());
+        GameAssets.getGameAssets().getGameBackgroundMusic().play();
     }
 
     @Override
@@ -184,7 +185,7 @@ public class GameScreen extends BaseScreen {
         minimapRenderer.dispose();
         touchControl.dispose();
         world.dispose();
-        game.getAssets().getGameBackgroundMusic().stop();
+        GameAssets.getGameAssets().getGameBackgroundMusic().stop();
     }
 
     private void drawUi() {

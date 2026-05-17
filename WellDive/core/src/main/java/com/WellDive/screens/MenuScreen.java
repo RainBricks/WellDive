@@ -1,6 +1,7 @@
 package com.WellDive.screens;
 
 import com.WellDive.Main;
+import com.WellDive.assets.GameAssets;
 import com.WellDive.ecs.components.types.MapName;
 import com.WellDive.ecs.components.types.PlayerName;
 import com.WellDive.ui.ItemSelectorWidget;
@@ -34,7 +35,7 @@ public class MenuScreen extends BaseScreen {
     public MenuScreen(Main game) {
         super(game);
         this.stage = new Stage(viewport, game.getBatch());
-        this.skin = game.getAssets().getUiSkin();
+        this.skin = GameAssets.getGameAssets().getUiSkin();
 
         initUI();
     }
@@ -53,7 +54,7 @@ public class MenuScreen extends BaseScreen {
 
         for (int i = 0; i < playerNames.length; i++) {
             PlayerName playerName = playerNames[i];
-            Texture texture = game.getAssets().getPlayerPreview(playerName);
+            Texture texture = GameAssets.getGameAssets().getPlayerPreview(playerName);
 
             playerOptions[i] = new ItemSelectorImageOption<>(
                 playerName,
@@ -76,7 +77,7 @@ public class MenuScreen extends BaseScreen {
 
         for (int i = 0; i < mapNames.length; i++) {
             MapName mapName = mapNames[i];
-            Texture texture = game.getAssets().getMapPreview(mapName);
+            Texture texture = GameAssets.getGameAssets().getMapPreview(mapName);
 
             mapOptions[i] = new ItemSelectorImageOption<>(
                 mapName,
@@ -93,7 +94,7 @@ public class MenuScreen extends BaseScreen {
         );
 
         // Bottom, buttons
-        Texture settingsTexture = game.getAssets().getSettingsIcon();
+        Texture settingsTexture = GameAssets.getGameAssets().getSettingsIcon();
         TextureRegionDrawable settingsDrawable = new TextureRegionDrawable(new TextureRegion(settingsTexture));
 
         ImageButton settingsBtn = new ImageButton(settingsDrawable);

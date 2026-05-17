@@ -13,7 +13,6 @@ import com.badlogic.gdx.physics.box2d.Box2D;
 public class Main extends Game {
     private SpriteBatch batch;
     private BitmapFont font;
-    private GameAssets assets;
     private final ImagePicker imagePicker;
     private final HeartbeatManager heartbeatManager;
 
@@ -28,23 +27,11 @@ public class Main extends Game {
         Box2D.init();
         batch = new SpriteBatch();
         font = new BitmapFont();
-        assets = new GameAssets();
-        assets.loadTemplates();
-        assets.queueCommonAssets();
-        assets.finishLoading();
         setScreen(new LoginScreen(this));
     }
 
     public SpriteBatch getBatch() {
         return batch;
-    }
-
-    public BitmapFont getFont() {
-        return font;
-    }
-
-    public GameAssets getAssets() {
-        return assets;
     }
     public ImagePicker getImagePicker() {
         return imagePicker;
@@ -57,7 +44,7 @@ public class Main extends Game {
     @Override
     public void dispose() {
         super.dispose();
-        assets.dispose();
+        GameAssets.getGameAssets().dispose();
         font.dispose();
         batch.dispose();
         if(heartbeatManager != null){
