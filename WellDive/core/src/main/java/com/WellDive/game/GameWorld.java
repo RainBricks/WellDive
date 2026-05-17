@@ -5,6 +5,14 @@ import com.WellDive.ecs.components.*;
 import com.WellDive.ecs.components.types.AchievementName;
 import com.WellDive.ecs.components.types.PlayerName;
 import com.WellDive.ecs.systems.*;
+import com.WellDive.game.factory.AntFactory;
+import com.WellDive.game.factory.BombFactory;
+import com.WellDive.game.factory.BowserFactory;
+import com.WellDive.game.factory.FireballFactory;
+import com.WellDive.game.factory.GemFactory;
+import com.WellDive.game.factory.PlayerFactory;
+import com.WellDive.game.factory.params.BowserParams;
+import com.WellDive.game.factory.params.PlayerParams;
 import com.WellDive.game.map.MapMetrics;
 import com.WellDive.ecs.components.types.MapName;
 import com.WellDive.systems.*;
@@ -48,7 +56,14 @@ public class GameWorld {
             mapSystem.getBreakableLayer(), mapSystem.getUnbreakableLayer()
         );
 
-        EntityFactory entityFactory = new EntityFactory(engine, mapSystem);
+
+        // Factory init
+        PlayerFactory playerFactory = new PlayerFactory(engine, mapSystem);
+        AntFactory antFactory = new AntFactory(engine, mapSystem);
+        BowserFactory bowserFactory = new BowserFactory(engine, mapSystem);
+        BombFactory bombFactory = new BombFactory(engine, mapSystem);
+        FireballFactory fireballFactory = new FireballFactory(engine, mapSystem);
+        GemFactory gemFactory = new GemFactory(engine, mapSystem);
 
         // System register
         engine.addSystem(new PlayerControlSystem(touchControl, collisionSystem));
@@ -65,7 +80,7 @@ public class GameWorld {
         // Create entities
 
         // Create player
-        playerEntity = entityFactory.createPlayer(GameAssets.getGameAssets().getPlayerTemplate(playerName),GameAssets.getGameAssets().loadPlayerPosition(mapSystem));
+        playerEntity = playerFactory.create(new PlayerParams(GameAssets.getGameAssets().getPlayerTemplate(playerName), GameAssets.getGameAssets().loadPlayerPosition(mapSystem)));
 
         // Dependent system
         engine.addSystem(new BowserAISystem());
@@ -85,20 +100,20 @@ public class GameWorld {
 
         // Create enemies
         // Ant
-        GameAssets.getGameAssets().getLoadedAnts().forEach(entityFactory::createAnt);
+        GameAssets.getGameAssets().getLoadedAnts().forEach(antFactory::create);
 
         // Bomb
-        GameAssets.getGameAssets().getLoadedBombs().forEach(entityFactory::createBomb);
+        GameAssets.getGameAssets().getLoadedBombs().forEach(bombFactory::create);
 
         // Fireball
-        GameAssets.getGameAssets().getLoadedFireballs().forEach(entityFactory::createFireball);
+        GameAssets.getGameAssets().getLoadedFireballs().forEach(fireballFactory::create);
 
         // Bowser
-        entityFactory.createBowser(GameAssets.getGameAssets().getLoadedBowser(),this::finishLevel);
+        bowserFactory.create(new BowserParams(GameAssets.getGameAssets().getLoadedBowser(),this::finishLevel));
 
 
         // Create gems
-        GameAssets.getGameAssets().getLoadedGems().forEach(entityFactory::createGem);
+        GameAssets.getGameAssets().getLoadedGems().forEach(gemFactory::create);
 
         // This line is used to hide all the entities like enemy, gems, they were on the map originally, just like drafts
         mapSystem.hideObjectLayers();

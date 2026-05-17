@@ -4,7 +4,6 @@ import com.WellDive.Main;
 import com.WellDive.assets.GameAssets;
 import com.WellDive.ecs.components.types.MapName;
 import com.WellDive.ecs.components.types.PlayerName;
-import com.WellDive.ui.ItemSelectorWidget;
 import com.WellDive.ui.UserInfoWidget;
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.Input;
