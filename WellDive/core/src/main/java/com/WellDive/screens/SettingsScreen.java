@@ -12,6 +12,7 @@ import com.badlogic.gdx.Input;
 import com.badlogic.gdx.InputAdapter;
 import com.badlogic.gdx.InputMultiplexer;
 import com.badlogic.gdx.graphics.Color;
+import com.badlogic.gdx.math.MathUtils;
 import com.badlogic.gdx.scenes.scene2d.Actor;
 import com.badlogic.gdx.scenes.scene2d.InputEvent;
 import com.badlogic.gdx.scenes.scene2d.Stage;
@@ -22,10 +23,21 @@ import com.badlogic.gdx.utils.Align;
 import com.badlogic.gdx.utils.Scaling;
 
 public class SettingsScreen extends BaseScreen {
+    private static final float REFERENCE_WIDTH = 1080f;
+    private static final float REFERENCE_HEIGHT = 1920f;
+
     private final Stage stage;
     private final Skin skin;
 
     private UserInfoWidget userInfoWidget;
+    private TextButton backBtn;
+    private TextButton changeAvatarBtn;
+    private TextButton logoutBtn;
+    private Label titleLabel;
+    private Label accountLabel;
+    private Label preferencesLabel;
+    private Label volumeLabel;
+    private CheckBox hapticCheckbox;
 
     public SettingsScreen(Main game) {
         super(game);
@@ -39,35 +51,26 @@ public class SettingsScreen extends BaseScreen {
         Table rootTable = new Table();
         rootTable.setFillParent(true);
 
-        // Layout Variables
-        // Paddings
-        Value padLarge = Value.percentHeight(0.06f, rootTable);
-        Value padMedium = Value.percentHeight(0.03f, rootTable);
+        Value padLarge = Value.percentHeight(0.045f, rootTable);
+        Value padMedium = Value.percentHeight(0.024f, rootTable);
         Value padSmall = Value.percentHeight(0.015f, rootTable);
 
-        // General Dimensions
         Value sectionWidth = Value.percentWidth(0.85f, rootTable);
-        Value btnWidth = Value.percentWidth(0.45f, rootTable);
-        Value btnHeight = Value.percentHeight(0.08f, rootTable);
+        Value btnWidth = Value.percentWidth(0.58f, rootTable);
+        Value btnHeight = Value.percentHeight(0.068f, rootTable);
 
-        // Header
         Value backBtnSize = Value.percentWidth(0.1f, rootTable);
         Value headerPlaceholderWidth = Value.percentWidth(0.2f, rootTable);
 
-        // Account
-        Value userInfoHeight = Value.percentHeight(0.12f, rootTable);
-
-        // General Settings
-        Value sliderHeight = Value.percentHeight(0.05f, rootTable);
+        Value userInfoHeight = Value.percentHeight(0.11f, rootTable);
+        Value panelPad = Value.percentWidth(0.045f, rootTable);
+        Value sliderHeight = Value.percentHeight(0.06f, rootTable);
         Value checkboxRowHeight = Value.percentHeight(0.06f, rootTable);
-        Value checkboxImgSize = Value.percentHeight(0.03f, rootTable);
+        Value checkboxImgSize = Value.percentHeight(0.032f, rootTable);
         Value checkboxImgPad = Value.percentWidth(0.02f, rootTable);
 
-
-        // Header
         Table headerTable = new Table();
-        TextButton backBtn = new TextButton("<", skin);
-        backBtn.getLabel().setFontScale(2.5f);
+        backBtn = new TextButton("<", skin);
         backBtn.addListener(new ClickListener() {
             @Override
             public void clicked(InputEvent event, float x, float y) {
@@ -76,22 +79,22 @@ public class SettingsScreen extends BaseScreen {
             }
         });
 
-        Label titleLabel = new Label("SETTINGS", skin);
-        titleLabel.setFontScale(3.5f);
+        titleLabel = new Label("SETTINGS", skin);
         titleLabel.setAlignment(Align.center);
 
         headerTable.add(backBtn).width(backBtnSize).height(backBtnSize).align(Align.left);
         headerTable.add(titleLabel).expandX().fillX().align(Align.center);
         headerTable.add().width(headerPlaceholderWidth);
 
-        // Account
+        accountLabel = createSectionTitle("ACCOUNT");
         Table accountTable = new Table();
-        accountTable.align(Align.center);
+        accountTable.setBackground(skin.getDrawable("window"));
+        accountTable.pad(panelPad);
+        accountTable.top();
 
         userInfoWidget = new UserInfoWidget(skin);
 
-        TextButton changeAvatarBtn = new TextButton("CHANGE AVATAR", skin);
-        changeAvatarBtn.getLabel().setFontScale(2.5f);
+        changeAvatarBtn = new TextButton("CHANGE AVATAR", skin);
         changeAvatarBtn.addListener(new ClickListener() {
             @Override
             public void clicked(InputEvent event, float x, float y) {
@@ -99,16 +102,17 @@ public class SettingsScreen extends BaseScreen {
             }
         });
 
-        accountTable.add(userInfoWidget).expandX().fillX().align(Align.left).height(userInfoHeight).row();
-        accountTable.add(changeAvatarBtn).width(btnWidth).height(btnHeight).align(Align.center);
+        accountTable.add(accountLabel).expandX().fillX().align(Align.left).padBottom(padMedium).row();
+        accountTable.add(userInfoWidget).expandX().fillX().height(userInfoHeight).padBottom(padMedium).row();
+        accountTable.add(changeAvatarBtn).width(btnWidth).height(btnHeight).align(Align.center).row();
 
-        // General Settings
+        preferencesLabel = createSectionTitle("PREFERENCES");
         Table generalTable = new Table();
-        generalTable.align(Align.center);
+        generalTable.setBackground(skin.getDrawable("window"));
+        generalTable.pad(panelPad);
+        generalTable.top();
 
-        // Volume
-        Label volumeLabel = new Label("MUSIC VOLUME", skin);
-        volumeLabel.setFontScale(2.5f);
+        volumeLabel = new Label("MUSIC VOLUME", skin);
         Slider volumeSlider = new Slider(0f, 100f, 1f, false, skin);
 
         Slider.SliderStyle style = volumeSlider.getStyle();
@@ -130,9 +134,7 @@ public class SettingsScreen extends BaseScreen {
             }
         });
 
-        // Vibration
-        CheckBox hapticCheckbox = new CheckBox(" ENABLE VIBRATION", skin);
-        hapticCheckbox.getLabel().setFontScale(2.5f);
+        hapticCheckbox = new CheckBox(" ENABLE VIBRATION", skin);
         hapticCheckbox.getImage().setScaling(Scaling.fit);
         hapticCheckbox.getImageCell().size(checkboxImgSize, checkboxImgSize).padRight(checkboxImgPad);
         hapticCheckbox.setChecked(UserDataManager.getUserDataManager().isVibration());
@@ -145,14 +147,13 @@ public class SettingsScreen extends BaseScreen {
         });
 
 
+        generalTable.add(preferencesLabel).expandX().fillX().align(Align.left).padBottom(padMedium).row();
         generalTable.add(volumeLabel).align(Align.left).padBottom(padSmall).row();
-        generalTable.add(volumeSlider).expandX().fillX().height(sliderHeight).padBottom(padLarge).row();
+        generalTable.add(volumeSlider).expandX().fillX().height(sliderHeight).padBottom(padMedium).row();
         generalTable.add(hapticCheckbox).align(Align.left).height(checkboxRowHeight).row();
 
-        // Footer
         Table footerTable = new Table();
-        TextButton logoutBtn = new TextButton("LOGOUT", skin);
-        logoutBtn.getLabel().setFontScale(2.5f);
+        logoutBtn = new TextButton("LOGOUT", skin);
         logoutBtn.setColor(Color.valueOf("FF6B6B"));
         logoutBtn.addListener(new ClickListener() {
             @Override
@@ -165,11 +166,38 @@ public class SettingsScreen extends BaseScreen {
 
         rootTable.add(headerTable).expandX().fillX().pad(padMedium).row();
 
-        rootTable.add(accountTable).width(sectionWidth).padTop(padLarge).row();
-        rootTable.add(generalTable).width(sectionWidth).padTop(padLarge).expandY().align(Align.top).row();
+        rootTable.add(accountTable).width(sectionWidth).padTop(padMedium).row();
+        rootTable.add(generalTable).width(sectionWidth).padTop(padMedium).expandY().align(Align.top).row();
         rootTable.add(footerTable).padBottom(padLarge).row();
 
         stage.addActor(rootTable);
+        updateFontScales();
+    }
+
+    private Label createSectionTitle(String text) {
+        Label label = new Label(text, skin);
+        label.setAlignment(Align.left);
+        label.setColor(Color.LIGHT_GRAY);
+        return label;
+    }
+
+    private void updateFontScales() {
+        float scale = getScreenScale();
+
+        if (backBtn != null) backBtn.getLabel().setFontScale(2.4f * scale);
+        if (titleLabel != null) titleLabel.setFontScale(3.3f * scale);
+        if (accountLabel != null) accountLabel.setFontScale(2.0f * scale);
+        if (preferencesLabel != null) preferencesLabel.setFontScale(2.0f * scale);
+        if (volumeLabel != null) volumeLabel.setFontScale(2.3f * scale);
+        if (hapticCheckbox != null) hapticCheckbox.getLabel().setFontScale(2.1f * scale);
+        if (changeAvatarBtn != null) changeAvatarBtn.getLabel().setFontScale(2.1f * scale);
+        if (logoutBtn != null) logoutBtn.getLabel().setFontScale(2.2f * scale);
+    }
+
+    private float getScreenScale() {
+        float widthScale = Math.max(1f, Gdx.graphics.getWidth()) / REFERENCE_WIDTH;
+        float heightScale = Math.max(1f, Gdx.graphics.getHeight()) / REFERENCE_HEIGHT;
+        return MathUtils.clamp(Math.min(widthScale, heightScale), 0.55f, 1f);
     }
 
     private void handleChangeAvatar() {
@@ -245,6 +273,12 @@ public class SettingsScreen extends BaseScreen {
         super.beginFrame();
         stage.act(delta);
         stage.draw();
+    }
+
+    @Override
+    public void resize(int width, int height) {
+        super.resize(width, height);
+        updateFontScales();
     }
 
     @Override
