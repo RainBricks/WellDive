@@ -4,7 +4,6 @@ import com.WellDive.Main;
 import com.WellDive.assets.GameAssets;
 import com.WellDive.ecs.components.types.MapName;
 import com.WellDive.ecs.components.types.PlayerName;
-import com.WellDive.input.InputHandler;
 import com.WellDive.game.GameWorld;
 import com.WellDive.net.NetworkManager;
 import com.WellDive.storage.UserDataManager;
@@ -15,13 +14,13 @@ import com.WellDive.ui.PauseScreenOverlay;
 import com.WellDive.ui.SettlementComponent;
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.Input;
+import com.badlogic.gdx.InputAdapter;
 import com.badlogic.gdx.InputMultiplexer;
 import com.badlogic.gdx.graphics.OrthographicCamera;
 import com.badlogic.gdx.scenes.scene2d.ui.Skin;
 
 public class GameScreen extends BaseScreen {
 
-    private final InputHandler inputHandler = new InputHandler();
     private final TouchControl touchControl;
     private final Hud hud = new Hud();
     private final OrthographicCamera uiCamera = new OrthographicCamera();
@@ -84,11 +83,6 @@ public class GameScreen extends BaseScreen {
             updateGameState(delta);
         }
 
-        if (inputHandler.isBackJustPressed()) {
-            if (paused) hidePauseScreen();
-            else showPauseScreen();
-        }
-
         beginFrame();
 
         world.render((OrthographicCamera) viewport.getCamera());
@@ -148,6 +142,18 @@ public class GameScreen extends BaseScreen {
 
         multiplexer.addProcessor(settlementComponent.getStage());
         multiplexer.addProcessor(pauseScreenOverlay.getStage());
+        multiplexer.addProcessor(touchControl.getStage());
+        multiplexer.addProcessor(new InputAdapter() {
+            @Override
+            public boolean keyDown(int keycode) {
+                if (keycode == Input.Keys.BACK || keycode == Input.Keys.ESCAPE) {
+                    if (paused) hidePauseScreen();
+                    else showPauseScreen();
+                    return true;
+                }
+                return false;
+            }
+        });
 
         Gdx.input.setInputProcessor(multiplexer);
         Gdx.input.setCatchKey(Input.Keys.BACK, true);
@@ -196,12 +202,10 @@ public class GameScreen extends BaseScreen {
             uiCamera.viewportWidth, uiCamera.viewportHeight,
             world.getPlayerHealth().hp, world.getPlayerMana().mp, world.getPlayer().coins
         );
-        if (!paused && !world.isGameOver()) {
-            touchControl.draw(game.getBatch());
-        }
         game.getBatch().end();
 
         if (!paused && !world.isGameOver()) {
+            touchControl.draw();
             minimapRenderer.draw(
                 uiCamera, (OrthographicCamera) viewport.getCamera(),
                 world.getMapSystem().getMapMetrics().mapPixelWidth,

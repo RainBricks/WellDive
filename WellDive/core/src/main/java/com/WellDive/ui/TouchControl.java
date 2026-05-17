@@ -1,82 +1,143 @@
 package com.WellDive.ui;
 
-import static com.WellDive.util.Constants.*;
-
 import com.WellDive.assets.GameAssets;
 import com.WellDive.input.PlayerInputState;
-import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.graphics.Texture;
-import com.badlogic.gdx.graphics.g2d.SpriteBatch;
-import com.badlogic.gdx.math.Rectangle;
+import com.badlogic.gdx.scenes.scene2d.InputEvent;
+import com.badlogic.gdx.scenes.scene2d.InputListener;
+import com.badlogic.gdx.scenes.scene2d.Stage;
+import com.badlogic.gdx.scenes.scene2d.actions.Actions;
+import com.badlogic.gdx.scenes.scene2d.ui.ImageButton;
+import com.badlogic.gdx.scenes.scene2d.ui.Table;
+import com.badlogic.gdx.scenes.scene2d.ui.Value;
+import com.badlogic.gdx.scenes.scene2d.utils.TextureRegionDrawable;
+import com.badlogic.gdx.utils.Align;
+import com.badlogic.gdx.utils.viewport.ScreenViewport;
 
 public class TouchControl {
-    private final Texture leftButtonTexture;
-    private final Texture rightButtonTexture;
-    private final Texture jumpButtonTexture;
-
-    private final Rectangle leftButtonBounds = new Rectangle();
-    private final Rectangle rightButtonBounds = new Rectangle();
-    private final Rectangle jumpButtonBounds = new Rectangle();
-
+    private final Stage stage;
     private final PlayerInputState inputState = new PlayerInputState();
     private boolean jumpPressedLastFrame;
 
+    private static final float BTN_PRESSED_SCALE = 0.85f;
+    private static final float BTN_NORMAL_SCALE = 1.0f;
+    private static final float ANIM_DOWN_DUR = 0.05f;
+    private static final float ANIM_UP_DUR = 0.1f;
+
     public TouchControl() {
-        leftButtonTexture = GameAssets.getGameAssets().getLeftHeartTexture();
-        rightButtonTexture = GameAssets.getGameAssets().getRightHeartTexture();
-        jumpButtonTexture = GameAssets.getGameAssets().getJumpHeartTexture();
+        this.stage = new Stage(new ScreenViewport());
+
+        Texture leftTexture = GameAssets.getGameAssets().getLeftHeartTexture();
+        Texture rightTexture = GameAssets.getGameAssets().getRightHeartTexture();
+        Texture jumpTexture = GameAssets.getGameAssets().getJumpHeartTexture();
+
+        ImageButton leftButton = createButton(leftTexture);
+        ImageButton rightButton = createButton(rightTexture);
+        ImageButton jumpButton = createButton(jumpTexture);
+
+        // Add Listeners
+        leftButton.addListener(new InputListener() {
+            @Override
+            public boolean touchDown(InputEvent event, float x, float y, int pointer, int button) {
+                inputState.moveLeftPressed = true;
+                leftButton.setOrigin(Align.center);
+                leftButton.addAction(Actions.scaleTo(BTN_PRESSED_SCALE, BTN_PRESSED_SCALE, ANIM_DOWN_DUR));
+                return true;
+            }
+            @Override
+            public void touchUp(InputEvent event, float x, float y, int pointer, int button) {
+                inputState.moveLeftPressed = false;
+                leftButton.addAction(Actions.scaleTo(BTN_NORMAL_SCALE, BTN_NORMAL_SCALE, ANIM_UP_DUR));
+            }
+        });
+
+        rightButton.addListener(new InputListener() {
+            @Override
+            public boolean touchDown(InputEvent event, float x, float y, int pointer, int button) {
+                inputState.moveRightPressed = true;
+                rightButton.setOrigin(Align.center);
+                rightButton.addAction(Actions.scaleTo(BTN_PRESSED_SCALE, BTN_PRESSED_SCALE, ANIM_DOWN_DUR));
+                return true;
+            }
+            @Override
+            public void touchUp(InputEvent event, float x, float y, int pointer, int button) {
+                inputState.moveRightPressed = false;
+                rightButton.addAction(Actions.scaleTo(BTN_NORMAL_SCALE, BTN_NORMAL_SCALE, ANIM_UP_DUR));
+            }
+        });
+
+        jumpButton.addListener(new InputListener() {
+            @Override
+            public boolean touchDown(InputEvent event, float x, float y, int pointer, int button) {
+                inputState.jumpPressed = true;
+                jumpButton.setOrigin(Align.center);
+                jumpButton.addAction(Actions.scaleTo(BTN_PRESSED_SCALE, BTN_PRESSED_SCALE, ANIM_DOWN_DUR));
+                return true;
+            }
+            @Override
+            public void touchUp(InputEvent event, float x, float y, int pointer, int button) {
+                inputState.jumpPressed = false;
+                jumpButton.addAction(Actions.scaleTo(BTN_NORMAL_SCALE, BTN_NORMAL_SCALE, ANIM_UP_DUR));
+            }
+        });
+
+        Table table = new Table();
+        table.setFillParent(true);
+
+        Value btnHeight = Value.percentHeight(0.15f, table);
+        Value btnWidth = Value.percentWidth(0.15f, table);
+        Value jumpBtnHeight = Value.percentHeight(0.18f, table);
+        Value jumpBtnWidth = Value.percentWidth(0.18f, table);
+
+        Value gapX = Value.percentWidth(0.06f, table);
+        Value padSide = Value.percentWidth(0.08f, table);
+        Value padBottom = Value.percentHeight(0.03f, table);
+
+        // Left and Right buttons on the left
+        Table leftGroup = new Table();
+
+        leftGroup.add(leftButton).height(btnHeight).width(btnWidth).padRight(gapX).fill();
+        leftGroup.add(rightButton).height(btnHeight).width(btnWidth).fill();
+
+        table.bottom().left();
+
+        table.add(leftGroup).padLeft(padSide).padBottom(padBottom).fill();
+
+        // Jump button on the right
+        table.add().expandX(); // Spacer
+
+        table.add(jumpButton).height(jumpBtnHeight).width(jumpBtnWidth).padRight(padSide).padBottom(padBottom).fill();
+
+        stage.addActor(table);
+    }
+
+    private ImageButton createButton(Texture texture) {
+        ImageButton.ImageButtonStyle style = new ImageButton.ImageButtonStyle();
+        style.imageUp = new TextureRegionDrawable(texture);
+
+        ImageButton button = new ImageButton(style);
+        button.getImage().setScaling(com.badlogic.gdx.utils.Scaling.fit);
+        button.getImageCell().expand().fill();
+        button.setTransform(true);
+        return button;
     }
 
     public void update() {
-        inputState.clear();
-
-        float screenHeight = Gdx.graphics.getHeight();
-        for (int pointer = 0; pointer < MAX_TOUCH_POINTERS; pointer++) {
-            if (!Gdx.input.isTouched(pointer)) {
-                continue;
-            }
-
-            float touchX = Gdx.input.getX(pointer);
-            float touchY = screenHeight - Gdx.input.getY(pointer);
-
-            if (leftButtonBounds.contains(touchX, touchY)) {
-                inputState.moveLeftPressed = true;
-            } else if (rightButtonBounds.contains(touchX, touchY)) {
-                inputState.moveRightPressed = true;
-            } else if (jumpButtonBounds.contains(touchX, touchY)) {
-                inputState.jumpPressed = true;
-            }
-        }
-
         inputState.jumpJustPressed = inputState.jumpPressed && !jumpPressedLastFrame;
         jumpPressedLastFrame = inputState.jumpPressed;
     }
 
     public void resize(int screenWidth, int screenHeight) {
-        float buttonHeight = Math.min(BUTTON_MAX_HEIGHT, screenHeight * BUTTON_HEIGHT_RATIO);
-        float leftWidth = scaleWidth(leftButtonTexture, buttonHeight);
-        float rightWidth = scaleWidth(rightButtonTexture, buttonHeight);
-        float jumpWidth = scaleWidth(jumpButtonTexture, buttonHeight);
-        float sidePadding = Math.max(BUTTON_MIN_SIDE_PADDING, screenWidth * BUTTON_SIDE_PADDING_RATIO);
-        float bottomPadding = Math.max(BUTTON_MIN_BOTTOM_PADDING, screenHeight * BUTTON_BOTTOM_PADDING_RATIO);
-
-        leftButtonBounds.set(sidePadding, bottomPadding, leftWidth, buttonHeight);
-        rightButtonBounds.set(leftButtonBounds.x + leftWidth + BUTTON_GAP, bottomPadding, rightWidth, buttonHeight);
-        jumpButtonBounds.set(screenWidth - jumpWidth - sidePadding, bottomPadding, jumpWidth, buttonHeight);
+        stage.getViewport().update(screenWidth, screenHeight, true);
     }
 
-    private float scaleWidth(Texture texture, float targetHeight) {
-        return texture.getWidth() * (targetHeight / texture.getHeight());
+    public void draw() {
+        stage.act();
+        stage.draw();
     }
 
-    public void draw(SpriteBatch batch) {
-        batch.draw(leftButtonTexture, leftButtonBounds.x, leftButtonBounds.y, leftButtonBounds.width, leftButtonBounds.height);
-        batch.draw(rightButtonTexture, rightButtonBounds.x, rightButtonBounds.y, rightButtonBounds.width, rightButtonBounds.height);
-        batch.draw(jumpButtonTexture, jumpButtonBounds.x, jumpButtonBounds.y, jumpButtonBounds.width, jumpButtonBounds.height);
-    }
-
-    public PlayerInputState getInputState() {
-        return inputState;
+    public Stage getStage() {
+        return stage;
     }
 
     public boolean isMoveLeftPressed() {
@@ -96,6 +157,6 @@ public class TouchControl {
     }
 
     public void dispose() {
-        // Textures are owned and disposed by GameAssets.
+        stage.dispose();
     }
 }
