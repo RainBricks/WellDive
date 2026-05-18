@@ -38,25 +38,6 @@ public final class Constants {
     public static final String MARIO_MAP2_PREVIEW_PATH = "ui/previews/mariomap2.png";
     public static final String KONOHA_MAP_PREVIEW_PATH = "ui/previews/konohamap.png";
 
-    // HUD
-    public static final float HUD_FONT_SCALE = 2.7f;
-    public static final float HUD_TEXT_SHADOW_OFFSET = 3f;
-    public static final float HUD_MIN_MARGIN_X = 52f;
-    public static final float HUD_MARGIN_X_RATIO = 0.055f;
-    public static final float HUD_MIN_TOP_MARGIN = 44f;
-    public static final float HUD_TOP_MARGIN_RATIO = 0.035f;
-    public static final float HUD_HORIZONTAL_GAP = 42f;
-
-    // Touch controls
-    public static final float BUTTON_MAX_HEIGHT = 232f;
-    public static final float BUTTON_HEIGHT_RATIO = 0.27f;
-    public static final float BUTTON_MIN_SIDE_PADDING = 68f;
-    public static final float BUTTON_SIDE_PADDING_RATIO = 0.085f;
-    public static final float BUTTON_MIN_BOTTOM_PADDING = 54f;
-    public static final float BUTTON_BOTTOM_PADDING_RATIO = 0.055f;
-    public static final float BUTTON_GAP = 24f;
-    public static final int MAX_TOUCH_POINTERS = 10;
-
     // Camera / minimap
     public static final float WORLD_CAMERA_ZOOM = 0.15f;
     public static final float MINIMAP_MAX_WIDTH = 220f;
@@ -78,7 +59,7 @@ public final class Constants {
     public static final Color MINIMAP_BORDER_COLOR = new Color(0.92f, 0.94f, 0.98f, 1f);
 
     // Heartbeat interval
-    public static final float PING_INTERVAL_SECONDS = 30f;
+    public static final float PING_INTERVAL_SECONDS = 15f;
 
     // General
     public static final float CLEAR_RED = 0.08f;
