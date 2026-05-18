@@ -268,8 +268,7 @@ public class SettingsScreen extends BaseScreen {
     }
 
     @Override
-    public void render(float delta) {
-        super.beginFrame();
+    public void updateAndDraw(float delta) {
         stage.act(delta);
         stage.draw();
     }

@@ -76,12 +76,10 @@ public class GameScreen extends BaseScreen {
     }
 
     @Override
-    public void render(float delta) {
+    public void updateAndDraw(float delta) {
         if (!paused && !world.isGameOver()) {
             updateGameState(delta);
         }
-
-        beginFrame();
 
         world.render((OrthographicCamera) viewport.getCamera());
 

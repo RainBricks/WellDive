@@ -15,16 +15,22 @@ public abstract class BaseScreen extends ScreenAdapter {
         this.viewport = new ScreenViewport();
     }
 
-    protected void beginFrame() {
-        ScreenUtils.clear(
-            Constants.CLEAR_RED,
-            Constants.CLEAR_GREEN,
-            Constants.CLEAR_BLUE,
-            1f
-        );
+    @Override
+    public final void render(float delta) {
+        beginFrame();
+
+        updateAndDraw(delta);
+    }
+
+    private void beginFrame() {
+        ScreenUtils.clear(Constants.CLEAR_RED, Constants.CLEAR_GREEN, Constants.CLEAR_BLUE, 1f);
         viewport.apply();
         game.getBatch().setProjectionMatrix(viewport.getCamera().combined);
     }
+
+    // For children classes
+    protected abstract void updateAndDraw(float delta);
+
 
     @Override
     public void resize(int width, int height) {

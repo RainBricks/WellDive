@@ -5,8 +5,30 @@ A [libGDX](https://libgdx.com/) project. libGDX provides the core framework of t
 
 ## Design Patterns
 
-* **Dependency Injection/Interface Abstraction:** Used for platform-specific features like `ImagePicker`. This allows the `core` module to trigger platform-specific implementations without direct dependencies.
-* **Entity–Component–System (ECS):** Used as the main gameplay architecture. Game objects such as the player, enemies, bullets, and collectibles are represented as entities composed of reusable components, while systems handle logic such as movement, physics, collision, or rendering.
+#### Singleton Pattern:
+* /assets/GameAssets.java
+* /net/HeartbeatManager.java
+* /storage/UserDataManager.java
+* Ensures global uniqueness for core system managers. It prevents redundant memory allocation for heavy multimedia resources (GameAssets), avoids concurrent network state conflicts (HeartbeatManager), and provides a single source of truth for player progression (UserDataManager). It also supports lazy initialization, meaning instances are created only when first accessed, optimizing the game's startup time.
+
+#### Factory Pattern:
+* /game/factory/
+* Centralizes the highly complex assembly of ECS components into dedicated factories, completely hides the boilerplate setup from the caller and allowing new enemy types or items to be added seamlessly without modifying existing spawner logic.
+#### Composite Pattern
+* /ui/ItemSelectorWidget.java
+* /ui/UserInfoWidget.java
+* /ui/PlayerUI.java
+* /ui/EndScreenOverlay.java
+* /ui/PauseScreenOverlay.java
+* Leverages LibGDX's Scene2D architecture to treat individual UI elements (Labels, Buttons) and complex groupings (Tables, Widgets) uniformly. This tree-like hierarchy allows parent containers to automatically propagate rendering, state updates, and layout resizing to all nested children through a single method call, greatly simplifying UI lifecycle management
+
+#### Template Method Pattern
+* /screens/
+* Defines the strict lifecycle and rendering skeleton in a base class. Subclasses are only required to implement specific, designated steps, which eliminates redundant boilerplate code and ensures a robust, consistent render pipeline across all game states.
+
+#### Strategy Pattern
+* /ecs/components/EnemyComponent.java, deathStrategy
+* Encapsulates specific behaviors into interchangeable, pluggable “strategy". This eliminates the need for hardcoded switch statements or deep subclassing.
 
 ## Testing & Login
 * The account below has completed all levels and achieved some of the achievements.
