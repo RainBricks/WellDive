@@ -33,7 +33,7 @@ A [libGDX](https://libgdx.com/) project. libGDX provides the core framework of t
 ## Testing & Login
 * The account below has completed all levels and achieved some of the achievements.
 * Email: test@a.com
-* Password: 123456
+* Password: 123
 * If you want to start over from the beginning, you can just register an account (Email does not need to be a real one).
 
 
