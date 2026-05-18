@@ -78,6 +78,12 @@ public class UserDataManager {
         // Avatar
         preferences.remove("avatarName");
 
+        // Prefs
+        preferences.remove("volume");
+
+        // Vibration
+        preferences.remove("vibration");
+
         preferences.flush();
         Gdx.app.log("UserDataManager", "Login info successfully cleared");
 
