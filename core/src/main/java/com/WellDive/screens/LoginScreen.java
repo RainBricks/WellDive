@@ -10,6 +10,7 @@ import com.badlogic.gdx.Input;
 import com.badlogic.gdx.InputAdapter;
 import com.badlogic.gdx.InputMultiplexer;
 import com.badlogic.gdx.graphics.Color;
+import com.badlogic.gdx.scenes.scene2d.Actor;
 import com.badlogic.gdx.scenes.scene2d.InputEvent;
 import com.badlogic.gdx.scenes.scene2d.Stage;
 import com.badlogic.gdx.scenes.scene2d.ui.*;
@@ -72,6 +73,20 @@ public class LoginScreen extends BaseScreen {
         passwordField.setMessageText("PASSWORD");
         passwordField.setPasswordMode(true);
         passwordField.setPasswordCharacter('*');
+
+        useremailField.addListener(new ClickListener(){
+           @Override
+           public void enter(InputEvent event, float x, float y, int pointer, Actor fromActor) {
+               passwordField.setText("");
+           }
+        });
+
+        passwordField.addListener(new ClickListener(){
+           @Override
+           public void enter(InputEvent event, float x, float y, int pointer, Actor fromActor) {
+               passwordField.setText("");
+           }
+        });
 
         // Login button setup
         TextButton loginButton = new TextButton("LOGIN", skin);
