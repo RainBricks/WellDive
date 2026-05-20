@@ -68,7 +68,7 @@ public class GameWorld {
 
         // System register
         engine.addSystem(new PlayerControlSystem(touchControl, collisionSystem));
-        engine.addSystem(new WeaponSystem());
+        engine.addSystem(new WeaponSystem(touchControl));
         engine.addSystem(new EnemyAiSystem(collisionSystem));
         engine.addSystem(new TimerSystem());
         engine.addSystem(new PhysicsSystem(collisionSystem, mapMetrics.gravityAcceleration(), mapMetrics.maxFallSpeed()));

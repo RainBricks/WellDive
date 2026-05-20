@@ -62,6 +62,7 @@ public class GameAssets {
         assetManager.load(Constants.LEFT_HEART_PATH, Texture.class);
         assetManager.load(Constants.RIGHT_HEART_PATH, Texture.class);
         assetManager.load(Constants.JUMP_HEART_PATH, Texture.class);
+        assetManager.load(Constants.WEAPON_SWITCH_PATH, Texture.class);
 
         assetManager.load(Constants.FOXY_PREVIEW_PATH, Texture.class);
         assetManager.load(Constants.NARUTO_PREVIEW_PATH, Texture.class);
@@ -216,6 +217,10 @@ public class GameAssets {
 
     public Texture getJumpHeartTexture() {
         return assetManager.get(Constants.JUMP_HEART_PATH, Texture.class);
+    }
+
+    public Texture getWeaponSwitchTexture() {
+        return assetManager.get(Constants.WEAPON_SWITCH_PATH, Texture.class);
     }
 
     public Array<EnemyTemplate> getLoadedAnts() {

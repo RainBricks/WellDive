@@ -1,6 +1,7 @@
 package com.WellDive.ui;
 
 import com.WellDive.assets.GameAssets;
+import com.WellDive.ecs.components.types.WeaponType;
 import com.WellDive.input.PlayerInputState;
 import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.graphics.Texture;
@@ -13,6 +14,7 @@ import com.badlogic.gdx.scenes.scene2d.ui.ImageButton;
 import com.badlogic.gdx.scenes.scene2d.ui.Label;
 import com.badlogic.gdx.scenes.scene2d.ui.Table;
 import com.badlogic.gdx.scenes.scene2d.ui.Value;
+import com.badlogic.gdx.scenes.scene2d.utils.ClickListener;
 import com.badlogic.gdx.scenes.scene2d.utils.TextureRegionDrawable;
 import com.badlogic.gdx.utils.Align;
 import com.badlogic.gdx.utils.viewport.ScreenViewport;
@@ -21,6 +23,7 @@ public class PlayerUI {
     private final Stage stage;
     private final PlayerInputState inputState = new PlayerInputState();
     private boolean jumpPressedLastFrame;
+    private WeaponType weaponType = WeaponType.FIREARM;
 
     private static final float BTN_PRESSED_SCALE = 0.85f;
     private static final float BTN_NORMAL_SCALE = 1.0f;
@@ -64,14 +67,24 @@ public class PlayerUI {
         Texture leftTexture = GameAssets.getGameAssets().getLeftHeartTexture();
         Texture rightTexture = GameAssets.getGameAssets().getRightHeartTexture();
         Texture jumpTexture = GameAssets.getGameAssets().getJumpHeartTexture();
+        Texture weaponSwitchTexture = GameAssets.getGameAssets().getWeaponSwitchTexture();
 
         ImageButton leftButton = createButton(leftTexture);
         ImageButton rightButton = createButton(rightTexture);
         ImageButton jumpButton = createButton(jumpTexture);
+        ImageButton weaponSwitchButton = createButton(weaponSwitchTexture);
+
 
         setupButtonListener(leftButton, () -> inputState.moveLeftPressed = true, () -> inputState.moveLeftPressed = false);
         setupButtonListener(rightButton, () -> inputState.moveRightPressed = true, () -> inputState.moveRightPressed = false);
         setupButtonListener(jumpButton, () -> inputState.jumpPressed = true, () -> inputState.jumpPressed = false);
+        setupButtonListener(weaponSwitchButton, () -> {}, () -> {});
+        weaponSwitchButton.addListener(new ClickListener(){
+            @Override
+            public void clicked(InputEvent event, float x, float y) {
+                weaponType = WeaponType.next(weaponType);
+            }
+        });
 
         Table controlTable = new Table();
         controlTable.setFillParent(true);
@@ -81,6 +94,8 @@ public class PlayerUI {
         Value btnWidth = Value.percentWidth(0.15f, controlTable);
         Value jumpBtnHeight = Value.percentHeight(0.18f, controlTable);
         Value jumpBtnWidth = Value.percentWidth(0.18f, controlTable);
+        Value weaponButtonHeight = Value.percentHeight(0.1f, controlTable);
+        Value weaponButtonWidth = Value.percentWidth(0.1f, controlTable);
 
         Value gapX = Value.percentWidth(0.03f, controlTable);
         Value padSide = Value.percentWidth(0.04f, controlTable);
@@ -92,6 +107,7 @@ public class PlayerUI {
 
         controlTable.add(leftGroup).padLeft(padSide).padBottom(padBottom).fill();
         controlTable.add().expandX();
+        controlTable.add(weaponSwitchButton).height(weaponButtonHeight).width(weaponButtonWidth).padRight(padSide).padBottom(padBottom).fill();
         controlTable.add(jumpButton).height(jumpBtnHeight).width(jumpBtnWidth).padRight(padSide).padBottom(padBottom).fill();
 
         stage.addActor(hudTable);
@@ -148,6 +164,7 @@ public class PlayerUI {
     public boolean isMoveRightPressed() { return inputState.moveRightPressed; }
     public boolean isJumpPressed() { return inputState.jumpPressed; }
     public boolean isJumpJustPressed() { return inputState.jumpJustPressed; }
+    public WeaponType getWeaponType() {return weaponType;}
 
     public void dispose() {
         stage.dispose();
