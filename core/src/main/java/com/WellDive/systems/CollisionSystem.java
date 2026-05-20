@@ -45,7 +45,7 @@ public class CollisionSystem {
         }
 
         return findTerrainHit(bounds, breakableLayer, false) != null
-            || findTerrainHit(bounds, unbreakableLayer, false) != null;
+            ||  findTerrainHit(bounds, unbreakableLayer, false) != null;
     }
 
 
@@ -73,7 +73,7 @@ public class CollisionSystem {
                     continue;
                 }
 
-                Polygon tileLocalPoly = BoundsUtils.getCombinedLocalPolygon(cell.getTile(), tileWidth, tileHeight);
+                Polygon tileLocalPoly = BoundsUtils.getNamedLocalPolygon(cell.getTile(), tileWidth, tileHeight,"cb");
                 Polygon tileWorldPoly = BoundsUtils.getWorldPolygon(cellX * tileWidth, cellY * tileHeight, tileLocalPoly);
 
                 if (Intersector.overlapConvexPolygons(bounds, tileWorldPoly)) {

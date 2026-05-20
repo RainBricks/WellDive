@@ -20,7 +20,7 @@ public class GemFactory extends AbstractEntityFactory<TiledMapTileMapObject> {
         CollisionComponent cc = new CollisionComponent();
         cc.width = BoundsUtils.getObjectWidth(template);
         cc.height = BoundsUtils.getObjectHeight(template);
-        cc.localPolygon = BoundsUtils.getCombinedLocalPolygon(template.getTile(), cc.width, cc.height);
+        cc.localPolygon = BoundsUtils.getNamedLocalPolygon(template.getTile(), cc.width, cc.height, null);
         gem.add(cc);
 
         CollectibleComponent collectible = new CollectibleComponent();

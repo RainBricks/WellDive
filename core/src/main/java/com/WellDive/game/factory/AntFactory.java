@@ -36,7 +36,7 @@ public class AntFactory extends AbstractEntityFactory<EnemyTemplate> {
         Polygon top = BoundsUtils.getNamedLocalPolygon(vc.walkLeftTemplate.getTile(), cc.width, cc.height, "top");
         Polygon bottom = BoundsUtils.getNamedLocalPolygon(vc.walkLeftTemplate.getTile(), cc.width, cc.height, "bottom");
 
-        if (bottom == null) bottom = BoundsUtils.getCombinedLocalPolygon(vc.walkLeftTemplate.getTile(), cc.width, cc.height);
+        if (bottom == null) bottom = BoundsUtils.createRectanglePolygon(0, 0,cc.width, cc.height);
         if (top == null) top = BoundsUtils.createRectanglePolygon(0, cc.height * 0.55f, cc.width, cc.height * 0.45f);
 
         cc.localPolygon = bottom;

@@ -30,7 +30,7 @@ public class BowserFactory extends AbstractEntityFactory<BowserParams> {
         CollisionComponent cc = new CollisionComponent();
         cc.width = BoundsUtils.getObjectWidth(params.template().stand);
         cc.height = BoundsUtils.getObjectHeight(params.template().stand);
-        cc.localPolygon = BoundsUtils.getCombinedLocalPolygon(params.template().stand.getTile(), cc.width, cc.height);
+        cc.localPolygon = BoundsUtils.getNamedLocalPolygon(params.template().stand.getTile(), cc.width, cc.height,"cb");
         bowser.add(cc);
 
         HitboxComponent hitbox = new HitboxComponent();

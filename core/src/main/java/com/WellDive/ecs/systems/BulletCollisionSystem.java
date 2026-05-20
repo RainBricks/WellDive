@@ -89,8 +89,8 @@ public class BulletCollisionSystem extends IteratingSystem {
         // Collision with terrain
 
         TileHit breakableHit = collisionSystem.findTerrainHit(currentBulletWorldPoly, collisionSystem.getBreakableLayer(), false);
-        if (breakableHit != null && breakableHit.cellX >= 0) {
-            collisionSystem.getBreakableLayer().setCell(breakableHit.cellX, breakableHit.cellY, null);
+        if (breakableHit != null && breakableHit.cellX() >= 0) {
+            collisionSystem.getBreakableLayer().setCell(breakableHit.cellX(), breakableHit.cellY(), null);
 
             if (bullet.owner == BulletOwner.PLAYER) {
                 recordDestroyedBlock();

@@ -24,7 +24,7 @@ public class FireballFactory extends AbstractEntityFactory<TiledMapTileMapObject
         CollisionComponent cc = new CollisionComponent();
         cc.width = BoundsUtils.getObjectWidth(template);
         cc.height = BoundsUtils.getObjectHeight(template);
-        cc.localPolygon = BoundsUtils.getCombinedLocalPolygon(template.getTile(), cc.width, cc.height);
+        cc.localPolygon = BoundsUtils.getNamedLocalPolygon(template.getTile(), cc.width, cc.height, "cb");
         fireball.add(cc);
 
         HitboxComponent hitbox = new HitboxComponent();

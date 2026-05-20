@@ -38,7 +38,7 @@ public class BombFactory extends AbstractEntityFactory<EnemyTemplate> {
         Polygon body1 = BoundsUtils.getNamedLocalPolygon(vc.walkLeftTemplate.getTile(), cc.width, cc.height, "body1");
         Polygon body2 = BoundsUtils.getNamedLocalPolygon(vc.walkLeftTemplate.getTile(), cc.width, cc.height, "body2");
 
-        if (body1 == null) body1 = BoundsUtils.getCombinedLocalPolygon(vc.walkLeftTemplate.getTile(), cc.width, cc.height);
+        if (body1 == null) body1 = BoundsUtils.createRectanglePolygon(0,0, cc.width, cc.height);
         if (body2 == null) body2 = BoundsUtils.createRectanglePolygon(0, cc.height * 0.55f, cc.width, cc.height * 0.45f);
 
         cc.localPolygon = BoundsUtils.getBoundingBoxPolygon(body1, body2);

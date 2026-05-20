@@ -16,26 +16,6 @@ public final class BoundsUtils {
     private BoundsUtils() {
     }
 
-    /** Polygon boundary */
-    public static Polygon getCombinedLocalPolygon(TiledMapTile tile, float objectWidth, float objectHeight) {
-        Array<Polygon> localPolygons = new Array<>();
-
-        // Try to get the collision box named "cb" first
-        collectLocalPolygons(tile, objectWidth, objectHeight, "cb", localPolygons);
-
-        // If not found
-        if (localPolygons.size == 0) {
-            collectLocalPolygons(tile, objectWidth, objectHeight, null, localPolygons);
-        }
-
-        if (localPolygons.size == 0) {
-            // If still not found, return a rectangle with the same size as the object
-            return createRectanglePolygon(0, 0, objectWidth, objectHeight);
-        }
-
-        return localPolygons.first();
-    }
-
     /** Bounds has names */
     public static Polygon getNamedLocalPolygon(TiledMapTile tile, float objectWidth, float objectHeight, String name) {
         Array<Polygon> localPolygons = new Array<>();
