@@ -53,7 +53,7 @@ public class BombFactory extends AbstractEntityFactory<EnemyTemplate> {
         Random random = new Random();
         EnemyComponent enemy = new EnemyComponent();
         // A random coefficient between 10 and 20
-        enemy.moveSpeed = mapSystem.getMapMetrics().enemyMoveSpeed * (random.nextInt(10) + 10);
+        enemy.moveSpeed = mapSystem.getMapMetrics().enemyMoveSpeed() * (random.nextInt(10) + 10);
         bomb.add(enemy);
 
         TransformComponent tc = new TransformComponent();

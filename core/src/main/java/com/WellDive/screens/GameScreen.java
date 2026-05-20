@@ -198,8 +198,8 @@ public class GameScreen extends BaseScreen {
             controlUI.draw(world.getPlayerHP(), world.getPlayerMP(), world.getPlayerCoins());
             minimapRenderer.draw(
                 uiCamera, (OrthographicCamera) viewport.getCamera(),
-                world.getMapSystem().getMapMetrics().mapPixelWidth,
-                world.getMapSystem().getMapMetrics().mapPixelHeight,
+                world.getMapSystem().getMapMetrics().mapPixelWidth(),
+                world.getMapSystem().getMapMetrics().mapPixelHeight(),
                 world.getMapSystem().getUnbreakableLayer(),
                 world.getMapSystem().getBreakableLayer(),
                 world.getPlayerBounds(),

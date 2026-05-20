@@ -49,7 +49,7 @@ public class AntFactory extends AbstractEntityFactory<EnemyTemplate> {
         ant.add(hitbox);
 
         EnemyComponent enemy = new EnemyComponent();
-        enemy.moveSpeed = mapSystem.getMapMetrics().enemyMoveSpeed;
+        enemy.moveSpeed = mapSystem.getMapMetrics().enemyMoveSpeed();
         ant.add(enemy);
 
         TransformComponent tc = new TransformComponent();

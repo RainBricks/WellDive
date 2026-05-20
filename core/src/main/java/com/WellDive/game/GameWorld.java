@@ -51,8 +51,8 @@ public class GameWorld {
         MapMetrics mapMetrics = mapSystem.getMapMetrics();
 
         CollisionSystem collisionSystem = new CollisionSystem(
-            mapMetrics.tileWidth, mapMetrics.tileHeight,
-            mapMetrics.mapPixelWidth, mapMetrics.mapPixelHeight,
+            mapMetrics.tileWidth(), mapMetrics.tileHeight(),
+            mapMetrics.mapPixelWidth(), mapMetrics.mapPixelHeight(),
             mapSystem.getBreakableLayer(), mapSystem.getUnbreakableLayer()
         );
 
@@ -70,7 +70,7 @@ public class GameWorld {
         engine.addSystem(new WeaponSystem());
         engine.addSystem(new EnemyAiSystem(collisionSystem));
         engine.addSystem(new TimerSystem());
-        engine.addSystem(new PhysicsSystem(collisionSystem, mapMetrics.gravityAcceleration, mapMetrics.maxFallSpeed));
+        engine.addSystem(new PhysicsSystem(collisionSystem, mapMetrics.gravityAcceleration(), mapMetrics.maxFallSpeed()));
         engine.addSystem(new BulletCollisionSystem(collisionSystem,mapSystem.getBreakableLayer()));
         engine.addSystem(new EnemyDeathSystem());
 
@@ -86,7 +86,7 @@ public class GameWorld {
         engine.addSystem(new BowserAISystem());
         engine.addSystem(new FloatingMovementSystem(playerEntity, collisionSystem));
         engine.addSystem(new FloatingCollisionSystem());
-        engine.addSystem(new EnemyContactSystem(playerEntity, mapMetrics.jumpLaunchSpeed));
+        engine.addSystem(new EnemyContactSystem(playerEntity, mapMetrics.jumpLaunchSpeed()));
         engine.addSystem(new CollectionSystem(playerEntity));
         engine.addSystem(new GameOverSystem());
         engine.addSystem(new QuitZoneSystem(
@@ -117,7 +117,7 @@ public class GameWorld {
 
         // This line is used to hide all the entities like enemy, gems, they were on the map originally, just like drafts
         mapSystem.hideObjectLayers();
-        cameraSystem = new CameraSystem(mapMetrics.mapPixelWidth, mapMetrics.mapPixelHeight);
+        cameraSystem = new CameraSystem(mapMetrics.mapPixelWidth(), mapMetrics.mapPixelHeight());
     }
 
     public void update(float delta) {

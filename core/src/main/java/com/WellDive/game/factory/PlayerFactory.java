@@ -56,11 +56,11 @@ public class PlayerFactory extends AbstractEntityFactory<PlayerParams> {
         player.add(new GravityComponent());
 
         JumpComponent jc = new JumpComponent();
-        jc.jumpMaxHeight = mapMetrics.jumpMaxHeight;
-        jc.jumpLaunchSpeed = mapMetrics.jumpLaunchSpeed;
-        jc.jumpThrustAcceleration = mapMetrics.jumpThrustAcceleration;
+        jc.jumpMaxHeight = mapMetrics.jumpMaxHeight();
+        jc.jumpLaunchSpeed = mapMetrics.jumpLaunchSpeed();
+        jc.jumpThrustAcceleration = mapMetrics.jumpThrustAcceleration();
         jc.maxJumpHoldTime = MAX_JUMP_HOLD_SECONDS;
-        jc.jumpHoldSpeed = mapMetrics.tileHeight * JUMP_HOLD_SPEED_TILES;
+        jc.jumpHoldSpeed = mapMetrics.tileHeight() * JUMP_HOLD_SPEED_TILES;
         player.add(jc);
 
         CollisionComponent cc = new CollisionComponent();
@@ -80,8 +80,8 @@ public class PlayerFactory extends AbstractEntityFactory<PlayerParams> {
 
         FirearmComponent fc = new FirearmComponent();
         fc.bulletTemplate = params.template().bullet;
-        fc.bulletSpeed = mapMetrics.bulletSpeed;
-        fc.bulletMaxDist = mapMetrics.bulletMaxDistance;
+        fc.bulletSpeed = mapMetrics.bulletSpeed();
+        fc.bulletMaxDist = mapMetrics.bulletMaxDistance();
         player.add(fc);
 
         engine.addEntity(player);

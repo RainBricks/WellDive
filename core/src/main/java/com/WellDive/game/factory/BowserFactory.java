@@ -39,7 +39,7 @@ public class BowserFactory extends AbstractEntityFactory<BowserParams> {
         bowser.add(hitbox);
 
         EnemyComponent enemy = new EnemyComponent();
-        enemy.moveSpeed = mapSystem.getMapMetrics().enemyMoveSpeed;
+        enemy.moveSpeed = mapSystem.getMapMetrics().enemyMoveSpeed();
         enemy.deathStrategy = params.deathStrategy();
         bowser.add(enemy);
 
