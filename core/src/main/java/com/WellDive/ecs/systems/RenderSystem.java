@@ -79,7 +79,6 @@ public class RenderSystem extends IteratingSystem {
         TiledMapTileMapObject template = getActiveTemplate(visual, state, transform.isFacingLeft());
         if (template == null) return;
 
-        float drawX = transform.x;
         float drawWidth = collision.width;
         float drawHeight = collision.height;
 
@@ -89,7 +88,7 @@ public class RenderSystem extends IteratingSystem {
 
         batch.draw(
             template.getTile().getTextureRegion(),
-            drawX,
+            transform.x,
             transform.y,
             drawWidth,
             drawHeight
@@ -97,7 +96,7 @@ public class RenderSystem extends IteratingSystem {
         batch.setColor(Color.WHITE);
 
         if (health != null && health.isHealthVisible && health.maxHp > 0) {
-            drawHealthBar(drawX, transform.y, drawWidth, drawHeight, health);
+            drawHealthBar(transform.x, transform.y, drawWidth, drawHeight, health);
         }
     }
 

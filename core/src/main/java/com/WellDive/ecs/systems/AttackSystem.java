@@ -4,6 +4,7 @@ import com.WellDive.game.GameConfig;
 
 import com.WellDive.ecs.components.*;
 import com.WellDive.ecs.components.types.Attacker;
+import com.WellDive.game.map.MapMetrics;
 import com.WellDive.game.map.TileHit;
 import com.WellDive.systems.CollisionSystem;
 import com.WellDive.util.BoundsUtils;
@@ -32,9 +33,11 @@ public class AttackSystem extends IteratingSystem {
     private final Family enemyFamily;
 
     private final Polygon currentBulletWorldPoly = new Polygon();
+    private final MapMetrics mapMetrics;
 
-    public AttackSystem(CollisionSystem collisionSystem, TiledMapTileLayer breakableLayer) {
+    public AttackSystem(CollisionSystem collisionSystem, TiledMapTileLayer breakableLayer, MapMetrics mapMetrics) {
         super(Family.all(AttackComponent.class, TransformComponent.class, CollisionComponent.class, VelocityComponent.class).get());
+        this.mapMetrics = mapMetrics;
         this.collisionSystem = collisionSystem;
         this.breakableLayer = breakableLayer;
         this.enemyFamily = Family.all(EnemyComponent.class, TransformComponent.class, HitboxComponent.class, HealthComponent.class).get();
@@ -50,6 +53,15 @@ public class AttackSystem extends IteratingSystem {
         // Move logic
         transform.x += velocity.vx * deltaTime;
         transform.y += velocity.vy * deltaTime;
+
+        // Overbound check
+        if(transform.x < -mapMetrics.tileWidth()/2
+        || transform.y < 0
+        || transform.y > mapMetrics.mapPixelHeight()
+        || transform.x > mapMetrics.mapPixelWidth()) {
+            getEngine().removeEntity(attackEntity);
+            return;
+        }
 
 
         float stepDist = (float) Math.sqrt(velocity.vx * velocity.vx + velocity.vy * velocity.vy) * deltaTime;

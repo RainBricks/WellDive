@@ -72,7 +72,7 @@ public class GameWorld {
         engine.addSystem(new EnemyAiSystem(collisionSystem));
         engine.addSystem(new TimerSystem());
         engine.addSystem(new PhysicsSystem(collisionSystem, mapMetrics.tileHeight() * GameConfig.GRAVITY_ACCELERATION_TILES, mapMetrics.tileHeight() * GameConfig.MAX_FALL_SPEED_TILES));
-        engine.addSystem(new AttackSystem(collisionSystem,mapSystem.getBreakableLayer()));
+        engine.addSystem(new AttackSystem(collisionSystem,mapSystem.getBreakableLayer(),mapMetrics));
         engine.addSystem(new EnemyDeathSystem());
 
         renderSystem = new RenderSystem(batch);
