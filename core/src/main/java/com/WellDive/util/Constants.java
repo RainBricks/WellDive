@@ -24,6 +24,7 @@ public final class Constants {
     public static final String LEFT_HEART_PATH = "images/touchcontrol/HeartLeft.png";
     public static final String RIGHT_HEART_PATH = "images/touchcontrol/HeartRight.png";
     public static final String JUMP_HEART_PATH = "images/touchcontrol/HeartUp.png";
+    public static final String WEAPON_SWITCH_PATH = "images/touchcontrol/WeaponSwitch.png";
     public static final String SETTINGS_ICON_PATH = "images/settings/settings.png";
     public static final String LOGIN_UI_SKIN_PATH = "ui/commodore-64/uiskin.json";
     public static final String LOCAL_AVATAR_PATH = "avatars";
