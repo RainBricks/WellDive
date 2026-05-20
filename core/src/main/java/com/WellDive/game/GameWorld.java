@@ -5,6 +5,7 @@ import com.WellDive.ecs.components.*;
 import com.WellDive.ecs.components.types.AchievementName;
 import com.WellDive.ecs.components.types.PlayerName;
 import com.WellDive.ecs.systems.*;
+import com.WellDive.ecs.systems.weapon.WeaponSystem;
 import com.WellDive.game.factory.AntFactory;
 import com.WellDive.game.factory.BombFactory;
 import com.WellDive.game.factory.BowserFactory;
