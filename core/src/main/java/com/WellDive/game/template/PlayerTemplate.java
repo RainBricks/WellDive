@@ -9,6 +9,7 @@ public class PlayerTemplate {
     public TiledMapTileMapObject walkLeft;
     public TiledMapTileMapObject inAir;
     public TiledMapTileMapObject bullet;
+    public TiledMapTileMapObject swordKee;
     public float width;
     public float height;
     public int hp;

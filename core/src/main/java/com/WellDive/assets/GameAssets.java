@@ -4,6 +4,7 @@ import static com.WellDive.game.GameConfig.BULLET_TEMPLATE_NAME;
 import static com.WellDive.game.GameConfig.PLAYER_IN_AIR_OBJECT_NAME;
 import static com.WellDive.game.GameConfig.PLAYER_STAND_RIGHT_OBJECT_NAME;
 import static com.WellDive.game.GameConfig.PLAYER_WALK_RIGHT_OBJECT_NAME;
+import static com.WellDive.game.GameConfig.SWORD_KEE_TEMPLATE_NAME;
 
 import com.WellDive.ecs.components.types.PlayerName;
 import com.WellDive.game.GameConfig;
@@ -87,6 +88,7 @@ public class GameAssets {
         for(PlayerName playerName : PlayerName.values()){
             PlayerTemplate playerTemplate = new PlayerTemplate();
             playerTemplate.bullet = objectLoader.getMapObject(playerLayer, BULLET_TEMPLATE_NAME);
+            playerTemplate.swordKee = objectLoader.getMapObject(playerLayer, SWORD_KEE_TEMPLATE_NAME);
 
             playerTemplate.standRight = objectLoader.getMapObject(playerLayer, playerName.name().toLowerCase() + PLAYER_STAND_RIGHT_OBJECT_NAME);
             // Because of some inconsistencies between MapRenderer and our Renderer, we have to flip all left templates manually

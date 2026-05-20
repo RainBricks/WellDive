@@ -1,6 +1,6 @@
 package com.WellDive.ecs.systems;
 
-import com.WellDive.ecs.components.BulletComponent;
+import com.WellDive.ecs.components.AttackComponent;
 import com.WellDive.ecs.components.CollisionComponent;
 import com.WellDive.ecs.components.FloatingMovementComponent;
 import com.WellDive.ecs.components.GravityComponent;
@@ -29,7 +29,7 @@ public class PhysicsSystem extends IteratingSystem {
 
     public PhysicsSystem(CollisionSystem collisionSystem, float gravity, float maxFallSpeed) {
         super(Family.all(TransformComponent.class, VelocityComponent.class, CollisionComponent.class)
-            .exclude(BulletComponent.class, FloatingMovementComponent.class)
+            .exclude(AttackComponent.class, FloatingMovementComponent.class)
             .get());
         this.collisionSystem = collisionSystem;
         this.gravity = gravity;

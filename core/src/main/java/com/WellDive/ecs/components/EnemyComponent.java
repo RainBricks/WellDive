@@ -9,7 +9,7 @@ public class EnemyComponent implements Component {
     public enum DamageSource {
         UNKNOWN,
         STOMP,
-        SHOT
+        ATTACK
     }
 
     public float moveSpeed;

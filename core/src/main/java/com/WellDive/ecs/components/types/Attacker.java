@@ -1,6 +1,6 @@
 package com.WellDive.ecs.components.types;
 
-public enum BulletOwner {
+public enum Attacker {
     PLAYER,
     NORMALENEMY,
     BOSSENEMY

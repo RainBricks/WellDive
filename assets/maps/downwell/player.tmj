@@ -184,6 +184,19 @@
                  "width":14,
                  "x":443.666666667,
                  "y":275.666666666333
+                }, 
+                {
+                 "gid":105,
+                 "height":16,
+                 "id":13,
+                 "name":"sword_kee_template",
+                 "opacity":1,
+                 "rotation":0,
+                 "type":"",
+                 "visible":true,
+                 "width":32,
+                 "x":62.5461411375974,
+                 "y":187.749822987963
                 }],
          "opacity":1,
          "type":"objectgroup",
@@ -192,7 +205,7 @@
          "y":0
         }],
  "nextlayerid":5,
- "nextobjectid":11,
+ "nextobjectid":14,
  "orientation":"orthogonal",
  "renderorder":"right-down",
  "tiledversion":"1.12.1",
@@ -213,6 +226,10 @@
         {
          "firstgid":91,
          "source":"..\/konoha\/naruto.tsj"
+        }, 
+        {
+         "firstgid":103,
+         "source":"slash.tsj"
         }],
  "tilewidth":32,
  "type":"map",

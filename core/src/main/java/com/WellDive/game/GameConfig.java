@@ -3,9 +3,6 @@ package com.WellDive.game;
 /** Shared configuration values used by launchers and gameplay code. */
 public final class GameConfig {
     public static final String TITLE = "WellDive";
-    public static final int WORLD_WIDTH = 640;
-    public static final int WORLD_HEIGHT = 480;
-
     // Map / layer / object names
     public static final String PLAYER_PATH = "maps/downwell/player.tmj";
     public static final String MAP1_PATH = "maps/downwell/downwell.tmj";
@@ -21,6 +18,8 @@ public final class GameConfig {
     public static final String PLAYER_WALK_RIGHT_OBJECT_NAME = "WalkRight";
     public static final String PLAYER_IN_AIR_OBJECT_NAME = "InAir";
     public static final String BULLET_TEMPLATE_NAME = "bullet_template";
+    public static final String SWORD_KEE_TEMPLATE_NAME = "sword_kee_template";
+
 
     // Gameplay tuning
     public static final float MAX_JUMP_HOLD_SECONDS = 0.2f;
@@ -34,6 +33,8 @@ public final class GameConfig {
     public static final float MAX_FALL_SPEED_TILES = 900f;
     public static final float BULLET_SPEED_TILES = 12f;
     public static final float BULLET_MAX_DISTANCE_TILES = 5f;
+    public static final float SWORD_KEE_SPEED_TILES = 2f;
+    public static final float SWORD_KEE_MAX_DISTANCE_TILES = 1.5f;
     public static final float FIRE_INTERVAL_SECONDS = 0.12f;
     public static final float PLAYER_INVINCIBILITY_SECONDS = 1f;
     public static final float PLAYER_RECOIL_UPWARD_FORCE = 120f; // Force applied when firing downwards

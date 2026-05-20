@@ -92,15 +92,7 @@ public class MapSystem {
             resolvedTileWidth,
             resolvedTileHeight,
             resolvedMapPixelWidth,
-            resolvedMapPixelHeight,
-            resolvedTileHeight * JUMP_HEIGHT_TILES,
-            resolvedTileHeight * GRAVITY_ACCELERATION_TILES,
-            resolvedTileHeight * JUMP_LAUNCH_SPEED_TILES,
-            resolvedTileHeight * JUMP_THRUST_ACCELERATION_TILES,
-            resolvedTileHeight * MAX_FALL_SPEED_TILES,
-            resolvedTileHeight * BULLET_SPEED_TILES,
-            resolvedTileHeight * BULLET_MAX_DISTANCE_TILES,
-            resolvedTileWidth * ENEMY_MOVE_SPEED_TILES
+            resolvedMapPixelHeight
         );
     }
 

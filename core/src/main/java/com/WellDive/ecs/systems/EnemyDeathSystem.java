@@ -54,7 +54,7 @@ public class EnemyDeathSystem extends IteratingSystem {
             if (enemy.lastDamageSource == EnemyComponent.DamageSource.STOMP) {
                 player.stompKills++;
                 updateStompKillStreak(player);
-            } else if (enemy.lastDamageSource == EnemyComponent.DamageSource.SHOT) {
+            } else if (enemy.lastDamageSource == EnemyComponent.DamageSource.ATTACK) {
                 player.shotKills++;
                 player.stompKillStreak = 0;
             } else {

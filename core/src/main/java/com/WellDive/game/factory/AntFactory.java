@@ -1,5 +1,7 @@
 package com.WellDive.game.factory;
 
+import static com.WellDive.game.GameConfig.ENEMY_MOVE_SPEED_TILES;
+
 import com.WellDive.ecs.components.*;
 import com.WellDive.game.state.VisualState;
 import com.WellDive.game.template.EnemyTemplate;
@@ -49,7 +51,7 @@ public class AntFactory extends AbstractEntityFactory<EnemyTemplate> {
         ant.add(hitbox);
 
         EnemyComponent enemy = new EnemyComponent();
-        enemy.moveSpeed = mapSystem.getMapMetrics().enemyMoveSpeed();
+        enemy.moveSpeed = mapSystem.getMapMetrics().tileHeight()*ENEMY_MOVE_SPEED_TILES;
         ant.add(enemy);
 
         TransformComponent tc = new TransformComponent();

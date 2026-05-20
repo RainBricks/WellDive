@@ -3,7 +3,7 @@ package com.WellDive.ecs.systems.weapon;
 import static com.WellDive.game.GameConfig.BULLET_SPAWN_OFFSET;
 
 import com.WellDive.ecs.components.*;
-import com.WellDive.ecs.components.types.BulletOwner;
+import com.WellDive.ecs.components.types.Attacker;
 import com.WellDive.util.BoundsUtils;
 import com.badlogic.ashley.core.ComponentMapper;
 import com.badlogic.ashley.core.Engine;
@@ -20,7 +20,7 @@ public class FirearmAttackStrategy implements AttackStrategy {
     private final ComponentMapper<TransformComponent> tm = ComponentMapper.getFor(TransformComponent.class);
     private final ComponentMapper<VelocityComponent> vm = ComponentMapper.getFor(VelocityComponent.class);
     private final ComponentMapper<CollisionComponent> cm = ComponentMapper.getFor(CollisionComponent.class);
-    private final ComponentMapper<PlayerComponent> pm = ComponentMapper.getFor(PlayerComponent.class);
+    private final ComponentMapper<ManaComponent> mam = ComponentMapper.getFor(ManaComponent.class);
 
     @Override
     public void execute(Entity shooter, Engine engine) {
@@ -29,7 +29,19 @@ public class FirearmAttackStrategy implements AttackStrategy {
         TransformComponent st = tm.get(shooter);
         CollisionComponent sc = cm.get(shooter);
         VelocityComponent sv = vm.get(shooter);
-        PlayerComponent player = pm.get(shooter);
+        ManaComponent mana = mam.get(shooter);
+
+        if(firearm == null) {
+            Gdx.app.error(TAG, "No FirearmComponent");
+            return;
+        }
+        if (mana != null) {
+            mana.mp--;
+            if(mana.mp < 0){
+                mana.mp = 0;
+                return;
+            }
+        }
 
 
         Polygon pPoly = BoundsUtils.getWorldPolygon(st.x, st.y, sc.localPolygon);
@@ -55,9 +67,9 @@ public class FirearmAttackStrategy implements AttackStrategy {
         // Create Bullet Entity
         Entity bullet = engine.createEntity();
 
-        BulletComponent bc = new BulletComponent();
+        AttackComponent bc = new AttackComponent();
         bc.maxDistance = firearm.bulletMaxDist;
-        bc.owner = (player != null) ? BulletOwner.PLAYER : BulletOwner.NORMALENEMY;
+        bc.owner = weapon.attacker;
         bullet.add(bc);
 
         TransformComponent btc = new TransformComponent();
@@ -86,7 +98,10 @@ public class FirearmAttackStrategy implements AttackStrategy {
         // Apply recoil force (upward)
         sv.vy = weapon.recoilForce;
 
-        Gdx.app.log(TAG, (player != null ? "Player" : "Entity") + " fired a gun!");
+        // Cool down timer
+        weapon.cooldownRemaining = weapon.attackInterval;
+
+        Gdx.app.log(TAG, weapon.attacker.name() + " fired a gun!");
 
     }
 }

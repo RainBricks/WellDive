@@ -4,6 +4,7 @@ import com.WellDive.ecs.components.*;
 
 import com.WellDive.ecs.components.types.WeaponType;
 import com.WellDive.storage.UserDataManager;
+import com.WellDive.ui.PlayerUI;
 import com.badlogic.ashley.core.ComponentMapper;
 import com.badlogic.ashley.core.Entity;
 import com.badlogic.ashley.core.Family;
@@ -21,13 +22,15 @@ public class WeaponSystem extends IteratingSystem {
     private final ComponentMapper<ManaComponent> mm = ComponentMapper.getFor(ManaComponent.class);
 
     private final Map<WeaponType, AttackStrategy> strategyMap;
+    private final PlayerUI touchControl;
 
-    public WeaponSystem() {
+    public WeaponSystem(PlayerUI touchControl) {
         super(Family.all(WeaponComponent.class, TransformComponent.class, VelocityComponent.class, CollisionComponent.class).get());
+        this.touchControl = touchControl;
 
         strategyMap = new EnumMap<>(WeaponType.class);
         strategyMap.put(WeaponType.FIREARM, new FirearmAttackStrategy());
-        // strategyMap.put(WeaponComponent.WeaponType.MELEE, new MeleeAttackStrategy());
+        strategyMap.put(WeaponType.MELEE, new MeleeAttackStrategy());
     }
 
     @Override
@@ -35,6 +38,10 @@ public class WeaponSystem extends IteratingSystem {
         WeaponComponent weapon = wm.get(entity);
         PlayerComponent player = pm.get(entity);
         ManaComponent mana = mm.get(entity);
+
+        if(weapon.currentWeaponType != touchControl.getWeaponType()){
+            weapon.currentWeaponType = touchControl.getWeaponType();
+        }
 
         if (weapon.wantsToAttack) {
             if (weapon.cooldownRemaining <= 0 && (mana == null || mana.mp > 0)) {
@@ -51,8 +58,6 @@ public class WeaponSystem extends IteratingSystem {
                     if(UserDataManager.getUserDataManager().isVibration()){
                         Gdx.input.vibrate(100);
                     }
-                    weapon.cooldownRemaining = weapon.attackInterval;
-                    if (mana != null) mana.mp--;
 
                 } else {
                     Gdx.app.log(TAG, "No attack strategy found for weapon type: " + weapon.currentWeaponType);

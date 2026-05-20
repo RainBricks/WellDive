@@ -2,6 +2,8 @@ package com.WellDive.game.factory;
 
 import static com.WellDive.game.GameConfig.*;
 import com.WellDive.ecs.components.*;
+import com.WellDive.ecs.components.types.Attacker;
+import com.WellDive.game.GameConfig;
 import com.WellDive.game.factory.params.PlayerParams;
 import com.WellDive.game.map.MapMetrics;
 import com.WellDive.game.state.VisualState;
@@ -56,9 +58,9 @@ public class PlayerFactory extends AbstractEntityFactory<PlayerParams> {
         player.add(new GravityComponent());
 
         JumpComponent jc = new JumpComponent();
-        jc.jumpMaxHeight = mapMetrics.jumpMaxHeight();
-        jc.jumpLaunchSpeed = mapMetrics.jumpLaunchSpeed();
-        jc.jumpThrustAcceleration = mapMetrics.jumpThrustAcceleration();
+        jc.jumpMaxHeight = mapMetrics.tileHeight() * JUMP_HEIGHT_TILES;
+        jc.jumpLaunchSpeed = mapMetrics.tileHeight() * GameConfig.JUMP_LAUNCH_SPEED_TILES;
+        jc.jumpThrustAcceleration = mapMetrics.tileHeight() * GameConfig.JUMP_THRUST_ACCELERATION_TILES;
         jc.maxJumpHoldTime = MAX_JUMP_HOLD_SECONDS;
         jc.jumpHoldSpeed = mapMetrics.tileHeight() * JUMP_HOLD_SPEED_TILES;
         player.add(jc);
@@ -76,13 +78,20 @@ public class PlayerFactory extends AbstractEntityFactory<PlayerParams> {
         WeaponComponent wc = new WeaponComponent();
         wc.attackInterval = FIRE_INTERVAL_SECONDS;
         wc.recoilForce = PLAYER_RECOIL_UPWARD_FORCE;
+        wc.attacker = Attacker.PLAYER;
         player.add(wc);
 
         FirearmComponent fc = new FirearmComponent();
         fc.bulletTemplate = params.template().bullet;
-        fc.bulletSpeed = mapMetrics.bulletSpeed();
-        fc.bulletMaxDist = mapMetrics.bulletMaxDistance();
+        fc.bulletSpeed = mapMetrics.tileHeight() * BULLET_SPEED_TILES;
+        fc.bulletMaxDist = mapMetrics.tileHeight() * BULLET_MAX_DISTANCE_TILES;
         player.add(fc);
+
+        MeleeWeaponComponent mw = new MeleeWeaponComponent();
+        mw.swordKeeTemplate = params.template().swordKee;
+        mw.swordKeeSpeedY = -mapMetrics.tileHeight() * SWORD_KEE_SPEED_TILES;
+        mw.swordKeeMaxDist = mapMetrics.tileHeight() * SWORD_KEE_MAX_DISTANCE_TILES;
+        player.add(mw);
 
         engine.addEntity(player);
         return player;

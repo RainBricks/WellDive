@@ -1,6 +1,7 @@
 package com.WellDive.game.factory;
 
 import com.WellDive.ecs.components.*;
+import com.WellDive.game.GameConfig;
 import com.WellDive.game.factory.params.BowserParams;
 import com.WellDive.game.state.VisualState;
 import com.WellDive.systems.MapSystem;
@@ -39,7 +40,7 @@ public class BowserFactory extends AbstractEntityFactory<BowserParams> {
         bowser.add(hitbox);
 
         EnemyComponent enemy = new EnemyComponent();
-        enemy.moveSpeed = mapSystem.getMapMetrics().enemyMoveSpeed();
+        enemy.moveSpeed = mapSystem.getMapMetrics().tileHeight() * GameConfig.ENEMY_MOVE_SPEED_TILES;
         enemy.deathStrategy = params.deathStrategy();
         bowser.add(enemy);
 

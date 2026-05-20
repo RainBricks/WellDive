@@ -71,8 +71,8 @@ public class GameWorld {
         engine.addSystem(new WeaponSystem(touchControl));
         engine.addSystem(new EnemyAiSystem(collisionSystem));
         engine.addSystem(new TimerSystem());
-        engine.addSystem(new PhysicsSystem(collisionSystem, mapMetrics.gravityAcceleration(), mapMetrics.maxFallSpeed()));
-        engine.addSystem(new BulletCollisionSystem(collisionSystem,mapSystem.getBreakableLayer()));
+        engine.addSystem(new PhysicsSystem(collisionSystem, mapMetrics.tileHeight() * GameConfig.GRAVITY_ACCELERATION_TILES, mapMetrics.tileHeight() * GameConfig.MAX_FALL_SPEED_TILES));
+        engine.addSystem(new AttackSystem(collisionSystem,mapSystem.getBreakableLayer()));
         engine.addSystem(new EnemyDeathSystem());
 
         renderSystem = new RenderSystem(batch);
@@ -87,7 +87,7 @@ public class GameWorld {
         engine.addSystem(new BowserAISystem());
         engine.addSystem(new FloatingMovementSystem(playerEntity, collisionSystem));
         engine.addSystem(new FloatingCollisionSystem());
-        engine.addSystem(new EnemyContactSystem(playerEntity, mapMetrics.jumpLaunchSpeed()));
+        engine.addSystem(new EnemyContactSystem(playerEntity, mapMetrics.tileHeight() * GameConfig.ENEMY_MOVE_SPEED_TILES));
         engine.addSystem(new CollectionSystem(playerEntity));
         engine.addSystem(new GameOverSystem());
         engine.addSystem(new QuitZoneSystem(
