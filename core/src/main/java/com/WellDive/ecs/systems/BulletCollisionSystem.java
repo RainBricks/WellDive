@@ -12,6 +12,8 @@ import com.badlogic.ashley.core.Entity;
 import com.badlogic.ashley.core.Family;
 import com.badlogic.ashley.systems.IteratingSystem;
 import com.badlogic.ashley.utils.ImmutableArray;
+import com.badlogic.gdx.maps.MapLayer;
+import com.badlogic.gdx.maps.tiled.TiledMapTileLayer;
 import com.badlogic.gdx.math.Intersector;
 import com.badlogic.gdx.math.Polygon;
 
@@ -27,13 +29,15 @@ public class BulletCollisionSystem extends IteratingSystem {
     private final ComponentMapper<HealthComponent> hm = ComponentMapper.getFor(HealthComponent.class);
 
     private final CollisionSystem collisionSystem;
+    private final TiledMapTileLayer breakableLayer;
     private final Family enemyFamily;
 
     private final Polygon currentBulletWorldPoly = new Polygon();
 
-    public BulletCollisionSystem(CollisionSystem collisionSystem) {
+    public BulletCollisionSystem(CollisionSystem collisionSystem, TiledMapTileLayer breakableLayer) {
         super(Family.all(BulletComponent.class, TransformComponent.class, CollisionComponent.class, VelocityComponent.class).get());
         this.collisionSystem = collisionSystem;
+        this.breakableLayer = breakableLayer;
         this.enemyFamily = Family.all(EnemyComponent.class, TransformComponent.class, HitboxComponent.class, HealthComponent.class).get();
     }
 
@@ -88,9 +92,9 @@ public class BulletCollisionSystem extends IteratingSystem {
 
         // Collision with terrain
 
-        TileHit breakableHit = collisionSystem.findTerrainHit(currentBulletWorldPoly, collisionSystem.getBreakableLayer(), false);
+        TileHit breakableHit = collisionSystem.findTerrainHit(currentBulletWorldPoly, false);
         if (breakableHit != null && breakableHit.cellX() >= 0) {
-            collisionSystem.getBreakableLayer().setCell(breakableHit.cellX(), breakableHit.cellY(), null);
+            breakableLayer.setCell(breakableHit.cellX(), breakableHit.cellY(), null);
 
             if (bullet.owner == BulletOwner.PLAYER) {
                 recordDestroyedBlock();

@@ -141,7 +141,7 @@ public class PlayerControlSystem extends IteratingSystem {
     }
 
     private boolean isGroundedOnBarrier(TransformComponent transform, CollisionComponent collision) {
-        return collisionSystem.findTerrainHit(createGroundSensor(transform, collision), collisionSystem.getBreakableLayer(), true) != null;
+        return collisionSystem.findTerrainHit(createGroundSensor(transform, collision), true) != null;
     }
 
     private Polygon createGroundSensor(TransformComponent transform, CollisionComponent collision) {
