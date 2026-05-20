@@ -1,4 +1,4 @@
-package com.WellDive.ecs.systems.weapon;
+package com.WellDive.ecs.components.types;
 
 public enum WeaponType {
     FIREARM,

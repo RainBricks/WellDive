@@ -1,6 +1,6 @@
 package com.WellDive.ecs.components;
 
-import com.WellDive.ecs.systems.weapon.WeaponType;
+import com.WellDive.ecs.components.types.WeaponType;
 import com.badlogic.ashley.core.Component;
 
 /**

@@ -2,6 +2,7 @@ package com.WellDive.ecs.systems.weapon;
 
 import com.WellDive.ecs.components.*;
 
+import com.WellDive.ecs.components.types.WeaponType;
 import com.WellDive.storage.UserDataManager;
 import com.badlogic.ashley.core.ComponentMapper;
 import com.badlogic.ashley.core.Entity;
