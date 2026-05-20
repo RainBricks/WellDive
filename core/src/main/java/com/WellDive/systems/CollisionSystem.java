@@ -106,8 +106,7 @@ public class CollisionSystem {
 
                 Polygon tileLocalPoly = BoundsUtils.getNamedLocalPolygon(cell.getTile(), tileWidth, tileHeight,"cb");
                 Polygon tileWorldPoly = BoundsUtils.getWorldPolygon(cellX * tileWidth, cellY * tileHeight, tileLocalPoly);
-
-                if (Intersector.overlapConvexPolygons(bounds, tileWorldPoly)) {
+                if (tileWorldPoly != null && Intersector.overlapConvexPolygons(bounds, tileWorldPoly)) {
                     return new TileHit(cellX, cellY);
                 }
             }

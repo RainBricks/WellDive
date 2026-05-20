@@ -5,6 +5,7 @@ import com.WellDive.systems.MapSystem;
 import com.WellDive.util.BoundsUtils;
 import com.badlogic.ashley.core.Engine;
 import com.badlogic.ashley.core.Entity;
+import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.maps.tiled.objects.TiledMapTileMapObject;
 
 public class FireballFactory extends AbstractEntityFactory<TiledMapTileMapObject> {
@@ -24,7 +25,7 @@ public class FireballFactory extends AbstractEntityFactory<TiledMapTileMapObject
         CollisionComponent cc = new CollisionComponent();
         cc.width = BoundsUtils.getObjectWidth(template);
         cc.height = BoundsUtils.getObjectHeight(template);
-        cc.localPolygon = BoundsUtils.getNamedLocalPolygon(template.getTile(), cc.width, cc.height, "cb");
+        cc.localPolygon = BoundsUtils.getNamedLocalPolygon(template.getTile(), cc.width, cc.height, null);
         fireball.add(cc);
 
         HitboxComponent hitbox = new HitboxComponent();

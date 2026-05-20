@@ -8,7 +8,7 @@ import com.WellDive.game.GameWorld;
 import com.WellDive.net.NetworkManager;
 import com.WellDive.storage.UserDataManager;
 import com.WellDive.ui.PlayerUI;
-import com.WellDive.ui.MinimapRenderer;
+import com.WellDive.ui.Minimap;
 import com.WellDive.ui.PauseScreenOverlay;
 import com.WellDive.ui.SettlementComponent;
 import com.badlogic.gdx.Gdx;
@@ -22,7 +22,7 @@ public class GameScreen extends BaseScreen {
 
     private final PlayerUI controlUI;
     private final OrthographicCamera uiCamera = new OrthographicCamera();
-    private final MinimapRenderer minimapRenderer = new MinimapRenderer();
+    private final Minimap minimap;
 
     private final GameWorld world;
     private final PauseScreenOverlay pauseScreenOverlay;
@@ -50,6 +50,13 @@ public class GameScreen extends BaseScreen {
             this::showPauseScreen, this::hidePauseScreen,
             this::restartGame, this::returnToMainMenu
         );
+
+        this.minimap = new Minimap(
+            uiCamera, (OrthographicCamera) viewport.getCamera(),
+            world.getMapSystem().getMapMetrics().mapPixelWidth(),
+            world.getMapSystem().getMapMetrics().mapPixelHeight(),
+            world.getMapSystem().getUnbreakableLayer(),
+            world.getMapSystem().getBreakableLayer());
     }
 
     private void restartGame() {
@@ -183,7 +190,7 @@ public class GameScreen extends BaseScreen {
         super.dispose();
         pauseScreenOverlay.dispose();
         settlementComponent.dispose();
-        minimapRenderer.dispose();
+        minimap.dispose();
         controlUI.dispose();
         world.dispose();
         GameAssets.getGameAssets().getGameBackgroundMusic().stop();
@@ -196,12 +203,7 @@ public class GameScreen extends BaseScreen {
 
         if (!paused && !world.isGameOver()) {
             controlUI.draw(world.getPlayerHP(), world.getPlayerMP(), world.getPlayerCoins());
-            minimapRenderer.draw(
-                uiCamera, (OrthographicCamera) viewport.getCamera(),
-                world.getMapSystem().getMapMetrics().mapPixelWidth(),
-                world.getMapSystem().getMapMetrics().mapPixelHeight(),
-                world.getMapSystem().getUnbreakableLayer(),
-                world.getMapSystem().getBreakableLayer(),
+            minimap.draw(
                 world.getPlayerBounds(),
                 world.getMinimapGemBounds(),
                 world.getMinimapAntBounds()

@@ -9,16 +9,31 @@ import com.badlogic.gdx.maps.tiled.TiledMapTileLayer;
 import com.badlogic.gdx.math.Rectangle;
 import com.badlogic.gdx.utils.Array;
 
-public class MinimapRenderer {
+public class Minimap {
     private final ShapeRenderer shapeRenderer = new ShapeRenderer();
+    private final OrthographicCamera uiCamera;
+    private final OrthographicCamera worldCamera;
+    private final float mapPixelWidth;
+    private final float mapPixelHeight;
+    TiledMapTileLayer unbreakableLayer;
+    TiledMapTileLayer breakableLayer;
 
-    public void draw(
+    public Minimap(
         OrthographicCamera uiCamera,
         OrthographicCamera worldCamera,
         float mapPixelWidth,
         float mapPixelHeight,
         TiledMapTileLayer unbreakableLayer,
-        TiledMapTileLayer breakableLayer,
+        TiledMapTileLayer breakableLayer){
+        this.uiCamera = uiCamera;
+        this.worldCamera = worldCamera;
+        this.mapPixelWidth = mapPixelWidth;
+        this.mapPixelHeight = mapPixelHeight;
+        this.unbreakableLayer = unbreakableLayer;
+        this.breakableLayer = breakableLayer;
+    }
+
+    public void draw(
         Rectangle playerBounds,
         Array<Rectangle> gemBounds,
         Array<Rectangle> antBounds
@@ -29,11 +44,9 @@ public class MinimapRenderer {
 
         Rectangle minimapBounds = calculateMinimapBounds(
             uiCamera.viewportWidth,
-            uiCamera.viewportHeight,
-            mapPixelWidth,
-            mapPixelHeight
+            uiCamera.viewportHeight
         );
-        Rectangle contentBounds = getMinimapContentBounds(minimapBounds, mapPixelWidth, mapPixelHeight);
+        Rectangle contentBounds = getMinimapContentBounds(minimapBounds);
 
         shapeRenderer.setProjectionMatrix(uiCamera.combined);
 
@@ -43,21 +56,19 @@ public class MinimapRenderer {
 
         drawMinimapLayer(unbreakableLayer, contentBounds, MINIMAP_UNBREAKABLE_COLOR);
         drawMinimapLayer(breakableLayer, contentBounds, MINIMAP_BREAKABLE_COLOR);
-        drawMinimapMarkers(contentBounds, mapPixelWidth, mapPixelHeight, playerBounds, gemBounds, antBounds);
+        drawMinimapMarkers(contentBounds, playerBounds, gemBounds, antBounds);
         shapeRenderer.end();
 
         shapeRenderer.begin(ShapeRenderer.ShapeType.Line);
         shapeRenderer.setColor(MINIMAP_BORDER_COLOR);
         shapeRenderer.rect(minimapBounds.x, minimapBounds.y, minimapBounds.width, minimapBounds.height);
-        drawMinimapViewport(contentBounds, mapPixelWidth, mapPixelHeight, worldCamera);
+        drawMinimapViewport(contentBounds, worldCamera);
         shapeRenderer.end();
     }
 
     private Rectangle calculateMinimapBounds(
         float uiViewportWidth,
-        float uiViewportHeight,
-        float mapPixelWidth,
-        float mapPixelHeight
+        float uiViewportHeight
     ) {
         float mapAspect = mapPixelWidth / mapPixelHeight;
         float width = Math.min(MINIMAP_MAX_WIDTH, uiViewportWidth * 0.23f);
@@ -73,7 +84,7 @@ public class MinimapRenderer {
         return new Rectangle(x, y, width, height);
     }
 
-    private Rectangle getMinimapContentBounds(Rectangle minimapBounds, float mapPixelWidth, float mapPixelHeight) {
+    private Rectangle getMinimapContentBounds(Rectangle minimapBounds) {
         float usableWidth = minimapBounds.width - MINIMAP_PADDING * 2f;
         float usableHeight = minimapBounds.height - MINIMAP_PADDING * 2f;
         float scale = Math.min(usableWidth / mapPixelWidth, usableHeight / mapPixelHeight);
@@ -111,29 +122,23 @@ public class MinimapRenderer {
 
     private void drawMinimapMarkers(
         Rectangle contentBounds,
-        float mapPixelWidth,
-        float mapPixelHeight,
         Rectangle playerBounds,
         Array<Rectangle> gemBounds,
         Array<Rectangle> antBounds
     ) {
-        drawMinimapGemMarkers(contentBounds, mapPixelWidth, mapPixelHeight, gemBounds);
-        drawMinimapAntMarkers(contentBounds, mapPixelWidth, mapPixelHeight, antBounds);
-        drawMinimapPlayerMarker(contentBounds, mapPixelWidth, mapPixelHeight, playerBounds);
+        drawMinimapGemMarkers(contentBounds, gemBounds);
+        drawMinimapAntMarkers(contentBounds, antBounds);
+        drawMinimapPlayerMarker(contentBounds, playerBounds);
     }
 
     private void drawMinimapGemMarkers(
         Rectangle contentBounds,
-        float mapPixelWidth,
-        float mapPixelHeight,
         Array<Rectangle> gemBounds
     ) {
         shapeRenderer.setColor(MINIMAP_GEM_COLOR);
         for (Rectangle gemBound : gemBounds) {
             drawMinimapCircle(
                 contentBounds,
-                mapPixelWidth,
-                mapPixelHeight,
                 getBoundsCenterX(gemBound),
                 getBoundsCenterY(gemBound),
                 MINIMAP_MIN_MARKER_RADIUS
@@ -143,16 +148,12 @@ public class MinimapRenderer {
 
     private void drawMinimapAntMarkers(
         Rectangle contentBounds,
-        float mapPixelWidth,
-        float mapPixelHeight,
         Array<Rectangle> antBounds
     ) {
         shapeRenderer.setColor(MINIMAP_ANT_COLOR);
         for (Rectangle antBound : antBounds) {
             drawMinimapCircle(
                 contentBounds,
-                mapPixelWidth,
-                mapPixelHeight,
                 getBoundsCenterX(antBound),
                 getBoundsCenterY(antBound),
                 MINIMAP_MIN_MARKER_RADIUS
@@ -162,15 +163,11 @@ public class MinimapRenderer {
 
     private void drawMinimapPlayerMarker(
         Rectangle contentBounds,
-        float mapPixelWidth,
-        float mapPixelHeight,
         Rectangle playerBounds
     ) {
         shapeRenderer.setColor(MINIMAP_PLAYER_COLOR);
         drawMinimapCircle(
             contentBounds,
-            mapPixelWidth,
-            mapPixelHeight,
             getBoundsCenterX(playerBounds),
             getBoundsCenterY(playerBounds),
             MINIMAP_PLAYER_MARKER_RADIUS
@@ -179,8 +176,6 @@ public class MinimapRenderer {
 
     private void drawMinimapViewport(
         Rectangle contentBounds,
-        float mapPixelWidth,
-        float mapPixelHeight,
         OrthographicCamera worldCamera
     ) {
         float viewWidth = worldCamera.viewportWidth * worldCamera.zoom;
@@ -190,8 +185,6 @@ public class MinimapRenderer {
 
         Rectangle viewportRect = worldToMinimapRect(
             contentBounds,
-            mapPixelWidth,
-            mapPixelHeight,
             viewX,
             viewY,
             viewWidth,
@@ -204,8 +197,6 @@ public class MinimapRenderer {
 
     private Rectangle worldToMinimapRect(
         Rectangle contentBounds,
-        float mapPixelWidth,
-        float mapPixelHeight,
         float worldX,
         float worldY,
         float worldWidth,
@@ -224,8 +215,6 @@ public class MinimapRenderer {
 
     private void drawMinimapCircle(
         Rectangle contentBounds,
-        float mapPixelWidth,
-        float mapPixelHeight,
         float worldX,
         float worldY,
         float radius
