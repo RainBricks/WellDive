@@ -3,7 +3,6 @@ package com.WellDive.ecs.systems.weapon;
 import static com.WellDive.game.GameConfig.BULLET_SPAWN_OFFSET;
 
 import com.WellDive.ecs.components.*;
-import com.WellDive.ecs.components.types.Attacker;
 import com.WellDive.util.BoundsUtils;
 import com.badlogic.ashley.core.ComponentMapper;
 import com.badlogic.ashley.core.Engine;

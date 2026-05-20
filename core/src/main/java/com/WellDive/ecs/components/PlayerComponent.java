@@ -1,6 +1,5 @@
 package com.WellDive.ecs.components;
 
-import com.WellDive.ecs.components.types.Attacker;
 import com.badlogic.ashley.core.Component;
 
 /**

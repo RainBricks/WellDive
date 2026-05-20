@@ -24,8 +24,8 @@ public class PhysicsSystem extends IteratingSystem {
     private final ComponentMapper<GravityComponent> gm = ComponentMapper.getFor(GravityComponent.class);
 
     private final CollisionSystem collisionSystem;
-    private float gravity;
-    private float maxFallSpeed;
+    private final float gravity;
+    private final float maxFallSpeed;
 
     public PhysicsSystem(CollisionSystem collisionSystem, float gravity, float maxFallSpeed) {
         super(Family.all(TransformComponent.class, VelocityComponent.class, CollisionComponent.class)
@@ -101,8 +101,7 @@ public class PhysicsSystem extends IteratingSystem {
     }
 
     private void moveVertically(TransformComponent transform, VelocityComponent velocity, CollisionComponent collision, float deltaTime) {
-        float distance = velocity.vy * deltaTime;
-        float remaining = distance;
+        float remaining = velocity.vy * deltaTime;
 
         while (!MathUtils.isZero(remaining, MOTION_EPSILON)) {
             float step = MathUtils.clamp(remaining, -MOTION_STEP, MOTION_STEP);

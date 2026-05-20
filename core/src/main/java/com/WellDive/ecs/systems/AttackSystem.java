@@ -94,7 +94,7 @@ public class AttackSystem extends IteratingSystem {
                     HitBlinkComponent hbc = enemyEntity.getComponent(HitBlinkComponent.class);
 
                     // Record damage source
-                    enemy.lastDamageSource = EnemyComponent.DamageSource.ATTACK;;
+                    enemy.lastDamageSource = EnemyComponent.DamageSource.ATTACK;
                     eh.hp -= attack.damage;
 
                     if(hbc != null) hbc.blinkTimer = GameConfig.HIT_BLINK_TIME;
