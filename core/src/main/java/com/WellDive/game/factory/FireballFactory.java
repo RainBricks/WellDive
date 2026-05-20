@@ -5,7 +5,6 @@ import com.WellDive.systems.MapSystem;
 import com.WellDive.util.BoundsUtils;
 import com.badlogic.ashley.core.Engine;
 import com.badlogic.ashley.core.Entity;
-import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.maps.tiled.objects.TiledMapTileMapObject;
 
 public class FireballFactory extends AbstractEntityFactory<TiledMapTileMapObject> {
