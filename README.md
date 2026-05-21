@@ -28,6 +28,7 @@ A [libGDX](https://libgdx.com/) project. libGDX provides the core framework of t
 
 #### Strategy Pattern
 * /ecs/components/EnemyComponent.java, deathStrategy
+* /ecs/systems/weapon/
 * Encapsulates specific behaviors into interchangeable, pluggable “strategy". This eliminates the need for hardcoded switch statements or deep subclassing.
 
 ## Testing & Login
