@@ -1,5 +1,5 @@
 { "columns":4,
- "image":"images/Enemies3.png",
+ "image":"images\/Enemies3.png",
  "imageheight":34,
  "imagewidth":133,
  "margin":1,
@@ -31,12 +31,13 @@
          "objectgroup":
             {
              "draworder":"index",
+             "id":2,
              "name":"",
              "objects":[
                     {
                      "height":29,
                      "id":6,
-                     "name":"",
+                     "name":"cb",
                      "opacity":1,
                      "rotation":0,
                      "type":"",
@@ -57,12 +58,13 @@
          "objectgroup":
             {
              "draworder":"index",
+             "id":2,
              "name":"",
              "objects":[
                     {
                      "height":27,
                      "id":1,
-                     "name":"",
+                     "name":"cb",
                      "opacity":1,
                      "rotation":0,
                      "type":"",
@@ -83,12 +85,13 @@
          "objectgroup":
             {
              "draworder":"index",
+             "id":2,
              "name":"",
              "objects":[
                     {
                      "height":29,
                      "id":1,
-                     "name":"",
+                     "name":"cb",
                      "opacity":1,
                      "rotation":0,
                      "type":"",
@@ -109,12 +112,13 @@
          "objectgroup":
             {
              "draworder":"index",
+             "id":2,
              "name":"",
              "objects":[
                     {
                      "height":31,
                      "id":1,
-                     "name":"",
+                     "name":"cb",
                      "opacity":1,
                      "rotation":0,
                      "type":"",
